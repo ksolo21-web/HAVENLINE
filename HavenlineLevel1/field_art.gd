@@ -315,7 +315,11 @@ class Warmup extends Node3D:
 				_queue_instance_samples.call_deferred()
 				pines_pending = true
 				main_views_pending = true
+				# Cover the very first frame, then draw the main views in parallel
+				# with the private probe so both finish inside the boot frames.
+				_raise_cover()
 				_queue_pine_samples.call_deferred()
+				_warm_main_views.call_deferred()
 				_warm_field_visibility.call_deferred()
 
 	func start_camp_art() -> void:
@@ -364,18 +368,21 @@ class Warmup extends Node3D:
 			probe.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await RenderingServer.frame_post_draw
 		probe.queue_free()
-		await _warm_main_views()
 
-	# The private probe above still left the first full-size harvest and
-	# payment views compiling on Mesa/llvmpipe (frame 8 of the opening route).
-	# Draw each of those views once through the live camera, one frame each,
-	# under an opaque boot cover, then hand the camera back unchanged.
-	func _warm_main_views() -> void:
-		var camera: Camera3D = world.camera
-		if not is_instance_valid(camera) or not is_instance_valid(world.actor):
-			main_views_pending = false
-			return
-		var cover := CanvasLayer.new()
+	# The private probe still left the first full-size harvest and payment
+	# views compiling on Mesa/llvmpipe (frame 8 of the opening route). Draw
+	# each of those views once through the live camera, one frame each, under
+	# an opaque boot cover raised in install(), then hand the camera back.
+	# MAIN_VIEW_FRAME_CAP bounds the whole pass: past it the cover drops and
+	# the camera returns home even if an await never resumes.
+	const MAIN_VIEW_FRAME_CAP := 12
+	var cover: CanvasLayer
+	var cover_home := Transform3D()
+	var cover_camera: Camera3D
+	var cover_frames := 0
+
+	func _raise_cover() -> void:
+		cover = CanvasLayer.new()
 		cover.name = "BootWarmCover"
 		cover.layer = 128
 		var fill := ColorRect.new()
@@ -384,25 +391,56 @@ class Warmup extends Node3D:
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cover.add_child(fill)
 		add_child(cover)
+		cover_frames = 0
+		RenderingServer.frame_post_draw.connect(_count_cover_frame)
+
+	func _count_cover_frame() -> void:
+		cover_frames += 1
+		if cover_frames > MAIN_VIEW_FRAME_CAP: _drop_cover()
+
+	func _drop_cover() -> void:
+		if RenderingServer.frame_post_draw.is_connected(_count_cover_frame):
+			RenderingServer.frame_post_draw.disconnect(_count_cover_frame)
+		if is_instance_valid(cover_camera): cover_camera.global_transform = cover_home
+		cover_camera = null
+		if is_instance_valid(cover): cover.queue_free()
+		cover = null
+		main_views_pending = false
+
+	func _warm_main_views() -> void:
+		var camera: Camera3D = world.camera
+		if not is_instance_valid(camera) or not is_instance_valid(world.actor):
+			_drop_cover()
+			return
 		# Move the camera node itself so the forest render window and the
 		# shadow fit follow it; the follow lerp only eases it back a little.
-		var home := camera.global_transform
+		cover_camera = camera
+		cover_home = camera.global_transform
 		for focus: Vector3 in _main_view_focuses():
-			if not is_instance_valid(camera) or not is_instance_valid(world.actor): break
-			camera.global_position = home.origin + focus - world.actor.global_position
+			if cover == null or not is_instance_valid(camera) or not is_instance_valid(world.actor): break
+			camera.global_position = cover_home.origin + focus - world.actor.global_position
 			await RenderingServer.frame_post_draw
-		if is_instance_valid(camera):
-			camera.global_transform = home
+		if cover == null: return
+		if is_instance_valid(camera): camera.global_transform = cover_home
 		# One covered frame at home so the reveal never shows the camera settle.
 		await RenderingServer.frame_post_draw
-		cover.queue_free()
-		main_views_pending = false
+		_drop_cover()
 
 	func _main_view_focuses() -> Array[Vector3]:
 		var focuses: Array[Vector3] = [world.resource_tree.global_position, world.resource_rock.global_position]
 		if world.camp_active:
 			var pad := _first_payment_view()
 			if pad: focuses.append(pad.global_position)
+			# The storehouse apron is the first camp stop after the counter.
+			var depot = world.get("depot")
+			if depot and is_instance_valid(depot.apron) and depot.is_visible_in_tree():
+				focuses.append(depot.apron.global_position)
+			# And the saw outfeed beside the wood belt, the next stop after it.
+			var loop = world.get("settlement_loop")
+			var belts = loop.get("conveyors") if loop else null
+			if belts and belts.paths.has("wood") and belts.lengths.has("wood") and belts.line_live("wood"):
+				var outfeed: Vector3 = belts._sample("wood", 0.24)
+				focuses.append(Vector3(outfeed.x, 0.0, outfeed.z + 1.25))
 		return focuses
 
 	func _visibility_warm_origins(spawn: Vector3) -> Array[Vector3]:
@@ -814,6 +852,8 @@ class Warmup extends Node3D:
 		# Each successful request owns a loader token. Finish those requests
 		# while the renderer is alive, even when the field closes mid-warmup.
 		drain_pending()
+		if RenderingServer.frame_post_draw.is_connected(_count_cover_frame):
+			RenderingServer.frame_post_draw.disconnect(_count_cover_frame)
 		for job: Array in low_queue:
 			if job[0] is Node: job[0].free()
 		low_queue.clear()
