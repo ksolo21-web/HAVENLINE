@@ -276,6 +276,7 @@ func refresh() -> void :
 			if compass and compass.can_offer_cargo_choice(): lines.append(compass.CARGO_CHOICE)
 			description = "\n".join(lines)
 			list.append(_entry("Storage details", "storage_details"))
+			list.append(_entry("Store", "store"))
 		"Accessibility":
 			title.text = "Accessibility"
 			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
@@ -555,6 +556,10 @@ func _account_reply(reply: Dictionary) -> void:
 	if reply.result == "linked": _sync_progress()
 
 func choose(id: String) -> void :
+	if id == "store":
+		dismiss(false)
+		preload("res://store/menu.gd").open_store(world)
+		return
 	if id == "account" or id.begins_with("account_"):
 		var account = Account.shared()
 		if not account.config.can_link(): return

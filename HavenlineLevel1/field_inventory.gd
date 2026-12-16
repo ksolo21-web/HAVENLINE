@@ -13,6 +13,7 @@ var build_order: Array = []
 var legacy_axes: = false
 var legacy_owl_contract := false
 var legacy_level2: = false
+const StoreService = preload("res://store/store_service.gd")
 var world_state: = {}
 var world_transform: Transform
 
@@ -733,6 +734,9 @@ func restore(data: Variant) -> bool:
 	if balances.values().any( func(n): return n != 0):
 		return false
 	var removed_vehicles := false
+	if data.has("world") and not data.world is Dictionary: return false
+	if data.get("world", {}).has(StoreService.KEY):
+		if not StoreService.new().restore(data.world[StoreService.KEY]): return false
 	var gem_plots: Variant = data.get("world", {}).get(GEM_PLOTS, {})
 	if not gem_plots is Dictionary: return false
 	var gem_receipts := {}
