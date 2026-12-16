@@ -3,7 +3,10 @@ extends RefCounted
 const PREVIEW_TOP_SPEED := 2.80
 const MAX_SPEED := 6.25
 const BRAKE_SETTLE_S := 0.12
-const BRAKE_RELEASE_S := 0.30
+const BRAKE_RELEASE_S := 0.15
+# Run stop: the second boot reaches the stopping point instead of trailing.
+const BRAKE_SWING_REACH := 0.90
+const BRAKE_SWING_EASE := 4.0
 const DEAD_ZONE := 0.035
 const MOVING_TURN := 5.9
 const PIVOT_TURN := 10.8
@@ -61,6 +64,11 @@ var brake_stance_yaw := 0.0
 # short settle beat the held legs ease back into the sampled idle pose.
 var brake_hold_time := 0.0
 var lock_brake_after_settle := false
+# The travel torso limit moves the Spine origin. No locomotion clip keys that
+# position, so the mixer never restores it and the run offset would persist
+# into idle. The brake release eases it back to the rest origin.
+var brake_spine_position := Vector3.INF
+var spine_position_keyed := -1
 var neutral_ankles: Array[Transform3D] = []
 var boot_from: Array[Transform3D] = []
 var toe_from: Array[Transform3D] = []
@@ -503,6 +511,12 @@ func _play_steps(dt: float) -> void:
 	var last_beat := releasing or beat >= (turn_beats - 1 if special == "turn" else 1)
 	var t := clampf(beat_time / beat_duration, 0.0, 1.0)
 	var u := smoothstep(0.0, 1.0, t)
+	if finish_run_brake:
+		# Plant the stopping boot early. A slow, centered swing leaves both
+		# boots trailing the decelerating body and reads as a forward pitch.
+		# Count this tick so the boot already leaves on the first braking frame.
+		t = clampf((beat_time + dt) / beat_duration, 0.0, 1.0)
+		u = 1.0 - pow(1.0 - t, BRAKE_SWING_EASE)
 	if special == "turn":
 		# Accelerate into lift-off and brake into touchdown while maintaining
 		# an even speed through the airborne middle of the step.
@@ -551,7 +565,7 @@ func _play_steps(dt: float) -> void:
 		to = latest
 	if finish_run_brake:
 		var swing_delta := (to.origin - from.origin).slide(Vector3.UP)
-		to.origin = from.origin + swing_delta.limit_length(.26) + Vector3.UP * (to.origin.y - from.origin.y)
+		to.origin = from.origin + swing_delta.limit_length(BRAKE_SWING_REACH) + Vector3.UP * (to.origin.y - from.origin.y)
 	var moving := from.interpolate_with(to, u)
 	moving.origin.y += (.035 if finish_run_brake else .090) * sin(PI * t)
 	var yaw: float = contact_world.actor.rotation.y
@@ -624,6 +638,20 @@ func _play_steps(dt: float) -> void:
 func _clear_brake_stance() -> void:
 	brake_stance.clear()
 	brake_hold_time = 0.0
+	brake_spine_position = Vector3.INF
+
+# True when some locomotion clip animates the Spine origin, so the mixer
+# already writes it every frame.
+func _spine_position_animated() -> bool:
+	if spine_position_keyed < 0:
+		spine_position_keyed = 0
+		var spine_name := skeleton.get_bone_name(spine_index)
+		for clip_name: StringName in gait_tree.get_animation_list():
+			var clip := gait_tree.get_animation(clip_name)
+			for track in clip.get_track_count():
+				if clip.track_get_type(track) == Animation.TYPE_POSITION_3D and String(clip.track_get_path(track).get_concatenated_subnames()) == spine_name:
+					spine_position_keyed = 1
+	return spine_position_keyed == 1
 
 # Blend the held brake legs into the pose the mixer is sampling for idle, then
 # drop the hold so the normal contact solve takes over. Returns true once the
@@ -640,6 +668,9 @@ func _release_brake_stance(dt: float) -> bool:
 		skeleton.set_bone_pose_position(bone, (held[0] as Vector3).lerp(idle_position, weight))
 		skeleton.set_bone_pose_rotation(bone, (held[1] as Quaternion).slerp(idle_rotation, weight))
 		skeleton.set_bone_pose_scale(bone, (held[2] as Vector3).lerp(idle_scale, weight))
+	if spine_index >= 0 and brake_spine_position.is_finite() and not _spine_position_animated():
+		var rest := skeleton.get_bone_rest(spine_index).origin
+		skeleton.set_bone_pose_position(spine_index, brake_spine_position.lerp(rest, weight))
 	# Blending two grounded poses can still dip a sole under the snow.
 	var heights := _heights()
 	for side in 2:
@@ -663,6 +694,8 @@ func _lock_brake_stance() -> void:
 	for bone: int in joints:
 		brake_stance[bone] = [skeleton.get_bone_pose_position(bone),
 			skeleton.get_bone_pose_rotation(bone), skeleton.get_bone_pose_scale(bone)]
+	if spine_index >= 0:
+		brake_spine_position = skeleton.get_bone_pose_position(spine_index)
 
 func _release_last_foot(dt: float) -> void:
 	var live := _boot_world(bridge_side)
