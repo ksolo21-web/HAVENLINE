@@ -2,6 +2,73 @@ extends SceneTree
 
 const Menu = preload("res://store/menu.gd")
 var failed := []
+
+# Only this isolated test simulates the CI Debug preset on desktop.
+class TestMenu:
+	extends Menu
+	func test_build() -> bool: return true
+
+class PlainMenu:
+	extends Menu
+	func test_build() -> bool: return false
+
+class FieldInput:
+	extends Node
+	var touches := 0
+	func _input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouse:
+			touches += 1
+
+func outside() -> void:
+	for down in [true,false]:
+		var touch := InputEventScreenTouch.new()
+		touch.position = Vector2(4,4)
+		touch.pressed = down
+		root.push_input(touch,true)
+
+func check_promo() -> void:
+	var field := FieldInput.new()
+	root.add_child(field)
+	var cover := CanvasLayer.new()
+	cover.name = "BootWarmCover"
+	cover.layer = 128
+	root.add_child(cover)
+	var promo := TestMenu.new()
+	root.add_child(promo)
+	promo.promo = true
+	promo.start(null)
+	outside()
+	if promo.visible or promo.promo_timer or promo.shop.state.promo_shown!=-1 or promo.is_queued_for_deletion(): failed.append("hidden behind boot")
+	cover.queue_free()
+	for i in 3: await process_frame
+	if not promo.visible or not promo.promo_timer or promo.promo_timer.time_left<=0 or promo.promo_timer.time_left>6 or promo.shop.state.promo_shown<0: failed.append("timer after cover")
+	root.push_input(InputEventScreenDrag.new(),true)
+	root.push_input(InputEventMouseMotion.new(),true)
+	outside()
+	if not promo.shop.state.promo_dismissed or not promo.is_queued_for_deletion() or field.touches: failed.append("promo leaked field input")
+	await process_frame
+	var direct := TestMenu.new()
+	root.add_child(direct)
+	direct.promo = true
+	direct.start(null)
+	if not direct.visible or not direct.promo_timer or direct.shop.state.promo_shown<0: failed.append("no cover")
+	else:
+		direct.promo_timer.timeout.emit()
+		if direct.shop.state.promo_dismissed or not direct.is_queued_for_deletion(): failed.append("auto-close is not dismissal")
+	await process_frame
+	var back := TestMenu.new()
+	var previous := quit_on_go_back
+	root.add_child(back)
+	back.promo = true
+	back.start(null)
+	if quit_on_go_back: failed.append("back exits instead of dismissing")
+	back.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if not back.shop.state.promo_dismissed or not back.is_queued_for_deletion(): failed.append("Android back")
+	await process_frame
+	if quit_on_go_back != previous: failed.append("restore Android back")
+	field.queue_free()
+	await process_frame
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -9,15 +76,30 @@ func run() -> void:
 	var directory := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--store-captures="): directory = arg.get_slice("=",1)
-	var menu := Menu.new()
+	await check_promo()
+	var plain := PlainMenu.new()
+	var menu := TestMenu.new()
+	for id in menu.shop.items:
+		var item: Dictionary = menu.shop.items[id]
+		if "Claim free" in plain.price_text(item): failed.append("release copy "+id)
+		if item.usd and menu.price_text(item)!="Claim free · Future price "+plain.price_text(item): failed.append("test copy "+id)
+	plain.free()
+	if menu.gem_price(40)!="40 Gems (about $1.98)" or menu.gem_price(60)!="60 Gems (about $2.97)": failed.append("pocket rate")
 	root.add_child(menu)
 	menu.shop.level = 6
 	menu.start(null)
 	for i in Menu.Catalog.SECTIONS.size():
+		if i==9:
+			menu.shop.state.day=29
+			menu.shop.claim()
 		menu.go(i)
 		for frame in 4: await process_frame
 		if menu.list.size.x > menu.scroll.size.x+1 or menu.page.size.y*menu.page.scale.y+menu.page.position.y>root.get_visible_rect().size.y+1:
 			failed.append(i)
+		for id in menu.shop.items:
+			var item: Dictionary = menu.shop.items[id]
+			if item.section!=i or not item.gems: continue
+			if not menu.buttons.any(func(b): return b.text == menu.gem_price(item.gems)): failed.append("hidden price "+id)
 		if i==0:
 			var heading = menu.list.find_child("FirstHearthTitle",true,false)
 			if not heading or not heading.is_visible_in_tree() or not heading.get_parent().get_global_rect().encloses(heading.get_global_rect()) or heading.size.y<heading.get_minimum_size().y or heading.size.x<heading.get_minimum_size().x:
@@ -29,6 +111,7 @@ func run() -> void:
 		if directory:
 			await RenderingServer.frame_post_draw
 			if root.get_texture().get_image().save_png(directory.path_join("%02d.png"%i)) != OK: failed.append(i)
+	menu.shop.restore({}) # Separate checkout from the day-30 reward wallet.
 	menu.go(0)
 	menu.review(menu.shop.quote("first_hearth"))
 	for frame in 4: await process_frame
@@ -38,6 +121,12 @@ func run() -> void:
 	if menu.shop.state.gems!=0: failed.append("before confirmation")
 	menu.buy()
 	if menu.shop.state.gems!=16: failed.append("after confirmation")
+	menu.go(6)
+	menu.shop.purchase("club",menu.shop.quote(Menu.Catalog.CLUB))
+	menu.go(6)
+	if not menu.buttons.any(func(b): return b.text=="32 Gems (about $1.58)"): failed.append("member price")
+	menu.review(menu.shop.quote("cos_c1_coat_ember","gems"))
+	if not menu.list.find_children("*","Label",true,false).any(func(l): return l.text=="Spend 32 Gems (about $1.58)"): failed.append("review price")
 	menu.close()
 	await process_frame
 	print("STORE_SCREEN ",Menu.Catalog.SECTIONS.size()," sections, failures ",failed)

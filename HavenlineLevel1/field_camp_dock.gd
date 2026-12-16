@@ -558,7 +558,7 @@ func _account_reply(reply: Dictionary) -> void:
 func choose(id: String) -> void :
 	if id == "store":
 		dismiss(false)
-		preload("res://store/menu.gd").open_store(world)
+		load("res://store/menu.gd").open_store(world)
 		return
 	if id == "account" or id.begins_with("account_"):
 		var account = Account.shared()

@@ -13,7 +13,7 @@ var build_order: Array = []
 var legacy_axes: = false
 var legacy_owl_contract := false
 var legacy_level2: = false
-const StoreService = preload("res://store/store_service.gd")
+const STORE_KEY := "store_v1"
 var world_state: = {}
 var world_transform: Transform
 
@@ -242,7 +242,6 @@ func _pay_from(stock: Dictionary, id: String, kind: String, amount: int) -> bool
 		if id == Progress.GARAGE:
 			settlement.truck_quote = _truck_quote_at_garage(build_order)
 			if not campaign: _apply_truck_quote(costs, settlement.truck_quote)
-			else: redeem_calendar_truck()
 	return true
 
 static func _truck_quote_at_garage(order: Array) -> String:
@@ -334,18 +333,9 @@ func record_confirmed_gem_plot(id: String, receipt: String) -> bool:
 static func _valid_gem_receipt(value: Variant) -> bool:
 	return value is String and not value.is_empty() and value.length() <= 256
 
-# Only the unpaid remainder is waived. Keep actual material receipts intact
-# for conservation checks and leave repair and replacement prices alone.
-func redeem_calendar_truck() -> bool:
-	if not campaign or not world_state.get(StoreService.KEY,{}).get("owned",{}).has(Progress.TRUCK): return false
-	if not complete(Progress.GARAGE) or not offer_open(Progress.TRUCK): return false
-	build_order.append(Progress.TRUCK)
-	return true
-
 func remaining(id: String) -> Dictionary:
 	var result: = {}
 	if id in world_state.get(GEM_PLOTS, {}): return result
-	if id == Progress.TRUCK and campaign and id in build_order and world_state.get(StoreService.KEY,{}).get("owned",{}).has(id): return result
 	for kind in costs.get(id, {}):
 		var due: = int(costs[id][kind]) - int(paid[id][kind])
 		if not campaign and id == Progress.GARAGE and kind in LEGACY_GARAGE_BILL and due == 0: continue
@@ -745,8 +735,11 @@ func restore(data: Variant) -> bool:
 		return false
 	var removed_vehicles := false
 	if data.has("world") and not data.world is Dictionary: return false
-	if data.get("world", {}).has(StoreService.KEY):
-		if not StoreService.new().restore(data.world[StoreService.KEY]): return false
+	var store_state := {}
+	if data.get("world", {}).has(STORE_KEY):
+		var service = load("res://store/store_service.gd").new()
+		if not service.restore(data.world[STORE_KEY]): return false
+		store_state = service.state
 	var gem_plots: Variant = data.get("world", {}).get(GEM_PLOTS, {})
 	if not gem_plots is Dictionary: return false
 	var gem_receipts := {}
@@ -768,12 +761,19 @@ func restore(data: Variant) -> bool:
 				if int(incoming[id][kind]) > 0 and not funded.has(id): funded.append(id)
 				if int(incoming[id][kind]) != int(restored_costs[id][kind]): full = false
 			if full and id in gem_plots: return false
-			if full or id in gem_plots:
-				finished.append(id)
-			elif id == Progress.TRUCK and campaign and not locked_vehicles and id in order:
-				# The garage must also precede the truck in the validated order.
-				if data.get("world",{}).get(StoreService.KEY,{}).get("owned",{}).has(id) and order.find(Progress.GARAGE) >= 0 and order.find(Progress.GARAGE) < order.find(id):
-					finished.append(id)
+			if full or id in gem_plots: finished.append(id)
+		# Early v18 preview saves could carry a completed calendar truck
+		# without a full tender. Validate the old vehicle and balances above,
+		# then retire only that truck. Never credit its bill or refund stock.
+		if campaign and version == 18 and not locked_vehicles and Progress.TRUCK in order and Progress.TRUCK not in finished:
+			if order.find(Progress.GARAGE) < 0 or order.find(Progress.GARAGE) >= order.find(Progress.TRUCK): return false
+			order.erase(Progress.TRUCK)
+			var retired: Dictionary = next_settlement.get(Settlement.RETIRED_VEHICLE, {"tender":{}, "cargo":{}}).duplicate(true)
+			for bucket in ["cargo","salvage","lost","spent"]:
+				for kind in next_settlement.vehicle[bucket]:
+					_add_vehicle_cargo(retired.cargo,kind,int(next_settlement.vehicle[bucket][kind]))
+			if not retired.cargo.is_empty(): next_settlement[Settlement.RETIRED_VEHICLE] = retired
+			next_settlement.vehicle = Settlement.VEHICLE.duplicate(true)
 		if old:
 			order = finished.duplicate()
 			old_axes = funded.has(Progress.AXES)
@@ -808,6 +808,7 @@ func restore(data: Variant) -> bool:
 		legacy_axes = old_axes
 		legacy_level2 = old_preview
 		world_state = {} if old else data.world.duplicate(true)
+		if not store_state.is_empty(): world_state[STORE_KEY] = store_state
 		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
 		settlement.refinery.batches = refined

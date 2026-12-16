@@ -5,6 +5,8 @@ extends RefCounted
 const Catalog = preload("res://store/catalog.gd")
 const KEY := "store_v1"
 const MONTH := 30 * 86400
+const PROMO_INTERVAL := 72 * 3600
+const LEGACY_PACKS := ["gems_16","gems_40","gems_80"]
 const MAX_VIP := 5
 var items := Catalog.items()
 var state := empty()
@@ -16,7 +18,7 @@ static var opening_checked := false
 static func empty() -> Dictionary:
 	return {"gems":0, "owned":{}, "equipped":{}, "receipts":{}, "tokens":{},
 		"plan":"", "until":0, "cancelled":false, "rank":0, "day":0, "last_day":-1,
-		"member_day":-1, "opt_out":false, "loadouts":{}, "away_since":0}
+		"promo_shown":-1, "promo_dismissed":false, "member_day":-1, "opt_out":false, "loadouts":{}, "away_since":0}
 
 static func whole(n: Variant, minimum := 0) -> bool:
 	return (n is int or n is float) and is_finite(n) and n >= minimum and n <= 9007199254740991 and n == int(n)
@@ -34,7 +36,11 @@ func restore(saved: Variant) -> bool:
 		state = empty()
 		return true
 	var template := empty()
-	if saved.size() != template.size() or not saved.has_all(template.keys()): return false
+	var normalized := template.duplicate(true)
+	for key in saved:
+		if template.has(key): normalized[key] = saved[key]
+		else: push_warning("Ignoring unknown store_v1 key %s" % [key])
+	saved = normalized
 	for key in template:
 		if template[key] is int:
 			if not whole(saved[key], mini(0,template[key])): return false
@@ -46,7 +52,7 @@ func restore(saved: Variant) -> bool:
 		if id not in Catalog.TOKEN_SECONDS or not whole(saved.tokens[id]): return false
 	for request in saved.receipts:
 		var receipt = saved.receipts[request]
-		if not request is String or not receipt is Dictionary or not items.has(receipt.get("sku")): return false
+		if not request is String or not receipt is Dictionary or (not items.has(receipt.get("sku")) and receipt.get("sku") not in LEGACY_PACKS): return false
 		if receipt.get("grant") not in ["PREVIEW","GM_ZERO_COST_CLAIM"] or not whole(receipt.get("spent")): return false
 		if receipt.get("currency") not in ["preview","gems"]: return false
 	if not valid_slots(saved.equipped,saved.owned): return false
@@ -177,6 +183,8 @@ func reduction(seconds: float, token: String) -> float:
 func offer_at_open(opening: bool, tutorial: bool, raid: bool, building: bool) -> bool:
 	if not opening or opening_checked: return false
 	opening_checked = true
+	if state.promo_dismissed: return false
+	if state.promo_shown >= 0 and now.call() - state.promo_shown < PROMO_INTERVAL: return false
 	return level > 5 and not (tutorial or raid or building or state.opt_out or state.owned.has(Catalog.FIRST))
 
 func tokens_used(id: String) -> void:

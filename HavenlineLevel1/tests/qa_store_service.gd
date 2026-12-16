@@ -33,7 +33,41 @@ func check(ok: bool, message: String) -> void:
 
 func _initialize() -> void:
 	var shop := Service.new()
+	var legacy := Service.empty()
+	legacy.erase("promo_shown")
+	legacy.erase("promo_dismissed")
+	for old in ["gems_16","gems_40","gems_80"]:
+		legacy.receipts[old] = {"sku":old,"currency":"preview","spent":0,"grant":"PREVIEW"}
+	check(shop.restore(legacy) and shop.state.receipts.size()==3 and shop.state.promo_shown==-1 and not shop.state.promo_dismissed,"legacy packs and missing launch fields")
+	check(shop.restore({"gems":7}) and shop.state.gems==7 and shop.state.owned.is_empty(),"missing keys default")
+	check(not shop.restore({"receipts":{"bad":{}}}),"malformed known receipt rejected")
+	shop.restore({})
+	var packs := {"pocket":[20,99],"pile":[110,499],"bag":[250,999],"sack":[550,1999],"crate":[1500,4999],"chest":[3200,9999]}
+	for name in packs:
+		var id: String = "gem_pack_"+name
+		var item: Dictionary = shop.items[id]
+		var quote := shop.quote(id)
+		check([item.quantity,item.usd]==packs[name] and quote.charge==0 and shop.purchase(id,quote) and shop.purchase(id,quote) and shop.state.gems==item.quantity,"one grant "+id)
+		quote.charge=1
+		check(not shop.purchase(id+"paid",quote),"never charge "+id)
+		shop.restore({})
+	for id in Catalog.TOKEN_SECONDS:
+		check(shop.items[id].gems==maxi(1,floori(Catalog.TOKEN_SECONDS[id]/120.0)),"token rate "+id)
+	for row in [["cos_c1_coat_ember",199,40],["cos_c1_coat_spruce",199,40],["cos_truck_paint_aurora",299,60],["cos_garage_paint_aurora",99,20]]:
+		check(shop.items[row[0]].usd==row[1] and shop.quote(row[0],"gems").spent==row[2],"Pocket parity "+row[0])
 	shop.now = func(): return clock
+	shop.level=6
+	shop.state.promo_shown = clock
+	clock += 72*3600-1
+	Service.opening_checked=false
+	check(not shop.offer_at_open(true,false,false,false),"72h suppression")
+	clock += 1
+	Service.opening_checked=false
+	check(shop.offer_at_open(true,false,false,false),"auto close eligible at 72h")
+	shop.state.promo_dismissed=true
+	Service.opening_checked=false
+	check(shop.restore(shop.state.duplicate()) and not shop.offer_at_open(true,false,false,false),"dismissal persisted")
+	shop.restore({})
 	for level in range(1,6):
 		shop.level = level
 		check(shop.quote(Catalog.FIRST).is_empty(),"starter locked")
@@ -122,6 +156,10 @@ func round_trip(shop, offer) -> void:
 	var costs := Save.Progress.Levels.campaign_offers()
 	var old = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l02_start_v18.json"))
 	check(book.configure(costs) and book.restore(old) and not book.world_state.has(Service.KEY),"old v18 empty store")
+	var future := book.snapshot()
+	future.world[Service.KEY]={"future_test_field":42,"gems":7}
+	check(book.restore(future) and book.world_state[Service.KEY].gems==7 and not book.world_state[Service.KEY].has("future_test_field"),"unknown key ignored without losing campaign")
+	check(book.restore(old),"restore without store")
 	var before := book.snapshot()
 	book.world_state[Service.KEY] = shop.state.duplicate(true)
 	var packet := Replica.packet(book.snapshot())

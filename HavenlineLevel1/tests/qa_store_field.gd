@@ -43,19 +43,19 @@ func run() -> void:
 		check(menu.shop.state.receipts.is_empty(),"empty new profile")
 		await tap(menu,"Next")
 		check(menu.section==1,"Gems section")
-		await tap(menu,"$1.99   ·   Free")
+		await tap(menu,menu.price_text(menu.shop.items.gem_pack_pocket))
 		check(not menu.pending.is_empty() and menu.shop.state.gems==0,"confirm first")
 		await tap(menu,"Confirm")
-		check(menu.shop.state.gems==16 and not field.persist_blocked,"wallet saved")
+		check(menu.shop.state.gems==20 and not field.persist_blocked,"wallet saved")
 		menu.shop.state.gems=0
 		menu.reload_saved()
-		check(menu.shop.state.gems==16 and menu.shop.state.receipts.size()==1,"restore reads one durable receipt")
+		check(menu.shop.state.gems==20 and menu.shop.state.receipts.size()==1,"restore reads one durable receipt")
 		menu.go(2)
 		await tap(menu,"Close")
 		await process_frame
 		check(not paused,"field resumes")
 		var next = field.inventory.get_script().new()
-		check(next.configure(field.inventory.configured_costs) and field.field_save.load_into(next)==OK and next.world_state.get(Menu.Service.KEY,{}).get("gems")==16,"reloaded receipt from field")
+		check(next.configure(field.inventory.configured_costs) and field.field_save.load_into(next)==OK and next.world_state.get(Menu.Service.KEY,{}).get("gems")==20,"reloaded receipt from field")
 		# Isolate the presentation from the construction ledger. Use the real
 		# counter, visitor and market transaction, with one already-stocked meal.
 		var counter = field.counter
@@ -73,8 +73,32 @@ func run() -> void:
 		journal.counter_stock = 1
 		check(Menu.Jobs.deliver(counter) and journal.counter_stock==0 and journal.market.counter_cash==till+due,"instant delivery still pays normal cash")
 		check(not Menu.Jobs.deliver(counter) and journal.served==id,"no duplicate delivery")
+	var save = field.field_save
+	var costs = field.inventory.configured_costs
 	await Session.drain_field_audio(self,field)
 	field.queue_free()
+	await process_frame
+	# Simulate a fresh process with the existing L6 save, including its idle
+	# wildlife. Verify disk evidence of both impression and player dismissal.
+	var state = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l06_start_v18.json"))
+	state.world.tutorial_finished = true
+	check(preload("res://account/account_replica.gd").commit_to_save(save,costs,state),"seed earned L6")
+	remove_meta("store_launch_checked")
+	Menu.Service.opening_checked = false
+	var game = Scene.instantiate()
+	root.add_child(game)
+	Session._prime_headless_models(game.get_instance_id())
+	game.set_physics_process(false)
+	game.carry.set_physics_process(false)
+	var promos = game.get_children().filter(func(c): return c is Menu and c.promo)
+	check(promos.size()==1,"one offer on quiet L6 launch")
+	if promos.size()==1:
+		var disk = game.inventory.get_script().new()
+		check(disk.configure(costs) and game.field_save.load_into(disk)==OK and disk.world_state[Menu.Service.KEY].promo_shown>0,"impression persisted")
+		await tap(promos[0],"Dismiss")
+		check(game.field_save.load_into(disk)==OK and disk.world_state[Menu.Service.KEY].promo_dismissed,"dismiss persisted")
+	await Session.drain_field_audio(self,game)
+	game.queue_free()
 	await process_frame
 	print("STORE_FIELD ",checks-failures.size(),"/",checks," ",failures)
 	quit(int(not failures.is_empty()))

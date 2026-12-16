@@ -9,11 +9,10 @@ const ICE := Color("f4f9ff")
 const MIST := Color("385572")
 const GOLD := Color("ffb535")
 const SEA := Color("007b83")
-# Load large textures only when a player browses. Cold boot and promos
-# never allocate the storefront's art.
-var scenes: Texture2D
-var items_sheet: Texture2D
-var hearth: Texture2D
+# Populate only when the store opens. All slots are optional.
+var renders := {}
+var promo_timer: SceneTreeTimer
+var previous_back: Variant = null
 var wide := false
 var shop := Service.new()
 var world
@@ -41,20 +40,51 @@ static func open_store(game, verified_authority: RefCounted = null) -> void:
 	game.add_child(menu)
 	menu.start(game)
 
+static func safe_opening(game) -> bool:
+	if game.persist_blocked or game.settlement_loop.completion.active() or game.encounters.raids.clock.phase != "quiet": return false
+	for enemy in game.enemies:
+		if enemy.active and enemy.hp > 0 and (enemy.raid_member or enemy.pursuing): return false
+	return game.tutorial.finished() and not game.showing_plot and game.pending_plot_extent == 0 and game.carry.flights.is_empty()
+
 static func at_open(game) -> void:
 	if Service.opening_checked: return
 	var service := Service.new()
 	service.level = game.inventory.settlement.level
 	if not service.restore(game.inventory.world_state.get(Service.KEY,{})): return
-	var unsafe: bool = game.persist_blocked or game.settlement_loop.completion.active() or game.encounters.raids.clock.phase != "quiet"
-	for enemy in game.enemies:
-		if enemy.active and enemy.hp > 0: unsafe = true
-	if service.offer_at_open(true,not game.tutorial.finished(),unsafe,game.showing_plot or game.pending_plot_extent > 0 or not game.carry.flights.is_empty()):
+	if service.offer_at_open(true,false,not safe_opening(game),false):
 		var card = new()
-		game.add_child(card)
 		card.promo = true
+		game.add_child(card)
 		card.start(game)
-		card.get_tree().create_timer(6).timeout.connect(card.close)
+
+func reveal_promo() -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
+	var cover := get_tree().root.find_child("BootWarmCover",true,false)
+	if cover:
+		cover.tree_exited.connect(reveal_promo,CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
+	if world and not safe_opening(world):
+		close()
+		return
+	visible = true
+	shop.state.promo_shown = shop.now.call()
+	save_promo()
+	promo_timer = get_tree().create_timer(6.0)
+	promo_timer.timeout.connect(close)
+
+func save_promo() -> void:
+	if not world: return
+	var data: Dictionary = world.inventory.world_state.get(Service.KEY,Service.empty())
+	data.promo_shown = shop.state.promo_shown
+	data.promo_dismissed = shop.state.promo_dismissed
+	world.inventory.world_state[Service.KEY] = data
+	world._persist_world()
+	world.flush_saves()
+
+func dismiss_promo() -> void:
+	shop.state.promo_dismissed = true
+	save_promo()
+	close()
 
 func start(game) -> void:
 	layer = 120
@@ -69,15 +99,18 @@ func start(game) -> void:
 			paused_here = true
 			get_tree().paused = true
 	if not promo:
-		scenes = load("res://store/scenes.webp")
-		items_sheet = load("res://store/items.webp")
-		hearth = load("res://store/hearth.webp")
+		map_renders()
 		var bg := ColorRect.new()
 		bg.color = Color("d5e6f7")
 		add_child(bg)
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	get_viewport().size_changed.connect(draw_page)
+	if promo:
+		previous_back = get_tree().quit_on_go_back
+		get_tree().quit_on_go_back = false
+		visible = false
 	draw_page()
+	if promo: reveal_promo()
 
 func close() -> void:
 	if paused_here:
@@ -85,10 +118,38 @@ func close() -> void:
 		paused_here = false
 	queue_free()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and promo and visible and is_inside_tree() and not is_queued_for_deletion():
+		dismiss_promo()
+
 func _exit_tree() -> void:
+	if previous_back != null: get_tree().quit_on_go_back = previous_back
 	if paused_here: get_tree().paused = false
 
 func _input(event: InputEvent) -> void:
+	if promo:
+		if event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouse or event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+		if not visible or is_queued_for_deletion(): return
+		if event.is_action_pressed("ui_cancel"):
+			dismiss_promo()
+		elif event is InputEventScreenTouch or event is InputEventMouseButton:
+			var pointer: int = event.index if event is InputEventScreenTouch else -2
+			if event.pressed and finger == -1:
+				finger = pointer
+				pressed = null
+				for b in buttons:
+					if b.get_global_rect().has_point(event.position):
+						pressed = b
+						break
+			elif not event.pressed and finger == pointer:
+				finger = -1
+				if event.canceled: return
+				if pressed and pressed.get_global_rect().has_point(event.position):
+					pressed.pressed.emit()
+				else:
+					dismiss_promo()
+		return
 	if is_queued_for_deletion(): return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -102,9 +163,6 @@ func _input(event: InputEvent) -> void:
 				if b.get_global_rect().has_point(origin) and (not scroll or not scroll.is_ancestor_of(b) or scroll.get_global_rect().has_point(origin)):
 					pressed = b
 					break
-			if promo and not pressed:
-				close()
-				return
 		elif not event.pressed and event.index == finger:
 			var target := pressed
 			finger = -1
@@ -116,10 +174,6 @@ func _input(event: InputEvent) -> void:
 		if scroll: scroll.scroll_vertical = start_y + roundi((origin.y-event.position.y)/page.scale.y)
 		if origin.distance_to(event.position) >= 14: pressed = null
 		get_viewport().set_input_as_handled()
-	elif promo and event is InputEventKey and event.pressed:
-		close()
-	elif promo and event is InputEventMouseButton and event.pressed and not page.get_global_rect().has_point(event.position):
-		close()
 
 func style(color: Color, pad := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -180,24 +234,38 @@ func go(index: int) -> void:
 	pending = {}
 	draw_page()
 
-func region(sheet: Texture2D, rect: Rect2) -> AtlasTexture:
-	var result := AtlasTexture.new()
-	result.atlas = sheet
-	result.region = rect
-	result.filter_clip = true
-	return result
+func map_renders() -> void:
+	var slots := shop.items.keys()
+	slots.append_array(["banner_masthead","banner_hearth","banner_pets","banner_club","banner_calendar","badge_member"])
+	slots.append_array(category_icons())
+	for id in slots:
+		renders[id] = "res://store/renders/%s.png"%id
 
-func icon(id: int) -> Texture2D:
-	var cell := items_sheet.get_width()/4.0
-	return region(items_sheet,Rect2(floori(id%4*cell),floori(id/4.0)*cell,cell,cell))
+func category_icons() -> Array:
+	return ["icon_featured","icon_gems","icon_skips","icon_club","icon_characters","icon_pets","icon_skins","icon_themes","icon_pet_cosmetics","icon_calendar"]
 
-func strip(index: int) -> Texture2D:
-	# The tent and portrait share a strip boundary. Trim the overlap.
-	var edges := [0,314,628,941,1254]
-	var end: int = 596 if index==1 else edges[index+1]-3
-	return region(scenes,Rect2(0,edges[index],scenes.get_width(),end-edges[index]))
+func render(id: String) -> Texture2D:
+	var path: String = renders.get(id,"")
+	if path and ResourceLoader.exists(path): return load(path)
+	var portrait: String = {"character_1":"c1_coatA190_portrait","character_2":"camp_portrait_c2",
+		"character_3":"camp_portrait_c3","character_4":"camp_portrait_c4"}.get(id,"")
+	if portrait: return load("res://assets/field_ui/%s.png"%portrait)
+	return null
+
+func test_build() -> bool:
+	return OS.is_debug_build() and OS.has_feature(preload("res://field_level_complete_grants.gd").TEST_FEATURE)
+
+func price_text(item: Dictionary) -> String:
+	if not item.usd: return "Claim"
+	var usd := "$%.2f%s"%[item.usd/100.0,"/mo" if item.type=="membership" else ""]
+	return ("Claim free · Future price " if test_build() else "") + usd
+
+func gem_price(amount: int) -> String:
+	var cents := roundi(float(amount)*99.0/20.0)
+	return "%s (about $%.2f)"%[gem_text(amount),cents/100.0]
 
 func picture(parent, image: Texture2D, height: float, square := false) -> TextureRect:
+	if image == null: return null
 	var view := TextureRect.new()
 	view.texture = image
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -207,38 +275,24 @@ func picture(parent, image: Texture2D, height: float, square := false) -> Textur
 	parent.add_child(view)
 	return view
 
-func banner(parent, image: Texture2D, height: float, title := "") -> void:
-	var view := picture(parent,image,height)
-	if title:
-		var heading := label(view,title,45,Color.WHITE)
-		heading.position = Vector2(20,12)
-		heading.name = "FirstHearthTitle"
-		heading.autowrap_mode = TextServer.AUTOWRAP_OFF
-		heading.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-		heading.set_deferred("size",Vector2(210,119))
-		heading.add_theme_constant_override("outline_size",5)
-		heading.add_theme_color_override("font_outline_color",Color("102644"))
+func banner(parent, slot: String, height: float) -> void:
+	picture(parent,render(slot),height)
 
 func masthead() -> void:
-	var mountain := picture(page,strip(0),96)
-	var header = box(mountain,true)
-	header.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	header.offset_left = 18
-	header.offset_right = -14
-	header.offset_top = 11
-	header.offset_bottom = -11
+	banner(page,"banner_masthead",96)
+	var header = box(page,true)
 	var brand = box(header)
 	brand.add_theme_constant_override("separation",-7)
 	for line in ["HAVENLINE","STORE"]:
-		var stamp := label(brand,line,21 if line=="HAVENLINE" else 46,Color.WHITE)
-		stamp.add_theme_constant_override("outline_size",5)
+		var stamp := label(brand,line,21 if line=="HAVENLINE" else 46,INK)
+		stamp.add_theme_constant_override("outline_size",0)
 		stamp.add_theme_color_override("font_outline_color",INK)
 	var wallet := PanelContainer.new()
 	wallet.add_theme_stylebox_override("panel",style(INK,8))
 	header.add_child(wallet)
 	var balance = box(wallet,true)
-	picture(balance,icon(1),44,true)
-	var value := label(balance,str(shop.state.gems),29,Color.WHITE)
+	picture(balance,render("icon_gems"),44,true)
+	var value := label(balance,gem_text(shop.state.gems),26,Color.WHITE)
 	value.autowrap_mode = TextServer.AUTOWRAP_OFF
 	value.accessibility_name = gem_text(shop.state.gems)
 	var exit := action(header,"Close",close)
@@ -253,7 +307,7 @@ func categories(parent, compact := false) -> void:
 		var b := action(parent,title,go.bind(i),SEA if section==i else ICE)
 		b.name = "Category%d"%i
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.icon = icon(i)
+		b.icon = render(category_icons()[i])
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width",85)
 		b.add_theme_constant_override("h_separation",16)
@@ -294,11 +348,14 @@ func draw_page() -> void:
 	page.size = Vector2(width,safe.size.y/factor-24)
 	if promo:
 		page.size.y = 0
-		page.position.y += 100*factor
+		page.position.y += 200*factor
+		if world:
+			var rail: Rect2 = world.opening_hud.objective.get_global_rect()
+			page.position.y = minf(safe.end.y-190*factor,maxf(page.position.y,rail.end.y+12*factor))
 		var deal = card(page)
-		label(deal,"First Hearth   ·   $1.99   ·   $0 test charge",24,INK)
+		label(deal,"First Hearth   ·   "+price_text(shop.items[Catalog.FIRST]),24,INK)
 		var row = box(deal,true)
-		action(row,"Dismiss",close)
+		action(row,"Dismiss",dismiss_promo)
 		action(row,"View deal",func(): close(); open_store(world),SEA)
 		return
 	masthead()
@@ -319,7 +376,7 @@ func draw_page() -> void:
 	if shop.member():
 		var badge := "Game Master" if shop.owner() else shop.items[shop.state.plan].name as String
 		var ribbon = box(content,true)
-		picture(ribbon,icon(3),52,true)
+		picture(ribbon,render("badge_member"),52,true)
 		label(ribbon,badge+("   /   VIP %d"%shop.vip() if shop.vip() else ""),21,SEA)
 	if notice: label(content,notice,22,SEA)
 	scroll = ScrollContainer.new()
@@ -336,28 +393,29 @@ func draw_page() -> void:
 	if not pending.is_empty():
 		var confirm = card(list)
 		label(confirm,"Review purchase",31)
-		if pending.sku==Catalog.FIRST: banner(confirm,hearth,200)
+		if pending.sku==Catalog.FIRST: banner(confirm,"banner_hearth",200)
 		label(confirm,shop.items[pending.sku].name,28)
 		var cents: int = shop.items[pending.sku].usd
-		if cents: label(confirm,"List price    $%.2f"%(cents/100.0),24,MIST)
-		label(confirm,"Spend "+gem_text(pending.spent)+"   ·   $0 charged",24,INK)
+		if cents: label(confirm,price_text(shop.items[pending.sku]),24,MIST)
+		if pending.spent: label(confirm,"Spend "+gem_price(pending.spent),24,INK)
+		label(confirm,"$0 charged",24,INK)
 		action(confirm,"Confirm",buy,GOLD)
 		action(confirm,"Cancel",go.bind(section))
 		return
 	if section != 0: label(list,Catalog.SECTIONS[section],34)
 	if section == 0 and shop.level <= 5 and not shop.owner():
-		banner(list,strip(1),154)
+		banner(list,"banner_hearth",154)
 		label(list,"Deals open after Level 5.",25)
 		action(list,"Next",go.bind(1),SEA)
 	if section in [5,6,7,8]:
 		label(list,"Collection preview   ·   No combat or production bonuses.",21,MIST)
-	if section == 5: banner(list,strip(2),155)
+	if section == 5: banner(list,"banner_pets",155)
 	if section == 2: draw_jobs()
 	if section == 3:
-		banner(list,strip(1),160)
+		banner(list,"banner_club",160)
 		draw_club()
 	if section == 9:
-		banner(list,strip(3),162)
+		banner(list,"banner_calendar",162)
 		draw_calendar()
 	for id in shop.items:
 		var item: Dictionary = shop.items[id]
@@ -369,7 +427,7 @@ func draw_page() -> void:
 			var links = box(list,true)
 			for i in [9,3]:
 				var b := action(links,"Daily Rewards" if i==9 else "Camp Club",go.bind(i))
-				b.icon = icon(i)
+				b.icon = render(category_icons()[i])
 				b.expand_icon = true
 				b.add_theme_constant_override("icon_max_width",58)
 		action(list,"Opening deals   ·   "+("Off" if shop.state.opt_out else "On"),toggle)
@@ -389,25 +447,27 @@ func outfit(slots: Dictionary) -> String:
 	return " / ".join(names) if not names.is_empty() else "Default"
 
 func draw_hearth() -> void:
-	banner(list,hearth,268,"First\nHearth")
+	banner(list,"banner_hearth",200)
+	var heading := label(list,shop.items[Catalog.FIRST].name,42)
+	heading.name = "FirstHearthTitle"
+	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var panel = card(list)
 	var owned: bool = shop.state.owned.has(Catalog.FIRST)
 	label(panel,"OWNED" if owned else "ONE TIME",20,SEA)
 	var names := [shop.items.pennant.name,shop.items.frame.name,shop.items.wave.name,"16 Gems","3 × 30-min tokens"]
 	for i in names.size():
 		var reward = box(panel,true)
-		picture(reward,icon([10,11,12,13,2][i]),55,true)
+		picture(reward,render(["pennant","frame","wave","icon_gems","skip_30"][i]),55,true)
 		label(reward,names[i],27)
 	if not owned:
 		var offer := shop.quote(Catalog.FIRST)
-		var price = box(panel,true)
-		label(price,"List price    $%.2f"%(shop.items[Catalog.FIRST].usd/100.0),24)
-		var claim := action(price,"Claim free",review.bind(offer),GOLD)
-		claim.add_theme_font_size_override("font_size",31)
-		claim.custom_minimum_size.y = 76
+		action(panel,price_text(shop.items[Catalog.FIRST]),review.bind(offer),GOLD)
 
 func gem_text(amount: int) -> String:
-	return "1 Gem" if amount==1 else "%d Gems"%amount
+	var digits := str(amount)
+	for i in range(digits.length()-3,0,-3):
+		digits = digits.insert(i,",")
+	return digits + (" Gem" if amount==1 else " Gems")
 
 func draw_item(id: String, item: Dictionary) -> void:
 	var panel = card(list)
@@ -417,8 +477,13 @@ func draw_item(id: String, item: Dictionary) -> void:
 	if owned: info = "EQUIPPED" if equipped else "OWNED"
 	if item.type == "token": info += "   /   %d HELD"%shop.state.tokens.get(id,0)
 	var heading = box(panel,true)
-	var art: int = {"gems_16":13,"gems_40":14,"gems_80":0,"pet_dog":5,"character_1":4,"w1-l5-2":15,"pennant":10,"frame":11,"wave":12,"snow_truck":9}.get(id,section if section in [2,3] else -1)
-	if art >= 0: picture(heading,icon(art),84,true)
+	picture(heading,render(id),84,true)
+	if item.type == "gems":
+		var title = box(heading)
+		label(title,item.name,25)
+		label(title,"%s · $%.2f"%[gem_text(item.quantity),item.usd/100.0],19,SEA)
+		action(heading,price_text(item),review.bind(shop.quote(id)),GOLD)
+		return
 	var titles = box(heading)
 	label(titles,info,19,SEA)
 	label(titles,item.name,29)
@@ -426,13 +491,10 @@ func draw_item(id: String, item: Dictionary) -> void:
 	if owned:
 		if item.type not in ["bundle","vehicle"]: action(panel,"Unequip" if equipped else "Equip",wear.bind(id))
 		return
-	var row = box(panel,true)
 	var direct := shop.quote(id)
-	if not direct.is_empty():
-		var price := "$%.2f%s   ·   Free"%[item.usd/100.0,"/mo" if item.type=="membership" else ""] if item.usd else "Claim free"
-		action(row,price,review.bind(direct),GOLD)
+	if not direct.is_empty(): action(panel,price_text(item),review.bind(direct),GOLD)
 	var offer := shop.quote(id,"gems")
-	if not offer.is_empty() and not shop.owner(): action(row,gem_text(offer.spent),review.bind(offer),SEA)
+	if not offer.is_empty() and not shop.owner(): action(panel,gem_price(offer.spent),review.bind(offer),SEA)
 
 func draw_club() -> void:
 	var panel = card(list)
@@ -459,13 +521,16 @@ func draw_calendar() -> void:
 	progress.add_theme_stylebox_override("fill",style(SEA,0))
 	panel.add_child(progress)
 	label(panel,"Each login day earns a 5-min token and Gems. Missed days keep your progress. Claims refresh at midnight UTC.",22,MIST)
-	label(panel,"Day 30 covers the unpaid Snow truck bill from Level 27 with a built garage.",22,MIST)
-	action(panel,"Claim today",func(): finish(shop.claim(),"Claimed","Already claimed today"),SEA)
+	label(panel,"Day 30 grants a bonus Snow truck. The Level 27 truck still requires materials.",22,MIST)
+	if shop.state.last_day == shop.utc_day() and (not shop.member() or shop.state.member_day == shop.utc_day()):
+		label(panel,"Claimed today" + ("   ·   Snow truck owned" if shop.state.day == 30 else ""),25,SEA)
+	else:
+		action(panel,"Claim today",func(): finish(shop.claim(),"Claimed","Already claimed today"),SEA)
 	var milestones = box(list,true)
 	for day in [7,14,21,30]:
 		var tile = card(milestones)
 		tile.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		picture(tile,icon(9 if day==30 else 13),66)
+		picture(tile,render("snow_truck" if day==30 else "icon_gems"),66)
 		var caption := label(tile,"Day %d"%day,21,SEA)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel = card(list)
@@ -556,7 +621,6 @@ func finish(success: bool, yes := "Saved", no := "Unavailable") -> void:
 		return
 	if success and world:
 		world.inventory.world_state[Service.KEY] = shop.state.duplicate(true)
-		world.inventory.redeem_calendar_truck()
 		world._persist_world()
 		world.flush_saves()
 		if world.persist_blocked:

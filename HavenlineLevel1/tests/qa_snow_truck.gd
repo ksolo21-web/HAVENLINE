@@ -235,17 +235,24 @@ func run() -> void:
 	var reward = read_campaign(unopened)
 	_assert("day 30 grants the collection truck",calendar.claim() and calendar.state.owned.has(Truck))
 	reward.world_state[calendar.KEY] = calendar.state.duplicate(true)
-	_assert("calendar still needs the garage",not reward.redeem_calendar_truck() and not reward.complete(Truck))
+	_assert("calendar bonus never builds the campaign truck",not reward.complete(Truck) and not reward.offer_open(Truck))
 	pay_bill(reward,Garage)
-	_assert("garage redeems the truck once with no tender",reward.complete(Truck) and not reward.redeem_calendar_truck() and reward.paid[Truck].values().all(func(n): return n == 0))
+	_assert("day 30 leaves the entire L27 truck bill due",reward.offer_open(Truck) and reward.remaining(Truck)==TRUCK_BILL and not reward.complete(Truck))
 	var restored_reward = read_campaign(reward.snapshot())
-	_assert("calendar entitlement restores with exact bills",restored_reward != null and restored_reward.complete(Truck) and restored_reward.costs[Truck] == TRUCK_BILL)
-	var unsigned: Dictionary = reward.snapshot()
-	unsigned.world.erase(calendar.KEY)
-	_assert("truck waiver needs ownership",read_campaign(unsigned) == null)
-	reward.build_order.erase(Truck)
+	_assert("calendar entitlement restores with exact bills",restored_reward != null and not restored_reward.complete(Truck) and restored_reward.remaining(Truck)==TRUCK_BILL and restored_reward.world_state[calendar.KEY].owned.has(Truck))
+	var waived: Dictionary = reward.snapshot()
+	waived.build_order.append(Truck)
+	waived.settlement.vehicle.hp = 80
+	waived.settlement.vehicle.purchases = 1
+	waived.settlement.vehicle.park = [0,0,0]
+	waived.settlement.vehicle.cargo.wood = 1
+	waived.collected["calendar-cargo"] = "wood"
+	for missing in [false,true]:
+		if missing: waived.world.erase(calendar.KEY)
+		var migrated = read_campaign(waived)
+		_assert("former waiver removed, missing store %s"%missing,migrated != null and Truck not in migrated.build_order and migrated.remaining(Truck)==TRUCK_BILL and migrated.vehicle_state().purchases==0 and migrated.settlement.retired_vehicle.cargo.wood==1 and read_campaign(migrated.snapshot())!=null and (missing or migrated.world_state[calendar.KEY].owned.has(Truck)))
 	reward.settlement.level = 26
-	_assert("even a completed garage cannot unlock a calendar truck early",not reward.redeem_calendar_truck())
+	_assert("even a completed garage cannot unlock a calendar truck early",not reward.offer_open(Truck) and not reward.complete(Truck))
 	var historical := unopened.duplicate(true)
 	historical.carried.wood -= 1
 	historical.paid[Garage] = {"wood":1,"stone":0}
@@ -255,7 +262,12 @@ func run() -> void:
 	_assert("registry rubber can fund a Level 27 partial",lower.payment(Truck,"rubber",false))
 	var partial_reward = read_campaign(lower.snapshot())
 	partial_reward.world_state[calendar.KEY] = calendar.state.duplicate(true)
-	_assert("day 30 after garage leaves real partial tenders intact",partial_reward.redeem_calendar_truck() and partial_reward.paid[Truck].rubber == 1 and read_campaign(partial_reward.snapshot()) != null)
+	var former_partial: Dictionary = partial_reward.snapshot()
+	former_partial.build_order.append(Truck)
+	for missing in [false,true]:
+		if missing: former_partial.world.erase(calendar.KEY)
+		var migrated = read_campaign(former_partial)
+		_assert("waived partial keeps rubber, missing store %s"%missing,migrated != null and migrated.paid[Truck].rubber==1 and migrated.remaining(Truck).rubber==23 and not migrated.complete(Truck) and read_campaign(migrated.snapshot())!=null)
 	restored = read_campaign(lower.snapshot())
 	_assert("valid Level 27 partial restores at exact registry price",restored != null
 		and restored.paid[Truck].rubber == 1 and restored.remaining(Truck).rubber == 23)
