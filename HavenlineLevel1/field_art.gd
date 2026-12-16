@@ -319,8 +319,10 @@ class Warmup extends Node3D:
 				# with the private probe so both finish inside the boot frames.
 				_raise_cover()
 				_queue_pine_samples.call_deferred()
-				_warm_main_views.call_deferred()
+				# The probe copies the spawn view, so queue it before the
+				# main-view pass moves the live camera.
 				_warm_field_visibility.call_deferred()
+				_warm_main_views.call_deferred()
 
 	func start_camp_art() -> void:
 		if camp_art_started: return
@@ -380,6 +382,9 @@ class Warmup extends Node3D:
 	var cover_home := Transform3D()
 	var cover_camera: Camera3D
 	var cover_frames := 0
+	var main_views_drawn := false
+	## Loose art primed per frame while the cover hides the screen.
+	const COVERED_INSTANCES_PER_FRAME := 4
 
 	func _raise_cover() -> void:
 		cover = CanvasLayer.new()
@@ -405,6 +410,8 @@ class Warmup extends Node3D:
 		cover_camera = null
 		if is_instance_valid(cover): cover.queue_free()
 		cover = null
+		# The return to home is not player motion.
+		previous_camera_origin = Vector3.INF
 		main_views_pending = false
 
 	func _warm_main_views() -> void:
@@ -424,7 +431,10 @@ class Warmup extends Node3D:
 		if is_instance_valid(camera): camera.global_transform = cover_home
 		# One covered frame at home so the reveal never shows the camera settle.
 		await RenderingServer.frame_post_draw
-		_drop_cover()
+		if cover == null: return
+		cover_camera = null
+		main_views_drawn = true
+		# _process drops the cover once the loose art is primed as well.
 
 	func _main_view_focuses() -> Array[Vector3]:
 		var focuses: Array[Vector3] = [world.resource_tree.global_position, world.resource_rock.global_position]
@@ -622,8 +632,12 @@ class Warmup extends Node3D:
 			var moving := previous_camera_origin.is_finite() \
 				and camera_origin.distance_squared_to(previous_camera_origin) > BACKGROUND_WARM_CAMERA_TRAVEL * BACKGROUND_WARM_CAMERA_TRAVEL
 			previous_camera_origin = camera_origin
+			# Under the boot cover the camera jumps are the main-view warm
+			# itself and nothing is visible, so keep the background warm going
+			# instead of pushing it into the first playable frames.
+			if cover != null: moving = false
 			if moving or world.runner_requested_motion: return
-		var budget := MAX_INSTANCES_PER_FRAME
+		var budget := MAX_INSTANCES_PER_FRAME if cover == null else COVERED_INSTANCES_PER_FRAME
 		# Loose art first: prime the pool and compile its materials.
 		for kind: String in PATHS:
 			if budget <= 0: break
@@ -641,6 +655,8 @@ class Warmup extends Node3D:
 			warmed_break = true
 			_warm_break_materials(camera)
 			budget -= 1
+		if cover != null and main_views_drawn and warmed.size() >= PATHS.size():
+			_drop_cover()
 		if budget > 0 and warmed.size() >= PATHS.size() and (not queue.is_empty() or not pending.is_empty()):
 			_warm_next(camera)
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
