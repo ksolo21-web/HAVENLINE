@@ -90,6 +90,8 @@ func run() -> void:
 	Session._prime_headless_models(game.get_instance_id())
 	game.set_physics_process(false)
 	game.carry.set_physics_process(false)
+	check(not game.inventory.world_state.has(Menu.Service.KEY),"cold checkpoint unchanged on scene entry")
+	await process_frame
 	var promos = game.get_children().filter(func(c): return c is Menu and c.promo)
 	check(promos.size()==1,"one offer on quiet L6 launch")
 	if promos.size()==1:

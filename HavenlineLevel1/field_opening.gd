@@ -465,7 +465,15 @@ func _ready() -> void :
 	# Scene reloads and level transitions are not a new launch.
 	if not get_tree().has_meta("store_launch_checked"):
 		get_tree().set_meta("store_launch_checked",true)
-		if inventory.settlement.level > 5: load("res://store/menu.gd").at_open(self)
+		if inventory.settlement.level > 5:
+			_check_launch_offer.call_deferred(field_save.revision)
+
+func _check_launch_offer(opening_revision: String) -> void:
+	# A cold reader must see the exact published checkpoint. Wait until
+	# scene setup completes, and never interrupt a transaction already begun.
+	if closing or is_queued_for_deletion() or not field_ready: return
+	if field_save.revision != opening_revision or save_scheduler.dirty or save_scheduler.busy(): return
+	load("res://store/menu.gd").at_open(self)
 
 func _notification(what: int) -> void :
 	if not field_ready or closing:
