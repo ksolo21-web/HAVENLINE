@@ -143,6 +143,7 @@ func _process(delta: float) -> void :
 	if world and world.camera and world.actor:
 		world.forest.update_render_window(world.camera)
 		resource_sightline.update(world, delta)
+		_fit_locked_labels(world.camera)
 
 func _exit_tree() -> void :
 	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
@@ -739,6 +740,30 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 		overlay.mesh = lines
 		overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		locked_plots.add_child(overlay)
+
+## A locked-area caption shows only while all of it fits on screen. One that
+## runs past a screen edge hides until the camera brings it fully back.
+func _fit_locked_labels(camera: Camera3D) -> void:
+	if locked_plots.get_child_count() == 0: return
+	var view := camera.get_viewport().get_visible_rect()
+	for child in locked_plots.get_children():
+		var label := child as Label3D
+		if label: label.visible = label_fits_view(label, camera, view)
+
+## True when every corner of a billboard caption projects inside the view.
+static func label_fits_view(label: Label3D, camera: Camera3D, view: Rect2) -> bool:
+	var box := label.get_aabb()
+	var scale := label.global_basis.get_scale()
+	var right := camera.global_basis.x.normalized() * scale.x
+	var up := camera.global_basis.y.normalized() * scale.y
+	for x: float in [box.position.x, box.end.x]:
+		for y: float in [box.position.y, box.end.y]:
+			var corner := label.global_position + right * x + up * y
+			if camera.is_position_behind(corner): return false
+			var at := camera.unproject_position(corner)
+			if at.x < view.position.x or at.y < view.position.y or at.x > view.end.x or at.y > view.end.y:
+				return false
+	return true
 
 ## Keep a locked-plot caption inside the fence, clear of the trees, and clear
 ## of every payment pad. A short inward step handles the screen edge; nearby
