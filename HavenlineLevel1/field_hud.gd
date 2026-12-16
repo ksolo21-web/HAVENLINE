@@ -687,7 +687,6 @@ func _sheet_open() -> bool:
 
 func _completion_obstacles() -> Array:
 	var obstacles: Array = [plate, objective, event_caption]
-	if complete_rewards.visible and is_instance_valid(quality): obstacles.append(quality)
 	var map_node: Node = get_node_or_null("WorldMap")
 	if map_node:
 		var mini: Control = map_node.get("mini")
@@ -744,6 +743,9 @@ func _place_level_complete(safe: Rect2) -> void:
 	var resource_clear := maxf(pane.position.y, counts_area.end.y + 8.0)
 	var panel_top := resource_clear
 	var obstacles := _completion_obstacles()
+	# Keep the normal reward column clear of Settings. The horizontal
+	# fold fallback measures the upper pane separately.
+	if complete_rewards.visible and is_instance_valid(quality): obstacles.append(quality)
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
 			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
@@ -765,15 +767,17 @@ func _place_level_complete(safe: Rect2) -> void:
 		else:
 			level_continue.position.y = minf(level_complete_panel.get_rect().end.y + 8.0, pane.end.y - dock_height - level_continue.size.y - 10.0)
 
-func _measure_completion_caption(width: float, touch: float) -> void:
+func _measure_completion_caption(width: float, touch: float, settings := Rect2()) -> void:
 	var offset := 10.0
 	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
 		if not label.visible: continue
 		label.size.x = width - 24.0
+		if offset < settings.end.y and settings.position.x > 24.0:
+			label.size.x = minf(label.size.x, settings.position.x - 18.0)
 		var height := label.get_minimum_size().y
 		label.size.y = height
 		label.position = Vector2(12.0, offset)
-		offset += height + 7.0
+		offset += height + (7.0 if not settings.has_area() else 3.0)
 	level_complete_panel.size = Vector2(width, maxf(touch, offset + 3.0))
 
 func _place_caption_above_fold(safe: Rect2, touch: float, obstacles: Array) -> bool:
@@ -794,6 +798,15 @@ func _place_caption_above_fold(safe: Rect2, touch: float, obstacles: Array) -> b
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(region):
 			top = maxf(top, obstacle.get_global_rect().end.y + 8.0)
+	# In the upper pane wrap only the lines alongside Settings. Moving
+	# the entire panel below the button would push it into the hinge.
+	if complete_rewards.visible and is_instance_valid(quality) and quality.visible:
+		var settings := quality.get_global_rect()
+		if settings.intersects(region):
+			settings.position -= Vector2(x, top)
+			_measure_completion_caption(width, touch, settings)
+			if level_complete_panel.size.y > bottom - top:
+				_measure_completion_caption(width, touch)
 	var factor := minf(1.0, (bottom - top) / level_complete_panel.size.y)
 	# At large type, reclaim space from the enlarged caption before hiding it.
 	# The legibility floor is its ordinary 100% size. The controls stay full size.
