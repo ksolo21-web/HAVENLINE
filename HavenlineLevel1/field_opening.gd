@@ -371,7 +371,10 @@ func _ready() -> void :
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
 	shore_catch.install(self)
 	add_child(shore_catch)
-	if inventory.world_state.is_empty():
+	# An inventory-only cloud packet may contain mission receipts before
+	# the first lifecycle snapshot exists.
+	var has_lifecycle := inventory.world_state.size() > int(inventory.world_state.has("missions"))
+	if not has_lifecycle:
 		encounters.launch(false)
 	elif not lifecycle.restore(inventory.world_state):
 		persist_blocked = true
@@ -391,7 +394,7 @@ func _ready() -> void :
 	if not camp_layout.restore(inventory.world_state.get("layout", {}), inventory.world_state.get("previous_kitchen_site")):
 		persist_blocked = true
 		persist_error = "Saved camp layout could not be restored."
-	elif not inventory.world_state.is_empty():
+	elif has_lifecycle:
 
 
 		lifecycle._restore_actor(inventory.world_state.get("player"), int(inventory.world_state.version))
@@ -406,7 +409,7 @@ func _ready() -> void :
 			tracks.reset_actor(actor)
 	# Authored/saved placement moves both depot pads. Arm the cold-visit
 	# safeguard only after pads and the recovered actor feet are in place.
-	if not inventory.world_state.is_empty() and not persist_blocked:
+	if has_lifecycle and not persist_blocked:
 		if depot.on_upgrade_print(actor.position) or depot.on_upgrade_side(actor.position):
 			depot.pause_purchase(actor.position, depot.upgrade_mark)
 		elif depot.house.tier == 0 and depot.at_apron(actor.position):

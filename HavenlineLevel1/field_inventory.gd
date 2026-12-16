@@ -20,7 +20,7 @@ signal mission_completed(goal: String)
 func mission_book() -> Missions:
 	# Each inventory belongs to one local/cloud replica. Do not key by session
 	# token, which rotates on reconnect and account linking.
-	var ledger := Missions.new(world_state)
+	var ledger := Missions.new(world_state,"local",int(settlement.level))
 	ledger.mission_completed.connect(mission_completed.emit)
 	return ledger
 
@@ -100,6 +100,8 @@ func collect(source_token: String, kind: String) -> bool:
 		return false
 	if kind == "rubber" and not campaign: return false
 	collected[source_token] = kind
+	if campaign and kind not in world_state.get("missions",{}).get("local",{}).get("discoveries",{}):
+		mission_book().discover(kind)
 	carried[kind] = int(carried.get(kind, 0)) + 1
 	return true
 
@@ -255,7 +257,7 @@ func _pay_from(stock: Dictionary, id: String, kind: String, amount: int) -> bool
 		if campaign:
 			mission_event("pad", {"id":id})
 			if id.ends_with("/survivor_recruit"): mission_event("crew")
-			if "upgrade" in id or "_tier_" in id: mission_event("upgrade")
+			if id in Missions.catalog.upgrade_pads or "_tier_" in id: mission_event("upgrade")
 		if id == Progress.GARAGE:
 			settlement.truck_quote = _truck_quote_at_garage(build_order)
 			if not campaign: _apply_truck_quote(costs, settlement.truck_quote)
@@ -525,6 +527,7 @@ func restore(data: Variant) -> bool:
 				for kind in costs[id]: incoming[id][kind] = 0
 	elif staged:
 		if not data.get("build_order") is Array or not data.get("world") is Dictionary or not data.get("legacy_axes") is bool: return false
+		if data.world.has("missions") and not Missions.valid(data.world.missions): return false
 		order = data.build_order.duplicate()
 		old_axes = data.legacy_axes
 		if campaign and incoming.has(Progress.Levels.LevelDef.RECRUIT_ID):

@@ -558,7 +558,7 @@ func _account_reply(reply: Dictionary) -> void:
 func choose(id: String) -> void :
 	if id == "Missions":
 		dismiss(false)
-		preload("res://mission_panel.gd").new().open(self, world.inventory.mission_book())
+		preload("res://mission_panel.gd").new().open(self, world.inventory)
 		return
 	if id == "account" or id.begins_with("account_"):
 		var account = Account.shared()

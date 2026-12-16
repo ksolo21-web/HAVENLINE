@@ -4,12 +4,16 @@ signal mission_completed(goal: String)
 
 static var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/missions/w1_missions.json"))
 var state: Dictionary
+var current_level: int
+var pending: Dictionary
 var clock := func(): return Time.get_unix_time_from_system()
 
-func _init(world: Dictionary, owner := "local") -> void:
+func _init(world: Dictionary, owner := "local", level := 1) -> void:
+	current_level = level
+	pending = world.get("pending_level_rewards", {})
 	var accounts: Dictionary = world.get_or_add("missions", {})
 	state = accounts.get_or_add(owner, {"counts":{}, "claims":{}, "bank":{}, "earned":0,
-		"owned":{}, "pads":{}, "verified":{}, "weeks":0, "spent":{}})
+		"owned":{}, "pads":{}, "verified":{}, "weeks":0, "spent":{}, "discoveries":{}})
 
 static func gem_sum(rows: Array) -> int:
 	var total := 0
@@ -23,6 +27,20 @@ static func budget(data: Dictionary) -> int:
 		for row in group: sum += gem_sum(row.get("rewards", row.get("grants", [])))
 	for tier in data.tiers: sum += gem_sum(tier) * data.ladders.size()
 	return sum + int(data.weekly.weeks) * (gem_sum(data.weekly.cache) + data.weekly.cards.size() * gem_sum(data.weekly.rewards))
+
+static func valid(accounts: Variant) -> bool:
+	if not accounts is Dictionary: return false
+	for account in accounts.values():
+		if not account is Dictionary: return false
+		for key in ["counts","claims","bank","owned","pads","verified","spent","discoveries"]:
+			if not account.get(key) is Dictionary: return false
+		for value in account.bank.values()+account.counts.values()+[account.get("earned"),account.get("weeks")]:
+			if not (value is float or value is int) or not is_finite(value) or value < 0 or int(value) != value: return false
+		if account.earned > catalog.cap or account.bank.get("gems",0) > account.earned: return false
+		if account.weeks > catalog.weekly.weeks: return false
+		for items in account.owned.values():
+			if not items is Array: return false
+	return true
 
 func balance(key: String) -> int:
 	return int(state.bank.get(key, 0))
@@ -84,27 +102,56 @@ func _award(goal: String, rows: Array) -> bool:
 func renown(qty: int) -> Dictionary:
 	return {"kind":"renown","label":"Renown","qty":qty}
 
-func confirm(level: int, grants: Array, previously_seen: bool) -> void:
+func historical(level: int) -> bool:
+	return level < current_level and str(level) not in pending
+
+func chapter_end(level: int) -> bool:
+	return catalog.chapters.any(func(chapter): return chapter.end == level)
+
+func level_rewards(level: int) -> Array:
+	var rewards: Array = catalog.levels[str(level)].grants.duplicate()
+	var bonus := int(catalog.renown.chapter) if chapter_end(level) else 0
+	rewards.append(renown(int(catalog.renown.level) + bonus))
+	return rewards
+
+## previously_seen is per presentation class. Only a durable level receipt
+## (or an older, non-pending level in the loaded save) suppresses a grant.
+func confirm(level: int, grants: Array) -> void:
 	var id := str(level)
 	if id not in catalog.levels: return
 	var row: Dictionary = catalog.levels[id]
 	var key := "level/"+id
 	if key in state.claims: return
-	if previously_seen:
-		state.claims[key] = "legacy"
-		state.verified[id] = true
-		return
+	if historical(level): return
 	if row.status != "approved" or grants.size() != row.grants.size(): return
 	for expected in row.grants:
 		if not grants.any(func(g): return g.get("id")==expected.id and g.get("kind")==expected.kind and g.get("qty")==expected.qty and g.get("minutes")==expected.get("minutes")): return
-	var rewards: Array = row.grants.duplicate()
-	rewards.append(renown(catalog.renown.level))
-	if row["class"] == "chapter_chest": rewards.append(renown(catalog.renown.chapter))
-	if _award(key,rewards): state.verified[id] = true
+	if _award(key,level_rewards(level)):
+		state.verified[id] = true
+		pending.erase(id)
+
+func week_number() -> int:
+	# Monday UTC, with a replaceable server clock.
+	return floori((float(clock.call())+259200.0)/604800.0)
 
 func week() -> String:
-	# Monday UTC. Replace the injected clock with server time at account integration.
-	return "week/"+str(floori((float(clock.call())+259200.0)/604800.0))+"/"
+	return "week/"+str(week_number())+"/"
+
+func weekly_cards(owned: Array) -> Array:
+	var cards: Array = []
+	for main in catalog.weekly.cards:
+		var eligible: Array = [main]
+		for option in catalog.weekly.alternates:
+			if option.event == main.event: eligible.append(option)
+		eligible = eligible.filter(func(card): return card.requires in owned)
+		if eligible.is_empty(): return []
+		cards.append(eligible[week_number() % eligible.size()])
+	return cards
+
+func discover(kind: String) -> void:
+	if kind in state.discoveries: return
+	state.discoveries[kind] = true
+	record("field_guide",current_level)
 
 func unlocked() -> bool:
 	return str(int(catalog.weekly.unlock)) in state.verified
@@ -130,7 +177,7 @@ func record(event: String, level: int, context := {}) -> void:
 			var group: Dictionary = catalog.sets[id]
 			if group.pads.all(func(p): return p in state.pads): _award("set/"+id,group.rewards)
 		if pad in catalog.firsts: record(pad,level)
-	if event in catalog.firsts: _award("first/"+event,catalog.firsts[event].rewards)
+	if event in catalog.firsts and level >= catalog.firsts[event].get("min_level",1): _award("first/"+event,catalog.firsts[event].rewards)
 	if event in catalog.ladders:
 		var ladder: Dictionary = catalog.ladders[event]
 		state.counts[event] = count(event)+1
@@ -140,9 +187,11 @@ func record(event: String, level: int, context := {}) -> void:
 	if not unlocked() or state.weeks >= catalog.weekly.weeks: return
 	var prefix := week()
 	var complete := true
-	for card in catalog.weekly.cards:
+	var cards := weekly_cards(context.get("standing",[]))
+	if cards.is_empty(): return
+	for card in cards:
 		var key: String = prefix+card.event
-		if event == card.event and (not card.has("requires") or card.requires in context.get("standing",[])):
+		if event == card.event and card.site not in context.get("broken",[]):
 			_award(key,catalog.weekly.rewards)
 		complete = complete and key in state.claims
 	if complete and _award(prefix+"cache",catalog.weekly.cache): state.weeks += 1

@@ -687,6 +687,7 @@ func _sheet_open() -> bool:
 
 func _completion_obstacles() -> Array:
 	var obstacles: Array = [plate, objective, event_caption]
+	if complete_rewards.visible and is_instance_valid(quality): obstacles.append(quality)
 	var map_node: Node = get_node_or_null("WorldMap")
 	if map_node:
 		var mini: Control = map_node.get("mini")

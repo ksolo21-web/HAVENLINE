@@ -1044,7 +1044,8 @@
         {
           "kind": "journal",
           "label": "Raise the watchtower and drill stone",
-          "qty": 1
+          "qty": 1,
+          "detail": "The first stacks of timber and stone marked out a path to the watchtower."
         }
       ]
     },
@@ -1063,7 +1064,8 @@
         {
           "kind": "journal",
           "label": "Stock the camp",
-          "qty": 1
+          "qty": 1,
+          "detail": "The cold arrived early. This time, there was enough in store."
         }
       ]
     },
@@ -1082,7 +1084,8 @@
         {
           "kind": "journal",
           "label": "Cut the first planks",
-          "qty": 1
+          "qty": 1,
+          "detail": "The first plank lay straight across the bench. The whole camp came to see."
         }
       ]
     },
@@ -1101,7 +1104,8 @@
         {
           "kind": "journal",
           "label": "Shore up the camp",
-          "qty": 1
+          "qty": 1,
+          "detail": "Snow piled against the palisade. Inside, the fire burned steady."
         }
       ]
     },
@@ -1120,7 +1124,8 @@
         {
           "kind": "journal",
           "label": "A second survivor joins the crew",
-          "qty": 1
+          "qty": 1,
+          "detail": "Someone set a second place at the work table."
         }
       ]
     },
@@ -1139,7 +1144,8 @@
         {
           "kind": "journal",
           "label": "Automate meal service",
-          "qty": 1
+          "qty": 1,
+          "detail": "A warm meal reached the counter while both hands were busy."
         }
       ]
     },
@@ -1158,7 +1164,8 @@
         {
           "kind": "journal",
           "label": "Seven axes",
-          "qty": 1
+          "qty": 1,
+          "detail": "Seven axe heads caught the morning light."
         }
       ]
     },
@@ -1177,7 +1184,8 @@
         {
           "kind": "journal",
           "label": "Connect storehouse supply",
-          "qty": 1
+          "qty": 1,
+          "detail": "The crew listened to supplies roll all the way home."
         }
       ]
     },
@@ -1196,7 +1204,8 @@
         {
           "kind": "journal",
           "label": "Fuel depot and Storehouse Tier 2",
-          "qty": 1
+          "qty": 1,
+          "detail": "The last load reached the new storehouse before nightfall."
         }
       ]
     }
@@ -1542,7 +1551,8 @@
         100,
         250,
         500
-      ]
+      ],
+      "objective": "Orders delivered"
     },
     "raid": {
       "name": "Hold the Line",
@@ -1552,7 +1562,8 @@
         15,
         40,
         75
-      ]
+      ],
+      "objective": "Raids defended"
     },
     "intact": {
       "name": "Not a Scratch",
@@ -1562,7 +1573,8 @@
         10,
         20,
         40
-      ]
+      ],
+      "objective": "Raids defended without a structure lost"
     },
     "crew": {
       "name": "Full Crew",
@@ -1572,7 +1584,8 @@
         3,
         5,
         6
-      ]
+      ],
+      "objective": "Survivors recruited"
     },
     "pad": {
       "name": "Camp Builder",
@@ -1582,7 +1595,8 @@
         200,
         500,
         900
-      ]
+      ],
+      "objective": "Camp works completed"
     },
     "upgrade": {
       "name": "Always Improving",
@@ -1592,7 +1606,8 @@
         5,
         10,
         20
-      ]
+      ],
+      "objective": "Upgrade rungs"
     },
     "craft": {
       "name": "Workshop Hands",
@@ -1602,7 +1617,8 @@
         50,
         100,
         250
-      ]
+      ],
+      "objective": "Items crafted"
     },
     "pet_assist": {
       "name": "Best Friends",
@@ -1612,7 +1628,8 @@
         20,
         50,
         100
-      ]
+      ],
+      "objective": "Pet assists"
     },
     "elite": {
       "name": "Alpha Hunter",
@@ -1622,7 +1639,8 @@
         5,
         10,
         25
-      ]
+      ],
+      "objective": "Elites defeated"
     },
     "field_guide": {
       "name": "Field Guide",
@@ -1632,7 +1650,8 @@
         5,
         10,
         20
-      ]
+      ],
+      "objective": "Different resources collected"
     }
   },
   "tiers": [
@@ -1773,7 +1792,8 @@
           "label": "Renown",
           "qty": 5
         }
-      ]
+      ],
+      "min_level": 1
     },
     "raid": {
       "name": "First Raid Held",
@@ -1803,7 +1823,8 @@
           "label": "Renown",
           "qty": 5
         }
-      ]
+      ],
+      "min_level": 2
     },
     "meal_conveyor": {
       "name": "First Belt",
@@ -1818,7 +1839,8 @@
           "label": "Renown",
           "qty": 5
         }
-      ]
+      ],
+      "min_level": 7
     },
     "supply_conveyors": {
       "name": "First Supply Line",
@@ -1833,7 +1855,8 @@
           "label": "Renown",
           "qty": 5
         }
-      ]
+      ],
+      "min_level": 9
     },
     "elite": {
       "name": "First Elite Down",
@@ -1884,18 +1907,52 @@
     "cards": [
       {
         "event": "intact",
-        "label": "Defend a raid without losing a structure"
+        "label": "Defend a raid without losing a structure while the hearth stands",
+        "requires": "center_hearth",
+        "site": "furnace"
       },
       {
         "event": "order",
         "label": "Deliver an order while the hearth is lit",
-        "requires": "center_hearth"
+        "requires": "center_hearth",
+        "site": "furnace"
       },
       {
         "event": "craft",
         "label": "Craft while the watchtower stands",
-        "requires": "watchtower"
+        "requires": "watchtower",
+        "site": "tower"
       }
+    ],
+    "alternates": [
+      {
+        "event": "order",
+        "label": "Deliver an order while the watchtower stands",
+        "requires": "watchtower",
+        "site": "tower"
+      },
+      {
+        "event": "craft",
+        "label": "Craft while the hearth is lit",
+        "requires": "center_hearth",
+        "site": "furnace"
+      },
+      {
+        "event": "intact",
+        "label": "Defend a raid without losing a structure while the watchtower stands",
+        "requires": "watchtower",
+        "site": "tower"
+      }
+    ],
+    "unlock_content": [
+      "center_hearth",
+      "watchtower"
     ]
-  }
+  },
+  "upgrade_pads": [
+    "orbit_upgrade",
+    "orbit_upgrade_5",
+    "orbit_upgrade_7",
+    "orbit_upgrade_9"
+  ]
 }

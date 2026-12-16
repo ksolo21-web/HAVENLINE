@@ -147,7 +147,7 @@ func _poll() -> void:
 				grants = result.get("grants", []).duplicate(true)
 				skip = bool(result.get("previously_seen", false))
 				if world.inventory.has_method("mission_book"):
-					world.inventory.mission_book().confirm(int(request.level),grants,skip)
+					world.inventory.mission_book().confirm(int(request.level),grants)
 				world.inventory.world_state[SEEN] = result.get("sequence_seen", {}).duplicate(true)
 				if skip:
 					elapsed = 0.0
@@ -296,7 +296,10 @@ func _present() -> void:
 		copy = "Confirming camp record…"
 	elif show_items:
 		var headline := Cards.goal(int(request.level))
-		copy = "Chapter Chest" if int(request.level) % 10 == 0 else "Level Cache"
+		var data: Dictionary = preload("res://mission_book.gd").catalog
+		var ordinal := int(request.level)
+		if headline.is_empty(): headline = data.levels.get(str(ordinal),{}).get("goal","")
+		copy = "Chapter Chest" if data.chapters.any(func(c): return c.end == ordinal) else "Level Cache"
 		if not headline.is_empty(): copy += " · " + headline
 		if elapsed >= (1.2 if compact else 0.8 if skip else 2.4) and not prepare.ready():
 			copy = "Preparing the next stretch…"
