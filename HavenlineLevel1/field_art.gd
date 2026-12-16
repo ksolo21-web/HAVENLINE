@@ -234,6 +234,7 @@ class Warmup extends Node3D:
 	# One shader sample and one ready spare. Returning the same spare
 	# inside the old eight-pass loop only checked it out six more times.
 	const POOL_PRIME_PER_KIND := 2
+	const WORK_PINE := preload("res://assets/reference_forest/forester_work_pine_meshy_p2_final.glb")
 
 	var world
 	var queue: Array[String] = []
@@ -247,6 +248,13 @@ class Warmup extends Node3D:
 	var warmed_break := false
 	var cutaway_queue: Array[Array] = []
 	var instance_queue: Array[MultiMesh] = []
+	# Live pine models the forest swaps in beside the player (standing, cut
+	# away and falling). Drawn in the main view at boot so the first harvest
+	# approach does not compile them.
+	var pine_queue: Array[PackedScene] = []
+	var pine_jobs: Array[Array] = []
+	var pine_jobs_seen := {}
+	const PINE_JOBS_PER_FRAME := 6
 	var customer_queue: Array[String] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
@@ -301,6 +309,7 @@ class Warmup extends Node3D:
 				if world.counter.active:
 					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
 				_queue_instance_samples.call_deferred()
+				_queue_pine_samples.call_deferred()
 				_warm_field_visibility.call_deferred()
 
 	func start_camp_art() -> void:
@@ -390,6 +399,29 @@ class Warmup extends Node3D:
 				if not crown.is_empty():
 					cutaway_queue.append_array(crown)
 					needs_crown_warm = false
+
+	func _queue_pine_samples() -> void:
+		var seen := {}
+		var scenes: Array[PackedScene] = []
+		scenes.assign(world.field_env.pine_scenes)
+		scenes.append(WORK_PINE)
+		for scene: PackedScene in scenes:
+			if scene and not seen.has(scene):
+				seen[scene] = true
+				pine_queue.append(scene)
+
+	func _warm_live_pine(scene: PackedScene, camera: Camera3D) -> void:
+		var tree := scene.instantiate() as Node3D
+		if not tree: return
+		_show(tree, camera, false, VARIANT_WARM_FRAMES)
+		world.field_env.tint_canopy(tree)
+		for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+			world.graphics.configure_mesh(part)
+			for job: Array in world.field_env.resource_sightline.live_surface_jobs(world, part):
+				var key: Array = [job[0], job[1]]
+				if pine_jobs_seen.has(key): continue
+				pine_jobs_seen[key] = true
+				pine_jobs.append(job)
 
 	func _warm_next(camera: Camera3D) -> bool:
 		if not _art().can_stream_materials():
@@ -483,6 +515,12 @@ class Warmup extends Node3D:
 			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
 			var job: Array = cutaway_queue.pop_front()
 			_warm_material(job[0], camera, warm_for_low, job[1])
+		# One live pine per frame, then its cutaway and falling-crown surfaces.
+		if not pine_queue.is_empty():
+			_warm_live_pine(pine_queue.pop_front(), camera)
+		for i in mini(PINE_JOBS_PER_FRAME, pine_jobs.size()):
+			var pine_job: Array = pine_jobs.pop_front()
+			_warm_material(pine_job[0], camera, world.graphics.preset != world.graphics.Preset.LOW, pine_job[1])
 		# Warm one authored instanced mesh per frame before it comes into view.
 		if not instance_queue.is_empty():
 			var sample := MultiMeshInstance3D.new()
@@ -522,7 +560,8 @@ class Warmup extends Node3D:
 			_warm_next(camera)
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
 			if not camp_art_started:
-				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty():
+				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty() \
+						and pine_queue.is_empty() and pine_jobs.is_empty():
 					finished = true
 					set_process(false)
 			elif not variants_started:
