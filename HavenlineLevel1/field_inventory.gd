@@ -810,6 +810,7 @@ func restore(data: Variant) -> bool:
 		legacy_axes = old_axes
 		legacy_level2 = old_preview
 		world_state = {} if old else data.world.duplicate(true)
+		if world_state.has("missions"): Missions.normalize(world_state.missions)
 		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
 		settlement.refinery.batches = refined

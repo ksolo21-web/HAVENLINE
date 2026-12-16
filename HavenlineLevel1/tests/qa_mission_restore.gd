@@ -9,7 +9,8 @@ func run() -> void:
 	ledger.record("craft",1)
 	for id in ["3","5","7","10"]:
 		ledger.confirm(int(id),Book.catalog.levels[id].grants)
-	var expected: Dictionary = JSON.parse_string(JSON.stringify(ledger.state))
+	check(ledger.reserve("5",1,"reserved"),"store reservation")
+	var expected: Dictionary = ledger.state.duplicate(true)
 	check(sync_of(a)=="synced","sync mission state")
 	var b := device(cloud,"b")
 	check(b.save.commit(b.book)==OK,"initial device save")
@@ -18,6 +19,8 @@ func run() -> void:
 	var restored := loaded(b)
 	check(restored != null,"cold reopen")
 	if restored:
+		b.book = restored
+		check(sync_of(b)=="synced" and cloud.writes==1,"reopening must not change cloud checksum")
 		var cold: Book = restored.mission_book()
 		for id in ["3","5","7","10"]:
 			cold.confirm(int(id),Book.catalog.levels[id].grants)

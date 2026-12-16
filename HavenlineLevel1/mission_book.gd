@@ -38,9 +38,23 @@ static func valid(accounts: Variant) -> bool:
 			if not (value is float or value is int) or not is_finite(value) or value < 0 or int(value) != value: return false
 		if account.earned > catalog.cap or account.bank.get("gems",0) > account.earned: return false
 		if account.weeks > catalog.weekly.weeks: return false
+		for reservation in account.spent.values():
+			if not reservation is Array or reservation.size() != 2 or not reservation[0] is String: return false
+			var amount: Variant = reservation[1]
+			if not (amount is int or amount is float) or amount <= 0 or int(amount) != amount: return false
 		for items in account.owned.values():
 			if not items is Array: return false
 	return true
+
+## JSON numbers reopen as floats. Rebuild the same integer wire types so
+## AccountReplica.packet does not create a phantom revision on every reload.
+static func normalize(accounts: Dictionary) -> void:
+	for account in accounts.values():
+		for key in ["earned","weeks"]: account[key] = int(account[key])
+		for group in [account.bank,account.counts]:
+			for key in group: group[key] = int(group[key])
+		for reservation in account.spent.values():
+			reservation[1] = int(reservation[1])
 
 func balance(key: String) -> int:
 	return int(state.bank.get(key, 0))
@@ -59,7 +73,7 @@ func owned_cosmetics() -> Array:
 
 func reserve(key: String, qty: int, receipt: String) -> bool:
 	if receipt.is_empty() or receipt in state.spent or qty <= 0 or balance(key) < qty: return false
-	if key != "gems" and int(key) not in catalog.token_minutes: return false
+	if key != "gems" and not catalog.token_minutes.any(func(minutes): return str(int(minutes)) == key): return false
 	state.spent[receipt] = [key, qty]
 	state.bank[key] = balance(key) - qty
 	return true
@@ -73,7 +87,7 @@ func _award(goal: String, rows: Array) -> bool:
 	for r in rows:
 		if r.get("kind") not in ["gems","skip_token","renown","title","journal","field_guide","profile_badge","decor","cosmetic","pet","pet_token","chapter_chest"]: return false
 		if r.get("qty",0) <= 0 or int(r.qty) != r.qty: return false
-		if r.kind == "skip_token" and r.get("minutes") not in catalog.token_minutes: return false
+		if r.kind == "skip_token" and not catalog.token_minutes.any(func(minutes): return minutes == r.get("minutes")): return false
 		if r.kind == "pet" and not ((goal == "level/3" and r.id == "pet_dog") or (goal == "level/7" and r.id == "pet_owl")): return false
 	var amount := gem_sum(rows)
 	if state.earned + amount > mini(125, int(catalog.cap)):
