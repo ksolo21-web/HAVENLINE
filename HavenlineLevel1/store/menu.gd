@@ -5,10 +5,16 @@ const Catalog = Service.Catalog
 const Jobs = preload("res://store/field_jobs.gd")
 const FACE = preload("res://assets/field_ui/type/BarlowSemiCondensed-SemiBold.ttf")
 const INK := Color("102333")
-const ICE := Color("f3f8f6")
-const MIST := Color("b7cfd7")
-const GOLD := Color("ffd287")
-const SEA := Color("93e0ce")
+const ICE := Color("f4f9ff")
+const MIST := Color("385572")
+const GOLD := Color("ffb535")
+const SEA := Color("007b83")
+# Load large textures only when a player browses. Cold boot and promos
+# never allocate the storefront's art.
+var scenes: Texture2D
+var items_sheet: Texture2D
+var hearth: Texture2D
+var wide := false
 var shop := Service.new()
 var world
 var section := 0
@@ -60,8 +66,11 @@ func start(game) -> void:
 			paused_here = true
 			get_tree().paused = true
 	if not promo:
+		scenes = load("res://store/scenes.webp")
+		items_sheet = load("res://store/items.webp")
+		hearth = load("res://store/hearth.webp")
 		var bg := ColorRect.new()
-		bg.color = INK
+		bg.color = Color("d5e6f7")
 		add_child(bg)
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	get_viewport().size_changed.connect(draw_page)
@@ -101,7 +110,7 @@ func _input(event: InputEvent) -> void:
 				target.pressed.emit()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and event.index == finger:
-		if scroll: scroll.scroll_vertical = start_y + roundi(origin.y-event.position.y)
+		if scroll: scroll.scroll_vertical = start_y + roundi((origin.y-event.position.y)/page.scale.y)
 		if origin.distance_to(event.position) >= 14: pressed = null
 		get_viewport().set_input_as_handled()
 	elif promo and event is InputEventMouseButton and event.pressed and not page.get_global_rect().has_point(event.position):
@@ -110,6 +119,11 @@ func _input(event: InputEvent) -> void:
 func style(color: Color, pad := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
+	s.border_color = Color("a2bdd5") if color==ICE else color.darkened(.15)
+	s.set_border_width_all(1)
+	s.border_width_bottom = 3
+	s.shadow_size = 3
+	s.shadow_color = Color("18355420")
 	s.set_corner_radius_all(13)
 	s.set_content_margin_all(pad)
 	return s
@@ -123,11 +137,11 @@ func box(parent, horizontal := false):
 
 func card(parent):
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",style(Color("1d3749"),18))
+	panel.add_theme_stylebox_override("panel",style(ICE,16))
 	parent.add_child(panel)
 	return box(panel)
 
-func label(parent, value: String, px := 22, color := ICE) -> void:
+func label(parent, value: String, px := 22, color := INK) -> Label:
 	var text := Label.new()
 	text.text = value
 	text.add_theme_font_override("font",FACE)
@@ -135,28 +149,111 @@ func label(parent, value: String, px := 22, color := ICE) -> void:
 	text.add_theme_color_override("font_color",color)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	parent.add_child(text)
+	return text
 
-func action(parent, title: String, callback: Callable, tint := Color("32556a")) -> void:
+func action(parent, title: String, callback: Callable, tint := ICE) -> Button:
 	var button := Button.new()
 	button.text = title
 	button.accessibility_name = title
-	button.custom_minimum_size.y = 64
+	button.custom_minimum_size.y = 74
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_override("font",FACE)
 	button.add_theme_font_size_override("font_size",23)
 	for mode in ["normal","pressed","hover"]:
 		button.add_theme_stylebox_override(mode,style(tint if mode == "normal" else tint.lightened(.12),9))
-		button.add_theme_color_override("font_"+("color" if mode == "normal" else mode+"_color"),INK if tint in [SEA,GOLD] else ICE)
+		button.add_theme_color_override("font_"+("color" if mode == "normal" else mode+"_color"),ICE if tint==SEA else INK)
 	parent.add_child(button)
 	button.pressed.connect(callback,CONNECT_ONE_SHOT)
 	buttons.append(button)
+	return button
 
 func go(index: int) -> void:
 	section = index
 	notice = ""
 	pending = {}
 	draw_page()
+
+func region(sheet: Texture2D, rect: Rect2) -> AtlasTexture:
+	var result := AtlasTexture.new()
+	result.atlas = sheet
+	result.region = rect
+	result.filter_clip = true
+	return result
+
+func icon(id: int) -> Texture2D:
+	var cell := items_sheet.get_width()/4.0
+	return region(items_sheet,Rect2(floori(id%4*cell),floori(id/4.0)*cell,cell,cell))
+
+func strip(index: int) -> Texture2D:
+	# The tent and portrait share a strip boundary. Trim the overlap.
+	var edges := [0,314,628,941,1254]
+	var end: int = 596 if index==1 else edges[index+1]-3
+	return region(scenes,Rect2(0,edges[index],scenes.get_width(),end-edges[index]))
+
+func picture(parent, image: Texture2D, height: float, square := false) -> TextureRect:
+	var view := TextureRect.new()
+	view.texture = image
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if square else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.custom_minimum_size = Vector2(height if square else 0.0,height)
+	parent.add_child(view)
+	return view
+
+func banner(parent, image: Texture2D, height: float, title := "") -> void:
+	var view := picture(parent,image,height)
+	if title:
+		var heading := label(view,title,45,Color.WHITE)
+		heading.position = Vector2(20,12)
+		heading.name = "FirstHearthTitle"
+		heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+		heading.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		heading.set_deferred("size",Vector2(210,119))
+		heading.add_theme_constant_override("outline_size",5)
+		heading.add_theme_color_override("font_outline_color",Color("102644"))
+
+func masthead() -> void:
+	var mountain := picture(page,strip(0),96)
+	var header = box(mountain,true)
+	header.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	header.offset_left = 18
+	header.offset_right = -14
+	header.offset_top = 11
+	header.offset_bottom = -11
+	var brand = box(header)
+	brand.add_theme_constant_override("separation",-7)
+	for line in ["HAVENLINE","STORE"]:
+		var stamp := label(brand,line,21 if line=="HAVENLINE" else 46,Color.WHITE)
+		stamp.add_theme_constant_override("outline_size",5)
+		stamp.add_theme_color_override("font_outline_color",INK)
+	var wallet := PanelContainer.new()
+	wallet.add_theme_stylebox_override("panel",style(INK,8))
+	header.add_child(wallet)
+	var balance = box(wallet,true)
+	picture(balance,icon(1),44,true)
+	var value := label(balance,str(shop.state.gems),29,Color.WHITE)
+	value.autowrap_mode = TextServer.AUTOWRAP_OFF
+	value.accessibility_name = gem_text(shop.state.gems)
+	var exit := action(header,"Close",close)
+	exit.size_flags_horizontal = Control.SIZE_SHRINK_END
+	exit.custom_minimum_size.x = 83
+
+func categories(parent, compact := false) -> void:
+	for i in Catalog.SECTIONS.size():
+		var title: String = Catalog.SECTIONS[i]
+		if i == 0: title = "Featured"
+		if i == 9: title = "Daily Rewards   ·   %d / 30"%shop.state.day
+		var b := action(parent,title,go.bind(i),SEA if section==i else ICE)
+		b.name = "Category%d"%i
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.icon = icon(i)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",85)
+		b.add_theme_constant_override("h_separation",16)
+		b.add_theme_font_size_override("font_size",30)
+		if not compact: b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 func draw_page() -> void:
 	if not is_inside_tree() or is_queued_for_deletion(): return
@@ -166,64 +263,107 @@ func draw_page() -> void:
 	pressed = null
 	buttons.clear()
 	var safe := get_viewport().get_visible_rect()
+	var band := Rect2()
 	if world:
 		var hud = world.opening_hud
-		safe = hud.dock_pane(hud.hud_pane(hud._safe_rect(),true))
+		safe = hud.dock_pane(hud._safe_rect())
+		band = hud._fold_band()
 	if safe.size.x <= 0 or safe.size.y <= 0: return
+	var split := band.intersects(safe) and band.size.y > band.size.x
+	wide = not promo and safe.size.x >= safe.size.y*.78 and get_window().size.x >= 1400
+	if split and not wide: safe = world.opening_hud.hud_pane(safe,true)
+	if wide and section<0: section = 0
+	var gutter := 22.0
+	if split and wide:
+		var wing := minf(band.position.x-safe.position.x,safe.end.x-band.end.x)
+		safe.position.x = band.position.x-wing
+		safe.size.x = wing*2+band.size.x
+	var factor := minf(safe.size.x/(1060 if wide else 540),safe.size.y/(960 if wide else 600))
+	if factor <= 0: return
+	if split and wide: gutter += band.size.x/factor
+	var width := 500.0
+	if wide: width = minf(safe.size.x/factor-24,1120+gutter)
 	page = box(self)
-	var factor := minf(safe.size.x/540.0,safe.size.y/720.0)
 	page.scale = Vector2.ONE*factor
-	page.position = safe.position + Vector2((safe.size.x-500*factor)/2,20*factor)
-	page.size = Vector2(500,safe.size.y/factor-40)
+	page.position = safe.position + Vector2((safe.size.x-width*factor)/2,12*factor)
+	page.size = Vector2(width,safe.size.y/factor-24)
 	if promo:
 		page.size.y = 0
 		page.position.y += 100*factor
 		var deal = card(page)
-		label(deal,"First Hearth   ·   $1.99   ·   $0 test charge",24,GOLD)
+		label(deal,"First Hearth   ·   $1.99   ·   $0 test charge",24,INK)
 		var row = box(deal,true)
 		action(row,"Dismiss",close)
 		action(row,"View deal",func(): close(); open_store(world),SEA)
 		return
-	var header = box(page,true)
-	label(header,"HAVENLINE     /     STORE",22,SEA)
-	action(header,"Close",close)
-	label(page,gem_text(shop.state.gems)+"     ·     Test store   /   $0 charged",25,GOLD)
-	if section >= 0:
-		var navigation = box(page,true)
-		action(navigation,"Sections",go.bind(-1))
-		action(navigation,"Next",go.bind((section+1)%Catalog.SECTIONS.size()))
+	masthead()
+	var body = box(page,true)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation",ceili(gutter))
+	if wide:
+		var sidebar = box(body)
+		sidebar.name = "Categories"
+		categories(sidebar)
+	var content = box(body)
+	content.name = "ShopContent"
+	if not wide:
+		var tabs = box(content,true)
+		tabs.add_theme_constant_override("separation",5)
+		for i in 4:
+			action(tabs,["Featured","Gems","Skips","More"][i],go.bind(-1 if i==3 else i),SEA if section==i or (i==3 and (section<0 or section>2)) else ICE)
 	if shop.member():
 		var badge := "Game Master" if shop.owner() else shop.items[shop.state.plan].name as String
-		label(page,badge+("   /   VIP %d"%shop.vip() if shop.vip() else ""),21,SEA)
-	label(page,"Sections" if section < 0 else Catalog.SECTIONS[section],36)
-	if notice: label(page,notice,22,SEA)
+		label(content,badge+("   /   VIP %d"%shop.vip() if shop.vip() else ""),21,SEA)
+	if notice: label(content,notice,22,SEA)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	page.add_child(scroll)
+	content.add_child(scroll)
 	list = box(scroll)
+	var disclosure := label(content,"Test store   ·   $0 charged",21,INK)
+	disclosure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if section < 0:
-		for i in Catalog.SECTIONS.size(): action(list,Catalog.SECTIONS[i],go.bind(i))
+		categories(list,true)
 		return
 	if not pending.is_empty():
 		var confirm = card(list)
-		label(confirm,shop.items[pending.sku].name,30)
-		label(confirm,"Spend "+gem_text(pending.spent)+"   ·   $0 charged",24,GOLD)
-		action(confirm,"Confirm",buy,SEA)
+		label(confirm,"Review purchase",31)
+		if pending.sku==Catalog.FIRST: banner(confirm,hearth,200)
+		label(confirm,shop.items[pending.sku].name,28)
+		var cents: int = shop.items[pending.sku].usd
+		if cents: label(confirm,"List price    $%.2f"%(cents/100.0),24,MIST)
+		label(confirm,"Spend "+gem_text(pending.spent)+"   ·   $0 charged",24,INK)
+		action(confirm,"Confirm",buy,GOLD)
 		action(confirm,"Cancel",go.bind(section))
 		return
-	if section == 0 and shop.level <= 5 and not shop.owner(): label(list,"Deals open after Level 5.")
+	if section != 0: label(list,Catalog.SECTIONS[section],34)
+	if section == 0 and shop.level <= 5 and not shop.owner():
+		banner(list,strip(1),154)
+		label(list,"Deals open after Level 5.",25)
+		action(list,"Next",go.bind(1),SEA)
 	if section in [5,6,7,8]:
-		label(list,"Text preview   ·   No combat or production bonuses.",21,MIST)
+		label(list,"Collection preview   ·   No combat or production bonuses.",21,MIST)
+	if section == 5: banner(list,strip(2),155)
 	if section == 2: draw_jobs()
-	if section == 3: draw_club()
-	if section == 9: draw_calendar()
+	if section == 3:
+		banner(list,strip(1),160)
+		draw_club()
+	if section == 9:
+		banner(list,strip(3),162)
+		draw_calendar()
 	for id in shop.items:
 		var item: Dictionary = shop.items[id]
 		if item.section != section or (id == Catalog.FIRST and shop.level <= 5 and not shop.owner()): continue
-		draw_item(id,item)
+		if id == Catalog.FIRST: draw_hearth()
+		else: draw_item(id,item)
 	if section == 0:
-		action(list,"Daily rewards",go.bind(9),SEA)
+		if not wide:
+			var links = box(list,true)
+			for i in [9,3]:
+				var b := action(links,"Daily Rewards" if i==9 else "Camp Club",go.bind(i))
+				b.icon = icon(i)
+				b.expand_icon = true
+				b.add_theme_constant_override("icon_max_width",58)
 		action(list,"Opening deals   ·   "+("Off" if shop.state.opt_out else "On"),toggle)
 		action(list,"Restore saved purchases",reload_saved)
 	if section in [3,6]:
@@ -232,6 +372,24 @@ func draw_page() -> void:
 			var row = box(list,true)
 			action(row,"Save %d"%(i+1),load_slot.bind(i,true))
 			if shop.state.loadouts.has(str(i)): action(row,"Wear %d"%(i+1),load_slot.bind(i,false))
+
+func draw_hearth() -> void:
+	banner(list,hearth,268,"First\nHearth")
+	var panel = card(list)
+	var owned: bool = shop.state.owned.has(Catalog.FIRST)
+	label(panel,"OWNED" if owned else "ONE TIME",20,SEA)
+	var names := [shop.items.pennant.name,shop.items.frame.name,shop.items.wave.name,"16 Gems","3 × 30-min tokens"]
+	for i in names.size():
+		var reward = box(panel,true)
+		picture(reward,icon([10,11,12,13,2][i]),55,true)
+		label(reward,names[i],27)
+	if not owned:
+		var offer := shop.quote(Catalog.FIRST)
+		var price = box(panel,true)
+		label(price,"List price    $%.2f"%(shop.items[Catalog.FIRST].usd/100.0),24)
+		var claim := action(price,"Claim free",review.bind(offer),GOLD)
+		claim.add_theme_font_size_override("font_size",31)
+		claim.custom_minimum_size.y = 76
 
 func gem_text(amount: int) -> String:
 	return "1 Gem" if amount==1 else "%d Gems"%amount
@@ -243,10 +401,12 @@ func draw_item(id: String, item: Dictionary) -> void:
 	var info := "%s   /   %s"%[item.rarity.to_upper(),"REPEATABLE" if item.repeatable else "ONE TIME"]
 	if owned: info = "EQUIPPED" if equipped else "OWNED"
 	if item.type == "token": info += "   /   %d HELD"%shop.state.tokens.get(id,0)
-	label(panel,info,19,SEA)
-	label(panel,item.name,29)
-	if id == Catalog.FIRST:
-		label(panel,"Emberline Camp Pennant, First Hearth Profile Frame, Warm Welcome Wave, 16 Gems and three 30-min tokens.")
+	var heading = box(panel,true)
+	var art: int = {"gems_16":13,"gems_40":14,"gems_80":0,"pet_dog":5,"character_1":4,"w1-l5-2":15,"pennant":10,"frame":11,"wave":12,"snow_truck":9}.get(id,section if section in [2,3] else -1)
+	if art >= 0: picture(heading,icon(art),84,true)
+	var titles = box(heading)
+	label(titles,info,19,SEA)
+	label(titles,item.name,29)
 	label(panel,item.earn,22,MIST)
 	if owned:
 		if item.type not in ["bundle","vehicle"]: action(panel,"Unequip" if equipped else "Equip",wear.bind(id))
@@ -261,9 +421,9 @@ func draw_item(id: String, item: Dictionary) -> void:
 
 func draw_club() -> void:
 	var panel = card(list)
-	label(panel,"VIP %d   /   %d loadout%s"%[shop.vip(),shop.slots(),"" if shop.slots()==1 else "s"],28,GOLD)
+	label(panel,"VIP %d   /   %d loadout%s"%[shop.vip(),shop.slots(),"" if shop.slots()==1 else "s"],28,INK)
 	label(panel,"Daily Gems and a 30-min token, milestone bonuses, 20% off cosmetic Gem prices and extra loadouts. Each VIP month adds a level and a free minute, up to level 5.",22,MIST)
-	label(panel,"Daily bonus   ·   %d Gems and a 30-min token"%(2+shop.vip()))
+	label(panel,"Member bonus   ·   %d Gems and a 30-min token"%(2+shop.vip()))
 	label(panel,"30-day test terms. No automatic charges.")
 	if shop.member() and not shop.owner():
 		label(panel,shop.items[shop.state.plan].name+"   ·   Ends "+Time.get_date_string_from_unix_time(shop.state.until),23,SEA)
@@ -273,13 +433,29 @@ func draw_club() -> void:
 
 func draw_calendar() -> void:
 	var panel = card(list)
-	label(panel,"%d of 30 days claimed"%shop.state.day,30,GOLD)
-	label(panel,"Each login day earns a 5-min token and Gems. Missed days keep your progress. Next claim at midnight UTC.",22,MIST)
+	label(panel,"%d of 30 days claimed"%shop.state.day,30,INK)
+	var progress := ProgressBar.new()
+	progress.max_value = 30
+	progress.value = shop.state.day
+	progress.show_percentage = false
+	progress.custom_minimum_size.y = 14
+	progress.add_theme_stylebox_override("background",style(Color("ccdeef"),0))
+	progress.add_theme_stylebox_override("fill",style(SEA,0))
+	panel.add_child(progress)
+	label(panel,"Each login day earns a 5-min token and Gems. Missed days keep your progress. Claims refresh at midnight UTC.",22,MIST)
 	action(panel,"Claim today",func(): finish(shop.claim(),"Claimed","Already claimed today"),SEA)
+	var milestones = box(list,true)
+	for day in [7,14,21,30]:
+		var tile = card(milestones)
+		tile.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		picture(tile,icon(9 if day==30 else 13),66)
+		var caption := label(tile,"Day %d"%day,21,SEA)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel = card(list)
 	for day in range(1,31):
 		var line := "Day %02d     ·     "%day+gem_text(Catalog.MILESTONES.get(day,1))
 		if day == 30: line += "  +  Snow truck"
-		label(panel,line,23,GOLD if day in Catalog.MILESTONES else ICE)
+		label(panel,line,23,SEA if day in Catalog.MILESTONES else INK)
 		if day in Catalog.MILESTONES: label(panel,"Club bonus   ·   1 hr token",21,SEA)
 
 func draw_jobs() -> void:
