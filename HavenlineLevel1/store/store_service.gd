@@ -25,7 +25,7 @@ func valid_slots(slots: Variant, owned: Dictionary) -> bool:
 	if not slots is Dictionary: return false
 	for key in slots:
 		var id = slots[key]
-		if not id is String or not owned.has(id) or items[id].type != key: return false
+		if not id is String or not owned.has(id) or key in ["bundle","vehicle"] or items[id].type != key: return false
 	return true
 
 func restore(saved: Variant) -> bool:
@@ -51,8 +51,11 @@ func restore(saved: Variant) -> bool:
 		if receipt.get("currency") not in ["preview","gems"]: return false
 	if not valid_slots(saved.equipped,saved.owned): return false
 	for slot in saved.loadouts:
+		if not slot is String or not slot.is_valid_int() or int(slot) < 0 or str(int(slot)) != slot: return false
 		if not valid_slots(saved.loadouts[slot],saved.owned): return false
 	state = saved.duplicate(true)
+	for key in template:
+		if template[key] is int: state[key] = int(saved[key])
 	return true
 
 func owner() -> bool:
@@ -87,6 +90,7 @@ func quote(id: String, currency := "preview") -> Dictionary:
 
 func purchase(request: String, offer: Dictionary) -> bool:
 	if request.is_empty() or request.length() > 96: return false
+	if not offer.get("sku") is String or not offer.get("currency") is String or not whole(offer.get("spent")) or offer.get("charge") != 0: return false
 	var id: String = offer.get("sku","")
 	if state.receipts.has(request):
 		var previous: Dictionary = state.receipts[request]
@@ -105,10 +109,12 @@ func purchase(request: String, offer: Dictionary) -> bool:
 			state.gems += 16
 			add_token("skip_30",3)
 		"membership":
-			state.plan = id
-			state.cancelled = false
-			state.until = now.call() + MONTH
-			if id == Catalog.VIP: state.rank = mini(MAX_VIP,state.rank+1)
+			# A server role must never become a portable subscription.
+			if not offer.owner:
+				state.plan = id
+				state.cancelled = false
+				state.until = now.call() + MONTH
+				if id == Catalog.VIP: state.rank = mini(MAX_VIP,state.rank+1)
 		"gems": state.gems += item.quantity
 		"token": add_token(id,item.quantity)
 	state.receipts[request] = {"sku":id, "spent":offer.spent, "currency":offer.currency, "grant":grant}
@@ -151,7 +157,7 @@ func claim() -> bool:
 		add_token("skip_5",1)
 		if state.day == 30: state.owned[Catalog.VEHICLE] = true
 		granted = true
-	if member() and today > state.member_day:
+	if member() and today >= state.last_day and today > state.member_day:
 		state.member_day = today
 		state.gems += 2 + vip()
 		add_token("skip_30",1)

@@ -106,8 +106,46 @@ static func shorten_raid_wait(world, shop, token: String) -> bool:
 	if not shop.free_wait(seconds): shop.tokens_used(token)
 	return true
 
+static func customer_wait(world) -> float:
+	var journal: Dictionary = world.inventory.settlement
+	if journal.level < 2 or not journal.has("campaign") or not world.settlement_loop.can_transact(): return 0
+	if not world.counter.active or not world.counter.queue.is_empty() or not journal.market.order.is_empty(): return 0
+	var level := Rules.Levels.current(journal)
+	var index := int(journal.served) - int(journal.campaign.start_served)
+	if level == null or index < 0 or index >= level.customer_demands(): return 0
+	return maxf(0,journal.campaign.next_order_in)
+
+static func shorten_customer_wait(world, shop, token: String) -> bool:
+	var seconds := customer_wait(world)
+	var amount: float = shop.reduction(seconds,token)
+	if amount <= 0: return false
+	# Admission, order generation and sale still belong to the settlement.
+	world.inventory.settlement.campaign.next_order_in = seconds - amount
+	if not shop.free_wait(seconds): shop.tokens_used(token)
+	return true
+
+static func ready_order(counter) -> int:
+	if not counter.active or counter.queue.is_empty() or not counter.world.settlement_loop.can_transact(): return 0
+	var id := int(counter.queue.front().order)
+	if not counter.front_ready(id): return 0
+	if counter.sale_order: return id if counter.sale_order == id else 0
+	var journal: Dictionary = counter.world.inventory.settlement
+	var order: Dictionary = journal.market.order
+	if order.get("id") != id or not counter._order_on_board(order): return 0
+	var feed = counter._serving_feed()
+	if feed and not feed.ready(journal.market.sold.meal,int(order.goods.get("meal",0))): return 0
+	return id
+
 static func deliver(counter) -> bool:
-	var order: int = counter.sale_order
-	if order == 0 or counter.sale_committed or not counter.front_ready(order): return false
+	var order := ready_order(counter)
+	if not order: return false
+	# Let the real queue freeze and stage the order. _serve takes payment
+	# exactly once and moves the same visitor to the departure lane.
+	if not counter.sale_order:
+		if not counter.freeze_order.is_valid(): return false
+		var frozen: Dictionary = counter.freeze_order.call(order)
+		if frozen.is_empty() or ready_order(counter) != order: return false
+		counter._prepare_sale(frozen)
+	if counter.sale_order != order: return false
 	counter._serve(counter.FOOD_TO_BOARD + counter.EXCHANGE_TIME + 0.01)
 	return counter.sale_order == 0 and not counter.leaving.is_empty() and counter.leaving.back().order == order

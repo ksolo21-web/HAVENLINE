@@ -242,6 +242,7 @@ func _pay_from(stock: Dictionary, id: String, kind: String, amount: int) -> bool
 		if id == Progress.GARAGE:
 			settlement.truck_quote = _truck_quote_at_garage(build_order)
 			if not campaign: _apply_truck_quote(costs, settlement.truck_quote)
+			else: redeem_calendar_truck()
 	return true
 
 static func _truck_quote_at_garage(order: Array) -> String:
@@ -333,9 +334,18 @@ func record_confirmed_gem_plot(id: String, receipt: String) -> bool:
 static func _valid_gem_receipt(value: Variant) -> bool:
 	return value is String and not value.is_empty() and value.length() <= 256
 
+# Only the unpaid remainder is waived. Keep actual material receipts intact
+# for conservation checks and leave repair and replacement prices alone.
+func redeem_calendar_truck() -> bool:
+	if not campaign or not world_state.get(StoreService.KEY,{}).get("owned",{}).has(Progress.TRUCK): return false
+	if not complete(Progress.GARAGE) or not offer_open(Progress.TRUCK): return false
+	build_order.append(Progress.TRUCK)
+	return true
+
 func remaining(id: String) -> Dictionary:
 	var result: = {}
 	if id in world_state.get(GEM_PLOTS, {}): return result
+	if id == Progress.TRUCK and campaign and id in build_order and world_state.get(StoreService.KEY,{}).get("owned",{}).has(id): return result
 	for kind in costs.get(id, {}):
 		var due: = int(costs[id][kind]) - int(paid[id][kind])
 		if not campaign and id == Progress.GARAGE and kind in LEGACY_GARAGE_BILL and due == 0: continue
@@ -758,7 +768,12 @@ func restore(data: Variant) -> bool:
 				if int(incoming[id][kind]) > 0 and not funded.has(id): funded.append(id)
 				if int(incoming[id][kind]) != int(restored_costs[id][kind]): full = false
 			if full and id in gem_plots: return false
-			if full or id in gem_plots: finished.append(id)
+			if full or id in gem_plots:
+				finished.append(id)
+			elif id == Progress.TRUCK and campaign and not locked_vehicles and id in order:
+				# The garage must also precede the truck in the validated order.
+				if data.get("world",{}).get(StoreService.KEY,{}).get("owned",{}).has(id) and order.find(Progress.GARAGE) >= 0 and order.find(Progress.GARAGE) < order.find(id):
+					finished.append(id)
 		if old:
 			order = finished.duplicate()
 			old_axes = funded.has(Progress.AXES)

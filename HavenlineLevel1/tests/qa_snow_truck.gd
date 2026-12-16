@@ -230,6 +230,22 @@ func run() -> void:
 		if not lower.complete(key): pay_bill(lower,key)
 	lower.settlement.level = 27
 	var unopened := lower.snapshot()
+	var calendar := preload("res://store/store_service.gd").new()
+	calendar.state.day = 29
+	var reward = read_campaign(unopened)
+	_assert("day 30 grants the collection truck",calendar.claim() and calendar.state.owned.has(Truck))
+	reward.world_state[calendar.KEY] = calendar.state.duplicate(true)
+	_assert("calendar still needs the garage",not reward.redeem_calendar_truck() and not reward.complete(Truck))
+	pay_bill(reward,Garage)
+	_assert("garage redeems the truck once with no tender",reward.complete(Truck) and not reward.redeem_calendar_truck() and reward.paid[Truck].values().all(func(n): return n == 0))
+	var restored_reward = read_campaign(reward.snapshot())
+	_assert("calendar entitlement restores with exact bills",restored_reward != null and restored_reward.complete(Truck) and restored_reward.costs[Truck] == TRUCK_BILL)
+	var unsigned: Dictionary = reward.snapshot()
+	unsigned.world.erase(calendar.KEY)
+	_assert("truck waiver needs ownership",read_campaign(unsigned) == null)
+	reward.build_order.erase(Truck)
+	reward.settlement.level = 26
+	_assert("even a completed garage cannot unlock a calendar truck early",not reward.redeem_calendar_truck())
 	var historical := unopened.duplicate(true)
 	historical.carried.wood -= 1
 	historical.paid[Garage] = {"wood":1,"stone":0}
@@ -237,6 +253,9 @@ func run() -> void:
 	pay_bill(lower,Garage)
 	issue_tender(lower,"rubber",1)
 	_assert("registry rubber can fund a Level 27 partial",lower.payment(Truck,"rubber",false))
+	var partial_reward = read_campaign(lower.snapshot())
+	partial_reward.world_state[calendar.KEY] = calendar.state.duplicate(true)
+	_assert("day 30 after garage leaves real partial tenders intact",partial_reward.redeem_calendar_truck() and partial_reward.paid[Truck].rubber == 1 and read_campaign(partial_reward.snapshot()) != null)
 	restored = read_campaign(lower.snapshot())
 	_assert("valid Level 27 partial restores at exact registry price",restored != null
 		and restored.paid[Truck].rubber == 1 and restored.remaining(Truck).rubber == 23)

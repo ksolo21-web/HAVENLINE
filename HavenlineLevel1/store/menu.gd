@@ -33,10 +33,11 @@ var pending := {}
 var request := ""
 var token := "skip_5"
 
-static func open_store(game) -> void:
+static func open_store(game, verified_authority: RefCounted = null) -> void:
 	if game.persist_blocked or game.get_tree().paused or game.settlement_loop.completion.active(): return
 	game._release_field_gestures()
 	var menu = new()
+	menu.shop.authority = verified_authority
 	game.add_child(menu)
 	menu.start(game)
 
@@ -46,7 +47,9 @@ static func at_open(game) -> void:
 	service.level = game.inventory.settlement.level
 	if not service.restore(game.inventory.world_state.get(Service.KEY,{})): return
 	var unsafe: bool = game.persist_blocked or game.settlement_loop.completion.active() or game.encounters.raids.clock.phase != "quiet"
-	if service.offer_at_open(true,not game.tutorial.finished(),unsafe,game.showing_plot or game.pending_plot_extent > 0):
+	for enemy in game.enemies:
+		if enemy.active and enemy.hp > 0: unsafe = true
+	if service.offer_at_open(true,not game.tutorial.finished(),unsafe,game.showing_plot or game.pending_plot_extent > 0 or not game.carry.flights.is_empty()):
 		var card = new()
 		game.add_child(card)
 		card.promo = true
@@ -113,6 +116,8 @@ func _input(event: InputEvent) -> void:
 		if scroll: scroll.scroll_vertical = start_y + roundi((origin.y-event.position.y)/page.scale.y)
 		if origin.distance_to(event.position) >= 14: pressed = null
 		get_viewport().set_input_as_handled()
+	elif promo and event is InputEventKey and event.pressed:
+		close()
 	elif promo and event is InputEventMouseButton and event.pressed and not page.get_global_rect().has_point(event.position):
 		close()
 
@@ -313,13 +318,16 @@ func draw_page() -> void:
 			action(tabs,["Featured","Gems","Skips","More"][i],go.bind(-1 if i==3 else i),SEA if section==i or (i==3 and (section<0 or section>2)) else ICE)
 	if shop.member():
 		var badge := "Game Master" if shop.owner() else shop.items[shop.state.plan].name as String
-		label(content,badge+("   /   VIP %d"%shop.vip() if shop.vip() else ""),21,SEA)
+		var ribbon = box(content,true)
+		picture(ribbon,icon(3),52,true)
+		label(ribbon,badge+("   /   VIP %d"%shop.vip() if shop.vip() else ""),21,SEA)
 	if notice: label(content,notice,22,SEA)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
 	list = box(scroll)
+	if section == 2 and pending.is_empty(): action(content,"Keep waiting",close,SEA)
 	var disclosure := label(content,"Test store   ·   $0 charged",21,INK)
 	disclosure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if section < 0:
@@ -368,10 +376,17 @@ func draw_page() -> void:
 		action(list,"Restore saved purchases",reload_saved)
 	if section in [3,6]:
 		label(list,"Loadouts",26)
+		label(list,"Equipped   ·   "+outfit(shop.state.equipped),22,SEA)
 		for i in mini(shop.slots(),maxi(8,shop.state.loadouts.size()+1)):
+			if shop.state.loadouts.has(str(i)): label(list,outfit(shop.state.loadouts[str(i)]),22,MIST)
 			var row = box(list,true)
 			action(row,"Save %d"%(i+1),load_slot.bind(i,true))
 			if shop.state.loadouts.has(str(i)): action(row,"Wear %d"%(i+1),load_slot.bind(i,false))
+
+func outfit(slots: Dictionary) -> String:
+	var names := PackedStringArray()
+	for id in slots.values(): names.append(shop.items[id].name)
+	return " / ".join(names) if not names.is_empty() else "Default"
 
 func draw_hearth() -> void:
 	banner(list,hearth,268,"First\nHearth")
@@ -425,6 +440,7 @@ func draw_club() -> void:
 	label(panel,"Daily Gems and a 30-min token, milestone bonuses, 20% off cosmetic Gem prices and extra loadouts. Each VIP month adds a level and a free minute, up to level 5.",22,MIST)
 	label(panel,"Member bonus   ·   %d Gems and a 30-min token"%(2+shop.vip()))
 	label(panel,"30-day test terms. No automatic charges.")
+	if shop.vip(): label(panel,"Free finish up to %d min"%(shop.vip()+1),22,SEA)
 	if shop.member() and not shop.owner():
 		label(panel,shop.items[shop.state.plan].name+"   ·   Ends "+Time.get_date_string_from_unix_time(shop.state.until),23,SEA)
 		if not shop.state.cancelled: action(panel,"Cancel membership",func(): finish(shop.cancel()))
@@ -443,6 +459,7 @@ func draw_calendar() -> void:
 	progress.add_theme_stylebox_override("fill",style(SEA,0))
 	panel.add_child(progress)
 	label(panel,"Each login day earns a 5-min token and Gems. Missed days keep your progress. Claims refresh at midnight UTC.",22,MIST)
+	label(panel,"Day 30 covers the unpaid Snow truck bill from Level 27 with a built garage.",22,MIST)
 	action(panel,"Claim today",func(): finish(shop.claim(),"Claimed","Already claimed today"),SEA)
 	var milestones = box(list,true)
 	for day in [7,14,21,30]:
@@ -460,19 +477,20 @@ func draw_calendar() -> void:
 
 func draw_jobs() -> void:
 	var panel = card(list)
-	action(panel,"Keep waiting",close,SEA)
 	label(panel,"Under a minute is free. Only running jobs can be shortened. No fights or rewards are skipped.",22,MIST)
 	if not world: return
 	var work := Jobs.production(world)
 	var wait := Jobs.raid_wait(world)
-	if work.is_empty() and wait == 0: label(panel,"No active timers.")
+	var customer := Jobs.customer_wait(world)
+	if work.is_empty() and wait == 0 and customer == 0: label(panel,"No active timers.")
 	for id in Catalog.TOKEN_SECONDS:
 		if shop.state.tokens.get(id,0)>0: action(panel,("Selected   ·   " if token==id else "Use   ·   ")+shop.items[id].name,select_token.bind(id))
 	for kind in work:
 		action(panel,"Finish %s   ·   %.1f s"%[kind,work[kind]],skip.bind(kind))
 	if work.size()>1: action(panel,"Finish all",skip.bind("all"))
 	if wait > 0: action(panel,"Next raid   ·   %.1f s   /   %s"%[wait,"Free" if shop.free_wait(wait) else shop.items[token].name],skip.bind("raid"))
-	if world.counter.sale_order and not world.counter.sale_committed: action(panel,"Deliver order",skip.bind("delivery"))
+	if customer > 0: action(panel,"Next customer   ·   %.1f s   /   %s"%[customer,"Free" if shop.free_wait(customer) else shop.items[token].name],skip.bind("customer"))
+	if Jobs.ready_order(world.counter): action(panel,"Deliver order",skip.bind("delivery"))
 	if world.has_meta("offline_work"): action(panel,"Claim offline work",skip.bind("offline"))
 
 func select_token(id: String) -> void:
@@ -485,6 +503,7 @@ func skip(kind: String) -> void:
 		"all":
 			for job in Jobs.production(world): done = Jobs.skip_work(world,shop,job,token) or done
 		"raid": done = Jobs.shorten_raid_wait(world,shop,token)
+		"customer": done = Jobs.shorten_customer_wait(world,shop,token)
 		"delivery": done = Jobs.deliver(world.counter)
 		"offline": done = Jobs.claim_offline(world)
 		_: done = Jobs.skip_work(world,shop,kind,token)
@@ -495,8 +514,15 @@ func toggle() -> void:
 	finish(true)
 
 func reload_saved() -> void:
-	var ok: bool = world != null and shop.restore(world.inventory.world_state.get(Service.KEY,{}))
-	finish(ok,"Restored local inventory")
+	if not world: return
+	var next = world.inventory.get_script().new()
+	world.flush_saves()
+	var ok: bool = not world.persist_blocked and next.configure(world.inventory.configured_costs)
+	if ok:
+		ok = world.field_save.load_into(next) == OK and shop.restore(next.world_state.get(Service.KEY,{}))
+	# A read must never overwrite a newer cloud or disk snapshot.
+	notice = "Restored local inventory" if ok else "Save unavailable"
+	draw_page()
 
 func review(offer: Dictionary) -> void:
 	pending = offer
@@ -530,6 +556,7 @@ func finish(success: bool, yes := "Saved", no := "Unavailable") -> void:
 		return
 	if success and world:
 		world.inventory.world_state[Service.KEY] = shop.state.duplicate(true)
+		world.inventory.redeem_calendar_truck()
 		world._persist_world()
 		world.flush_saves()
 		if world.persist_blocked:

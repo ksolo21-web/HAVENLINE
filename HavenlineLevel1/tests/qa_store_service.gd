@@ -10,6 +10,10 @@ var failures := []
 var count := 0
 var clock := 86400*100-1
 
+class Transactions:
+	extends RefCounted
+	func can_transact(): return true
+
 class Authority:
 	extends RefCounted
 	var audits := {}
@@ -65,6 +69,18 @@ func _initialize() -> void:
 	raids.clock.phase = "fight"
 	check(not Jobs.shorten_raid_wait(game,shop,"skip_30") and pressure.group_s==200,"cannot skip fight")
 	check(Jobs.away_cap({"settlement":{"level":10}})==0 and Jobs.away_cap({"settlement":{"level":11},"build_order":[]})==28800,"offline caps")
+	var ledger := {"level":2,"market":{"order":{}},"served":0,"campaign":{"start_served":0,"next_order_in":61.0}}
+	var queue := {"inventory":{"settlement":ledger},"counter":{"active":true,"queue":[]},"settlement_loop":Transactions.new()}
+	check(Jobs.shorten_customer_wait(queue,shop,"skip_30") and ledger.campaign.next_order_in==0 and shop.state.tokens.skip_30==1,"shorten demand cooldown only")
+	check(not Jobs.shorten_customer_wait(queue,shop,"skip_30") and ledger.served==0 and ledger.market.order.is_empty(),"no instant sale or double debit")
+	ledger.campaign.next_order_in=59.0
+	check(Jobs.shorten_customer_wait(queue,shop,"") and shop.state.tokens.skip_30==1,"ordinary short cooldown is free")
+	ledger.market.order = {"id":1}
+	ledger.campaign.next_order_in = 20.0
+	check(not Jobs.shorten_customer_wait(queue,shop,""),"never replace a pending order")
+	var malformed := shop.state.duplicate(true)
+	malformed.loadouts["-1"] = {}
+	check(not shop.restore(malformed) and shop.state.gems==12,"invalid loadout rejected atomically")
 	check(shop.claim() and not shop.claim(),"one login per UTC day")
 	clock += 1
 	check(shop.claim() and shop.state.day==2,"UTC boundary")
@@ -78,6 +94,9 @@ func _initialize() -> void:
 		check(shop.claim() and shop.state.gems-before==Catalog.MILESTONES.get(day,1),"calendar day %d"%day)
 	check(shop.state.owned.has(Catalog.VEHICLE),"day 30 vehicle")
 	check(shop.purchase("vip",shop.quote(Catalog.VIP)) and shop.vip()==1 and shop.free_wait(120) and shop.slots()==4,"VIP")
+	clock -= 86400
+	check(not shop.claim(),"no backdated premium claims")
+	clock += 86400
 	check(shop.claim() and not shop.claim() and shop.state.tokens.skip_60==1,"premium same day")
 	check(shop.quote("pet_fox","gems").spent<4,"discount")
 	check(shop.cancel() and shop.member(),"cancel keeps term")
@@ -92,6 +111,7 @@ func _initialize() -> void:
 		gm.authority = server
 		var quote := gm.quote(id)
 		check(quote.get("spent")==0 and gm.purchase(id,quote) and gm.purchase(id,quote) and server.audits.has(id),"GM audit "+id)
+		if id == Catalog.VIP: check(gm.state.plan == "","owner claims never persist a role")
 	server.linked = false
 	check(not gm.owner() and not gm.purchase("forged",{"owner":true}),"role invalidated")
 	print("STORE_SERVICE ",count-failures.size(),"/",count," ",failures)
