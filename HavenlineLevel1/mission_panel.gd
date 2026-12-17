@@ -84,6 +84,9 @@ func show_page(index: int) -> void:
 	preview.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	map.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	buttons.clear()
+	if index >= 8:
+		load("res://field_guide/field_guide_panel.gd").new().render(self,index-8)
+		return
 	if index == CAMP:
 		_camp()
 	elif index == CACHE or index == 0:
@@ -407,6 +410,7 @@ func _journal(index: int) -> void:
 				var node: Dictionary = d.nodes[i]
 				entry("node/"+str(i+1),"Node "+str(i+1),node.rewards,book.balance("renown"),node.at)
 		3:
+			body.add_child(action("Field Guide",show_page.bind(8),true))
 			line("Achievements   ·   Firsts", true)
 			for event in d.firsts:
 				var first: Dictionary = d.firsts[event]
