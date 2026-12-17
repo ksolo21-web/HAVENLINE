@@ -92,6 +92,9 @@ func line(copy: String, heading := false) -> void:
 
 func entry(key: String, title: String, rows: Array, value := -1, total := 0) -> void:
 	var status := "Claimed" if key in book.state.claims else "Open"
+	var ladder: Dictionary = Book.catalog.ladders.get(key.get_slice("/",0), {})
+	if not ladder.is_empty() and ladder.name in Book.catalog.reserved_ladders:
+		status = "Later"
 	if key.begins_with("level/") and key not in book.state.claims:
 		var id := key.get_slice("/",1)
 		if book.historical(int(id)): status = "Previously completed"
@@ -128,7 +131,8 @@ func entry(key: String, title: String, rows: Array, value := -1, total := 0) -> 
 		var prefix: String = {"journal":"Journal page · ", "title":"Title · ",
 			"profile_badge":"Badge · ", "pet":"Pet · ", "decor":"Decor · ",
 			"cosmetic":"Cosmetic · "}.get(r.kind,"")
-		labels.append(prefix + ("%d " % r.qty if r.qty > 1 else "") + r.label)
+		if key.begins_with("node/") and r.kind in ["decor","cosmetic"]: prefix = ""
+		labels.append(prefix + ("%d\u00a0" % r.qty if r.qty > 1 else "") + r.label)
 	content.add_child(label_for("   ·   ".join(labels)))
 	if key in book.state.claims:
 		for r in rows:
@@ -188,9 +192,9 @@ func show_page(index: int) -> void:
 				entry("first/"+event,first.name,first.rewards)
 			for event in d.ladders:
 				var ladder: Dictionary = d.ladders[event]
-				line(ladder.objective,true)
+				line("%s   ·   From L%d" % [ladder.objective,ladder.min_level],true)
 				for i in ladder.steps.size():
-					entry(event+"/"+str(i+1),ladder.name+" "+str(i+1),Book.tier_rows(ladder.name,i),book.count(event),ladder.steps[i])
+					entry(event+"/"+str(i+1),ladder.name+" "+str(i+1),Book.tier_rows(ladder,i),book.count(event),ladder.steps[i])
 		4:
 			if not book.unlocked():
 				line("Opens after Level %d is confirmed." % d.weekly.unlock)

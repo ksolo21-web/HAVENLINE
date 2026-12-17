@@ -46,9 +46,12 @@ func _initialize() -> void:
 		assert(weekly.skip_token_balance(5) >= tokens + 1)
 		assert(weekly.balance("renown") >= renown + 45)
 		assert(Book.gem_sum(weekly.weekly_cache()) == (2 if n < 17 else 0))
+		# The new curve crosses both title nodes during the Gem-paying weeks.
+		for node in [10,20]:
+			assert((("node/"+str(node)) in weekly.state.claims) == (weekly.balance("renown") >= rules.nodes[node-1].at))
 		if n == 16:
-			assert("node/10" in weekly.state.claims and "node/20" not in weekly.state.claims)
-			assert(weekly.gem_balance() - Book.gem_sum(rules.nodes[9].rewards)==34)
+			assert("node/10" in weekly.state.claims and "node/20" in weekly.state.claims)
+			assert(weekly.gem_balance() - Book.gem_sum(rules.nodes[9].rewards) - Book.gem_sum(rules.nodes[19].rewards)==34)
 		var bank: Dictionary = weekly.state.bank.duplicate()
 		if n >= 17: weekly.record("craft",6,ctx)
 		assert(weekly.state.bank == bank)

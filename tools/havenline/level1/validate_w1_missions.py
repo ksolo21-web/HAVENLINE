@@ -43,12 +43,18 @@ def validate(data, source):
         for group in data[section].values():
             require(gems(group["rewards"], section) == 0, f"Gems in {section}")
     require(len(data["nodes"]) == 30, "Incomplete Renown track")
+    require([row["at"] for row in data["nodes"]] == [
+        8, 20, 35, 50, 70, 95, 120, 150, 185, 220, 260, 300, 350, 400, 450,
+        500, 560, 620, 680, 740, 800, 870, 940, 1010, 1080, 1150, 1250, 1400, 1550, 1700
+    ], "Renown track differs from Compass §6")
     for i, node in enumerate(data["nodes"], 1):
         quantity = gems(node["rewards"], "Renown")
         require(quantity == (5 if i % 10 == 0 else 0), "Invalid Renown Gems")
         totals["nodes"] += quantity
     tiers = data["tiers"]
     require(len(tiers) == 5, "Missing ladder tier")
+    require(len(data["ladders"]) == 14, "Missing ladder")
+    require([gems(t, "ladder") for t in tiers] == [0, 0, 0, 0, 2], "Invalid tier Gems")
     for ladder in data["ladders"].values():
         steps = ladder["steps"]
         require(len(steps) == 5 and sorted(set(steps)) == steps and steps[0] > 0,
@@ -56,9 +62,9 @@ def validate(data, source):
     reserve = data["reserved_ladders"]
     require(reserve == dict.fromkeys(("Hands and Belts", "Regular", "Frontier", "Open Road"), 2)
             and sum(reserve.values()) == data["future_ladder_reserve"]
-            and not any(row["name"] in reserve for row in data["ladders"].values()),
+            and set(reserve) <= {row["name"] for row in data["ladders"].values()},
             "Future ladder Gems must stay reserved")
-    totals["ladders"] = (sum(gems(tier, "ladder") for tier in tiers) * len(data["ladders"])
+    totals["ladders"] = (sum(gems(tier, "ladder") for tier in tiers) * (len(data["ladders"]) - len(reserve))
                           + data["future_ladder_reserve"])
     weekly = data["weekly"]
     require(len(weekly["cards"]) == 3 and weekly["weeks"] == 17, "Weekly limit changed")

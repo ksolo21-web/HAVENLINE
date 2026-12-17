@@ -39,7 +39,7 @@ static func gem_sum(rows: Array) -> int:
 	return total
 
 static func budget(data: Dictionary) -> int:
-	var sum := int(data.calendar) + int(data.future_ladder_reserve)
+	var sum := int(data.calendar) # Includes reserved ladders once via their tier rows.
 	for group in [data.levels.values(), data.sets.values(), data.nodes, data.firsts.values()]:
 		for row in group: sum += gem_sum(row.get("rewards", row.get("grants", [])))
 	for tier in data.tiers: sum += gem_sum(tier) * data.ladders.size()
@@ -103,9 +103,12 @@ func reserve(key: String, qty: int, receipt: String) -> bool:
 
 func grant_reward(source: String, reward: Dictionary, receipt_id: String) -> bool:
 	if reward.get("kind") == "pet" or receipt_id.is_empty(): return false
-	var purchased := source == "purchase"
-	if purchased and reward.get("kind") != "gems": return false
-	return _award("external/"+source+"/"+receipt_id, [reward], purchased)
+	return _award("external/"+source+"/"+receipt_id, [reward])
+
+## Separate store receipt seam. A mission source string can never waive the cap.
+func grant_purchased_gems(qty: int, receipt_id: String) -> bool:
+	if receipt_id.is_empty(): return false
+	return _award("external/purchase/"+receipt_id, [{"kind":"gems","qty":qty}], true)
 
 func _award(goal: String, rows: Array, purchased := false) -> bool:
 	if goal in state.claims: return false
@@ -130,7 +133,8 @@ func _award(goal: String, rows: Array, purchased := false) -> bool:
 		else:
 			var owned: Array = state.owned.get_or_add(r.kind, [])
 			var label: String = r.get("label",r.get("id",""))
-			if label not in owned: owned.append(label)
+			# Different nodes can grant distinct items with identical display copy.
+			if goal.begins_with("node/") or label not in owned: owned.append(label)
 	if advance:
 		for i in catalog.nodes.size():
 			var node: Dictionary = catalog.nodes[i]
@@ -195,7 +199,7 @@ func weekly_cards(owned: Array) -> Array:
 	return cards
 
 func discover(kind: String) -> void:
-	if kind in state.discoveries: return
+	if current_level < catalog.ladders.field_guide.min_level or kind in state.discoveries: return
 	state.discoveries[kind] = true
 	record("field_guide",current_level)
 
@@ -205,30 +209,37 @@ func unlocked() -> bool:
 func count(event: String) -> int:
 	return int(state.counts.get(event,0))
 
-static func tier_rows(name: String, index: int) -> Array:
+static func tier_rows(ladder: Dictionary, index: int) -> Array:
 	var rows: Array = catalog.tiers[index].duplicate(true)
-	for r in rows: r.label = r.label.replace("{name}",name)
+	for r in rows: r.label = r.label.format(ladder)
 	return rows
 
 func record(event: String, level: int, context := {}) -> void:
 	if context.get("skipped",false) or context.get("paid",false): return
-	if event == "pet_assist" and level < catalog.pet_start: return
+	var ladder: Dictionary = catalog.ladders.get(event, {})
+	if not ladder.is_empty() and (level < ladder.min_level or ladder.name in catalog.reserved_ladders):
+		return
 	if event == "pad":
 		var pad := str(context.id)
 		if pad in state.pads: return
 		state.pads[pad] = true
 		_award("pad/"+pad,[renown(catalog.renown.pad)])
+		# Normalize final receipts for the ladder only. Keep paid pad IDs intact.
+		var receipt := pad.get_file()
+		var station: String = catalog.upgrade_aliases.get(receipt,receipt)
+		if station in catalog.upgrade_pads: record("upgrade",level)
+		if station in catalog.guide_stations: discover(station)
 		var id := str(level)
 		if id in catalog.sets:
 			var group: Dictionary = catalog.sets[id]
-			if group.pads.all(func(p): return p in state.pads): _award("set/"+id,group.rewards)
+			if group.pads.all(func(p): return p in state.pads) and _award("set/"+id,group.rewards):
+				if id in catalog.storehouse_sets: record("upgrade",level)
 		if pad in catalog.firsts: record(pad,level)
 	if event in catalog.firsts and level >= catalog.firsts[event].get("min_level",1): _award("first/"+event,catalog.firsts[event].rewards)
-	if event in catalog.ladders:
-		var ladder: Dictionary = catalog.ladders[event]
+	if not ladder.is_empty() and _ladder_credit(event):
 		state.counts[event] = count(event)+1
 		for i in ladder.steps.size():
-			if count(event) >= ladder.steps[i]: _award(event+"/"+str(i+1),tier_rows(ladder.name,i))
+			if count(event) >= ladder.steps[i]: _award(event+"/"+str(i+1),tier_rows(ladder,i))
 	if event == "raid" and context.get("intact",false): record("intact",level,context)
 	if not unlocked(): return
 	var prefix := week()
@@ -243,3 +254,17 @@ func record(event: String, level: int, context := {}) -> void:
 	if complete and _award(prefix+"cache", weekly_cache()) and state.weeks < catalog.weekly.weeks:
 		state.weeks += 1
 		state.claims[prefix+"gems"] = true
+
+## Weekly conditions remain independent of the daily raid ladder allowance.
+func _ladder_credit(event: String) -> bool:
+	if event not in ["raid","intact"]: return true
+	var day := floori(float(clock.call()) / 86400.0)
+	var key := event + "_day"
+	var credits := event + "_credits"
+	if day < count(key): return false
+	if day > count(key):
+		state.counts[key] = day
+		state.counts[credits] = 0
+	if count(credits) >= catalog.raid_credits_per_day: return false
+	state.counts[credits] = count(credits) + 1
+	return true

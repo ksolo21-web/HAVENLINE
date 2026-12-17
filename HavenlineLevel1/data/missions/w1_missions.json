@@ -1,5 +1,5 @@
 {
-  "status": "Proposed tuning. Only approved level rows are active.",
+  "status": "Compass §§6–7, Dec 7 revision and Addendum A. Four later ladders reserved. Only approved level rows are active.",
   "cap": 125,
   "calendar": 30,
   "future_ladder_reserve": 8,
@@ -1030,7 +1030,7 @@
   },
   "sets": {
     "2": {
-      "name": "Raise the watchtower and drill stone",
+      "name": "Quarry Crib",
       "pads": [
         "L2_project_1",
         "L2_project_2"
@@ -1043,14 +1043,14 @@
         },
         {
           "kind": "journal",
-          "label": "Raise the watchtower and drill stone",
+          "label": "Quarry Crib",
           "qty": 1,
           "detail": "The first stacks of timber and stone marked out a path to the watchtower."
         }
       ]
     },
     "3": {
-      "name": "Stock the camp",
+      "name": "Stock Ring",
       "pads": [
         "L3_project_1",
         "L3_project_2"
@@ -1063,14 +1063,14 @@
         },
         {
           "kind": "journal",
-          "label": "Stock the camp",
+          "label": "Stock Ring",
           "qty": 1,
           "detail": "The cold arrived early. This time, there was enough in store."
         }
       ]
     },
     "4": {
-      "name": "Cut the first planks",
+      "name": "Mill Racks",
       "pads": [
         "L4_project_1",
         "L4_project_2"
@@ -1083,14 +1083,14 @@
         },
         {
           "kind": "journal",
-          "label": "Cut the first planks",
+          "label": "Mill Racks",
           "qty": 1,
           "detail": "The first plank lay straight across the bench. The whole camp came to see."
         }
       ]
     },
     "5": {
-      "name": "Shore up the camp",
+      "name": "Yard Shore-Up",
       "pads": [
         "L5_project_1",
         "L5_project_2"
@@ -1103,14 +1103,14 @@
         },
         {
           "kind": "journal",
-          "label": "Shore up the camp",
+          "label": "Yard Shore-Up",
           "qty": 1,
           "detail": "Snow piled against the palisade. Inside, the fire burned steady."
         }
       ]
     },
     "6": {
-      "name": "A second survivor joins the crew",
+      "name": "Second-Hands Lean-to",
       "pads": [
         "L6_project_1",
         "L6_project_2"
@@ -1123,14 +1123,14 @@
         },
         {
           "kind": "journal",
-          "label": "A second survivor joins the crew",
+          "label": "Second-Hands Lean-to",
           "qty": 1,
           "detail": "Someone set a second place at the work table."
         }
       ]
     },
     "7": {
-      "name": "Automate meal service",
+      "name": "Meal-Belt Posts",
       "pads": [
         "L7_project_1",
         "L7_project_2"
@@ -1143,14 +1143,14 @@
         },
         {
           "kind": "journal",
-          "label": "Automate meal service",
+          "label": "Meal-Belt Posts",
           "qty": 1,
           "detail": "A warm meal reached the counter while both hands were busy."
         }
       ]
     },
     "8": {
-      "name": "Seven axes",
+      "name": "Iron Latch Crib",
       "pads": [
         "L8_project_1",
         "L8_project_2"
@@ -1163,14 +1163,14 @@
         },
         {
           "kind": "journal",
-          "label": "Seven axes",
+          "label": "Iron Latch Crib",
           "qty": 1,
           "detail": "Seven axe heads caught the morning light."
         }
       ]
     },
     "9": {
-      "name": "Connect storehouse supply",
+      "name": "Storeyard Bay",
       "pads": [
         "L9_project_1",
         "L9_project_2"
@@ -1183,14 +1183,14 @@
         },
         {
           "kind": "journal",
-          "label": "Connect storehouse supply",
+          "label": "Storeyard Bay",
           "qty": 1,
           "detail": "The crew listened to supplies roll all the way home."
         }
       ]
     },
     "10": {
-      "name": "Fuel depot and Storehouse Tier 2",
+      "name": "Fuel Depot and Cargo Apron",
       "pads": [
         "L10_project_1",
         "L10_project_2"
@@ -1203,7 +1203,7 @@
         },
         {
           "kind": "journal",
-          "label": "Fuel depot and Storehouse Tier 2",
+          "label": "Fuel Depot and Cargo Apron",
           "qty": 1,
           "detail": "The last load reached the new storehouse before nightfall."
         }
@@ -1218,95 +1218,167 @@
   },
   "nodes": [
     {
-      "at": 45,
+      "at": 8,
       "rewards": [
         {
           "kind": "journal",
-          "label": "Renown 1",
-          "qty": 1
+          "label": "Camp Ledger",
+          "qty": 1,
+          "id": "node/1"
         }
       ]
     },
     {
-      "at": 90,
+      "at": 20,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 2",
-          "qty": 1
+          "kind": "cosmetic",
+          "label": "Profile sticker",
+          "qty": 1,
+          "id": "node/2"
         }
       ]
     },
     {
-      "at": 135,
+      "at": 35,
       "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Tool skin",
+          "qty": 1,
+          "id": "node/3"
+        }
+      ]
+    },
+    {
+      "at": 50,
+      "rewards": [
+        {
+          "kind": "decor",
+          "label": "Camp pennant",
+          "qty": 1,
+          "id": "node/4"
+        }
+      ]
+    },
+    {
+      "at": 70,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Dog-coat cosmetic",
+          "qty": 1,
+          "id": "node/5"
+        },
         {
           "kind": "skip_token",
-          "label": "5-min token",
+          "label": "30-min token",
           "qty": 1,
-          "minutes": 5
+          "minutes": 30
         }
       ]
     },
     {
-      "at": 180,
+      "at": 95,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 4",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 225,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 5",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 270,
-      "rewards": [
-        {
-          "kind": "skip_token",
-          "label": "5-min token",
+          "kind": "decor",
+          "label": "Decor piece",
           "qty": 1,
-          "minutes": 5
+          "id": "node/6"
         }
       ]
     },
     {
-      "at": 315,
+      "at": 120,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 7",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 360,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 8",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 405,
-      "rewards": [
-        {
-          "kind": "skip_token",
-          "label": "5-min token",
+          "kind": "cosmetic",
+          "label": "Profile frame",
           "qty": 1,
-          "minutes": 5
+          "id": "node/7"
+        }
+      ]
+    },
+    {
+      "at": 150,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Emote",
+          "qty": 1,
+          "id": "node/8"
+        }
+      ]
+    },
+    {
+      "at": 185,
+      "rewards": [
+        {
+          "kind": "decor",
+          "label": "Camp pennant",
+          "qty": 1,
+          "id": "node/9"
+        }
+      ]
+    },
+    {
+      "at": 220,
+      "rewards": [
+        {
+          "kind": "title",
+          "label": "Warm Hands",
+          "qty": 1,
+          "id": "node/10"
+        },
+        {
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "at": 260,
+      "rewards": [
+        {
+          "kind": "decor",
+          "label": "Decor piece",
+          "qty": 1,
+          "id": "node/11"
+        }
+      ]
+    },
+    {
+      "at": 300,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Owl-kit cosmetic",
+          "qty": 1,
+          "id": "node/12"
+        }
+      ]
+    },
+    {
+      "at": 350,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Profile sticker",
+          "qty": 1,
+          "id": "node/13"
+        }
+      ]
+    },
+    {
+      "at": 400,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Tool skin",
+          "qty": 1,
+          "id": "node/14"
         }
       ]
     },
@@ -1314,9 +1386,71 @@
       "at": 450,
       "rewards": [
         {
+          "kind": "cosmetic",
+          "label": "Emote",
+          "qty": 1,
+          "id": "node/15"
+        },
+        {
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
+        }
+      ]
+    },
+    {
+      "at": 500,
+      "rewards": [
+        {
+          "kind": "decor",
+          "label": "Decor piece",
+          "qty": 1,
+          "id": "node/16"
+        }
+      ]
+    },
+    {
+      "at": 560,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Profile sticker",
+          "qty": 1,
+          "id": "node/17"
+        }
+      ]
+    },
+    {
+      "at": 620,
+      "rewards": [
+        {
+          "kind": "decor",
+          "label": "Decor piece",
+          "qty": 1,
+          "id": "node/18"
+        }
+      ]
+    },
+    {
+      "at": 680,
+      "rewards": [
+        {
+          "kind": "decor",
+          "label": "Camp pennant",
+          "qty": 1,
+          "id": "node/19"
+        }
+      ]
+    },
+    {
+      "at": 740,
+      "rewards": [
+        {
           "kind": "title",
-          "label": "First Hearth",
-          "qty": 1
+          "label": "Steady Flame",
+          "qty": 1,
+          "id": "node/20"
         },
         {
           "kind": "gems",
@@ -1326,141 +1460,46 @@
       ]
     },
     {
-      "at": 495,
+      "at": 800,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 11",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 540,
-      "rewards": [
-        {
-          "kind": "skip_token",
-          "label": "5-min token",
+          "kind": "decor",
+          "label": "Decor piece",
           "qty": 1,
-          "minutes": 5
+          "id": "node/21"
         }
       ]
     },
     {
-      "at": 585,
+      "at": 870,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 13",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 630,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 14",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 675,
-      "rewards": [
-        {
-          "kind": "skip_token",
-          "label": "5-min token",
+          "kind": "cosmetic",
+          "label": "Profile frame",
           "qty": 1,
-          "minutes": 5
+          "id": "node/22"
         }
       ]
     },
     {
-      "at": 720,
+      "at": 940,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 16",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 765,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 17",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 810,
-      "rewards": [
-        {
-          "kind": "skip_token",
-          "label": "5-min token",
+          "kind": "cosmetic",
+          "label": "Tool skin",
           "qty": 1,
-          "minutes": 5
+          "id": "node/23"
         }
       ]
     },
     {
-      "at": 855,
+      "at": 1010,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 19",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 900,
-      "rewards": [
-        {
-          "kind": "title",
-          "label": "The Long Road",
-          "qty": 1
-        },
-        {
-          "kind": "gems",
-          "label": "Gems",
-          "qty": 5
-        }
-      ]
-    },
-    {
-      "at": 945,
-      "rewards": [
-        {
-          "kind": "skip_token",
-          "label": "5-min token",
+          "kind": "cosmetic",
+          "label": "Owl-kit cosmetic (second colorway)",
           "qty": 1,
-          "minutes": 5
-        }
-      ]
-    },
-    {
-      "at": 990,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 22",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 1035,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 23",
-          "qty": 1
+          "id": "node/24"
         }
       ]
     },
@@ -1468,71 +1507,77 @@
       "at": 1080,
       "rewards": [
         {
-          "kind": "skip_token",
-          "label": "5-min token",
+          "kind": "decor",
+          "label": "Decor set (4 pieces)",
           "qty": 1,
-          "minutes": 5
-        }
-      ]
-    },
-    {
-      "at": 1125,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 25",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 1170,
-      "rewards": [
-        {
-          "kind": "journal",
-          "label": "Renown 26",
-          "qty": 1
-        }
-      ]
-    },
-    {
-      "at": 1215,
-      "rewards": [
+          "id": "node/25"
+        },
         {
           "kind": "skip_token",
-          "label": "5-min token",
+          "label": "30-min token",
           "qty": 1,
-          "minutes": 5
+          "minutes": 30
         }
       ]
     },
     {
-      "at": 1260,
+      "at": 1150,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 28",
-          "qty": 1
+          "kind": "cosmetic",
+          "label": "Profile sticker",
+          "qty": 1,
+          "id": "node/26"
         }
       ]
     },
     {
-      "at": 1305,
+      "at": 1250,
       "rewards": [
         {
-          "kind": "journal",
-          "label": "Renown 29",
-          "qty": 1
+          "kind": "decor",
+          "label": "Camp pennant",
+          "qty": 1,
+          "id": "node/27"
         }
       ]
     },
     {
-      "at": 1350,
+      "at": 1400,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Outfit accent",
+          "qty": 1,
+          "id": "node/28"
+        }
+      ]
+    },
+    {
+      "at": 1550,
+      "rewards": [
+        {
+          "kind": "cosmetic",
+          "label": "Owl-kit cosmetic",
+          "qty": 1,
+          "id": "node/29"
+        }
+      ]
+    },
+    {
+      "at": 1700,
       "rewards": [
         {
           "kind": "title",
-          "label": "The Signal",
-          "qty": 1
+          "label": "Beacon Keeper",
+          "qty": 1,
+          "id": "node/30"
+        },
+        {
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
         },
         {
           "kind": "gems",
@@ -1552,7 +1597,10 @@
         250,
         500
       ],
-      "objective": "Orders delivered"
+      "objective": "Orders delivered",
+      "min_level": 1,
+      "title": "Camp Provisioner",
+      "cosmetic": "counter bell skin"
     },
     "raid": {
       "name": "Hold the Line",
@@ -1563,7 +1611,10 @@
         40,
         75
       ],
-      "objective": "Raids defended"
+      "objective": "Raids defended (fought only)",
+      "min_level": 2,
+      "title": "Warden of the Camp",
+      "cosmetic": "tower banner"
     },
     "intact": {
       "name": "Not a Scratch",
@@ -1571,10 +1622,27 @@
         1,
         3,
         10,
-        20,
-        40
+        25,
+        50
       ],
-      "objective": "Raids defended without a structure lost"
+      "objective": "Raids with no structure destroyed",
+      "min_level": 2,
+      "title": "Unbroken",
+      "cosmetic": "gate trim"
+    },
+    "elite": {
+      "name": "Alpha Hunter",
+      "steps": [
+        1,
+        10,
+        30,
+        75,
+        150
+      ],
+      "objective": "Elites downed",
+      "min_level": 2,
+      "title": "Alpha Breaker",
+      "cosmetic": "weapon trophy rack"
     },
     "crew": {
       "name": "Full Crew",
@@ -1585,7 +1653,10 @@
         5,
         6
       ],
-      "objective": "Survivors recruited"
+      "objective": "Survivors living in camp",
+      "min_level": 1,
+      "title": "Crew Captain",
+      "cosmetic": "crew group frame"
     },
     "pad": {
       "name": "Camp Builder",
@@ -1596,18 +1667,38 @@
         500,
         900
       ],
-      "objective": "Camp works completed"
+      "objective": "Works Set pads completed",
+      "min_level": 1,
+      "title": "Master Builder",
+      "cosmetic": "builder emote"
     },
     "upgrade": {
       "name": "Always Improving",
       "steps": [
         1,
-        3,
         5,
-        10,
+        15,
+        30,
         50
       ],
-      "objective": "Upgrade rungs"
+      "objective": "Upgrade rungs",
+      "min_level": 1,
+      "title": "Ironhand",
+      "cosmetic": "upgrade-plate banner"
+    },
+    "hands_and_belts": {
+      "name": "Hands and Belts",
+      "steps": [
+        100,
+        1000,
+        10000,
+        50000,
+        100000
+      ],
+      "objective": "Units moved by crew and conveyors",
+      "min_level": 7,
+      "title": "Line Boss",
+      "cosmetic": "conveyor lantern set"
     },
     "craft": {
       "name": "Workshop Hands",
@@ -1618,40 +1709,80 @@
         3000,
         6000
       ],
-      "objective": "Items crafted"
+      "objective": "Items crafted",
+      "min_level": 1,
+      "title": "Shopmaster",
+      "cosmetic": "workbench trim"
+    },
+    "regular": {
+      "name": "Regular",
+      "steps": [
+        5,
+        25,
+        75,
+        150,
+        300
+      ],
+      "objective": "Daily goals completed",
+      "min_level": 11,
+      "title": "Regular",
+      "cosmetic": "profile frame"
+    },
+    "frontier": {
+      "name": "Frontier",
+      "steps": [
+        1,
+        5,
+        15,
+        30,
+        50
+      ],
+      "objective": "Outside dangers cleared",
+      "min_level": 2,
+      "title": "Trailbreaker",
+      "cosmetic": "trail marker set"
     },
     "pet_assist": {
       "name": "Best Friends",
       "steps": [
-        1,
-        5,
-        20,
+        10,
         50,
+        200,
+        500,
         1000
       ],
-      "objective": "Pet assists"
-    },
-    "elite": {
-      "name": "Alpha Hunter",
-      "steps": [
-        1,
-        3,
-        5,
-        10,
-        150
-      ],
-      "objective": "Elites defeated"
+      "objective": "Pet assists (work and fights)",
+      "min_level": 3,
+      "title": "Companion",
+      "cosmetic": "fixed dog-and-owl outfit set"
     },
     "field_guide": {
       "name": "Field Guide",
       "steps": [
-        1,
         3,
-        5,
+        6,
         10,
+        15,
         20
       ],
-      "objective": "Different resources collected"
+      "objective": "Creatures and catalogued entries",
+      "min_level": 2,
+      "title": "Naturalist",
+      "cosmetic": "camp journal cover"
+    },
+    "open_road": {
+      "name": "Open Road",
+      "steps": [
+        1,
+        5,
+        15,
+        30,
+        60
+      ],
+      "objective": "Caravan and contract orders delivered",
+      "min_level": 23,
+      "title": "Road Boss",
+      "cosmetic": "wagon paint"
     }
   },
   "tiers": [
@@ -1688,7 +1819,7 @@
     [
       {
         "kind": "cosmetic",
-        "label": "{name} III",
+        "label": "{name} · decor or trim",
         "qty": 1
       },
       {
@@ -1713,12 +1844,12 @@
     [
       {
         "kind": "title",
-        "label": "{name} V",
+        "label": "{title}",
         "qty": 1
       },
       {
         "kind": "cosmetic",
-        "label": "{name} V",
+        "label": "{cosmetic}",
         "qty": 1
       },
       {
@@ -1874,7 +2005,6 @@
       ]
     }
   },
-  "pet_start": 3,
   "token_minutes": [
     5,
     30,
@@ -1953,12 +2083,59 @@
     "orbit_upgrade",
     "orbit_upgrade_5",
     "orbit_upgrade_7",
-    "orbit_upgrade_9"
+    "orbit_upgrade_9",
+    "saw_mk2",
+    "saw_mk3",
+    "tower_L2",
+    "tower_L3",
+    "tower_L4",
+    "tower_L5",
+    "fence_segment_1",
+    "fence_segment_2",
+    "fence_segment_3",
+    "wall_segment_1",
+    "wall_segment_2",
+    "wall_segment_3",
+    "gate_visual_tier_1",
+    "gate_visual_tier_2",
+    "gate_visual_tier_3",
+    "gate_visual_tier_4"
   ],
   "reserved_ladders": {
     "Hands and Belts": 2,
     "Regular": 2,
     "Frontier": 2,
     "Open Road": 2
-  }
+  },
+  "raid_credits_per_day": 6,
+  "elites": [
+    "alpha_wolf",
+    "polar_bear"
+  ],
+  "upgrade_aliases": {
+    "woodshed": "saw_mk2",
+    "woodshed_2": "saw_mk3"
+  },
+  "guide_stations": [
+    "quarry_drill",
+    "watchtower",
+    "meal_conveyor",
+    "supply_conveyors",
+    "smokehouse",
+    "saw_mk2",
+    "saw_mk3",
+    "caravan_post",
+    "greenhouse",
+    "snow_garage",
+    "smelter",
+    "coal_kiln",
+    "frame_workbench",
+    "contract_board"
+  ],
+  "storehouse_sets": [
+    "10",
+    "20",
+    "30",
+    "40"
+  ]
 }

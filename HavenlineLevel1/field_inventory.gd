@@ -257,7 +257,6 @@ func _pay_from(stock: Dictionary, id: String, kind: String, amount: int) -> bool
 		if campaign:
 			mission_event("pad", {"id":id})
 			if id.ends_with("/survivor_recruit"): mission_event("crew")
-			if id in Missions.catalog.upgrade_pads or "_tier_" in id: mission_event("upgrade")
 		if id == Progress.GARAGE:
 			settlement.truck_quote = _truck_quote_at_garage(build_order)
 			if not campaign: _apply_truck_quote(costs, settlement.truck_quote)

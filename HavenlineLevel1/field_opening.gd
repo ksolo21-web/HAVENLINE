@@ -1002,8 +1002,12 @@ func _refuse_pickup(drop: Dictionary, reason := "wall") -> void :
 func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
 	_event("defeat", at)
 	_event("meat", at)
-	if wolf.is_boss:
+	var species := wolf.pressure_type if not wolf.pressure_type.is_empty() else ("alpha_wolf" if wolf.is_boss else "wolf")
+	if inventory.campaign:
+		inventory.mission_book().discover(species)
+	if species in Inventory.Missions.catalog.elites:
 		inventory.mission_event("elite")
+	if wolf.is_boss:
 		_event("boss_defeat", at)
 	_make_drops("meat", at, HarvestYields.ALPHA_WOLF if wolf.is_boss else HarvestYields.WOLF)
 	_checkpoint_lifecycle()

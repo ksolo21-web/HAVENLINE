@@ -16,7 +16,8 @@ func _initialize():
 		b.confirm(i,rows)
 		assert(b.unlocked()==(i>=5))
 	assert(b.state.owned.pet == ["Dog","Owl"])
-	assert(b.skip_token_balance(5)==4+1 and b.skip_token_balance(30)==1 and b.gem_balance()==3)
+	# Node 5 and the chest each grant a 30-minute token.
+	assert(b.skip_token_balance(5)==4 and b.skip_token_balance(30)==2 and b.gem_balance()==3)
 	b.record("raid",5,{"skipped":true,"intact":true})
 	assert(b.count("raid")==0)
 	for pad in d.sets["2"].pads:
@@ -28,17 +29,22 @@ func _initialize():
 		b.record("raid",5,{"intact":true,"standing":["center_hearth","watchtower"]})
 		b.record("order",5,{"standing":["center_hearth","watchtower"]})
 		b.record("craft",5,{"standing":["center_hearth","watchtower"]})
-	assert(b.state.weeks==1 and b.gem_balance()==5)
+	assert(b.skip_token_balance(5)==4+1)
+	assert("node/10" in b.state.claims)
+	var node_gems := Book.gem_sum(d.nodes[9].rewards)
+	assert(b.state.weeks==1 and b.gem_balance()-node_gems==5)
 	b.clock = func(): return 604800
 	assert(b.week()+"cache" not in b.state.claims and b.count("raid")==2)
 	for i in 600: b.record("order",5)
-	assert("order/5" in b.state.claims and b.gem_balance()==7)
+	assert("order/5" in b.state.claims and b.gem_balance()-node_gems==7)
 	var cold := Book.new(JSON.parse_string(JSON.stringify(world)))
 	var before := cold.balance("renown")
 	cold.confirm(10,source.levels["10"].grants)
 	cold.record("raid",5)
-	assert(cold.balance("renown")==before and cold.gem_balance()==7)
-	assert(cold.grant_reward("test",{"kind":"gems","qty":118},"a"))
+	assert(cold.balance("renown")==before and cold.gem_balance()-node_gems==7)
+	assert(not cold.grant_reward("test",{"kind":"gems","qty":118},"a"))
+	assert(cold.grant_reward("test",{"kind":"gems","qty":118-node_gems},"a"))
+	assert(cold.state.earned == 125)
 	assert(cold.reserve("gems",1,"b"))
 	assert(not cold.grant_reward("test",{"kind":"gems","qty":1},"c"))
 	assert(not cold.grant_reward("test",{"kind":"cash","qty":1},"d"))
@@ -63,7 +69,13 @@ func _initialize():
 		assert(paid.count("first/"+event)==1 and "first/"+event in first.state.claims)
 	for event in d.ladders:
 		var track := Book.new({})
-		for i in int(d.ladders[event].steps.back())+1:
+		var ladder: Dictionary = d.ladders[event]
+		if ladder.name in d.reserved_ladders:
+			track.record(event,50)
+			assert(track.count(event)==0 and track.state.claims.is_empty())
+			continue
+		for i in int(ladder.steps.back())+1:
+			if event in ["raid","intact"]: track.clock = func(): return 86400*i
 			track.record(event,10,{"id":str(i)})
 		for i in d.tiers.size(): assert(event+"/"+str(i+1) in track.state.claims)
 	var locked := Book.new({})
