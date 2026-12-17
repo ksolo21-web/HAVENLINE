@@ -212,6 +212,7 @@ func toggle(key: String) -> void :
 	if tab == key:
 		dismiss()
 		return
+	if camp_tips.card: camp_tips.dismiss()
 	active_tab = key
 	list_page = 0
 	tab = key

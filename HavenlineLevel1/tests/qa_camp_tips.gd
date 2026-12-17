@@ -66,6 +66,14 @@ func exercise(mode:String) -> void:
 	tips.change(true)
 	for n in [1,2]: tips.observe(n,["arrival","warning"])
 	check(tips.pending.is_empty(),"no early hints")
+	dock.toggle("Accessibility")
+	dock.choose("tips_open")
+	check(tips.blocked() and dock.tab=="Camp tips","modal exclusion")
+	dock.choose("tips_toggle")
+	check(not tips.enabled,"dock disable")
+	dock.choose("tips_reset")
+	dock.dismiss(false)
+	check(tips.enabled and not tips.blocked(),"dock replay")
 	tips.observe(3,["attack","damage"])
 	check(tips.next_tip("attack").is_empty() and tips.next_tip("quiet").id=="repair","defer raid")
 	for row in tips.catalog:
@@ -79,7 +87,12 @@ func exercise(mode:String) -> void:
 			if tips.card:
 				touch(tips.card)
 				check(tips.position_card() and tips.card.get_theme_color("font_color")==dock.colors.ink,"safe and themed")
-				tips.dismiss()
+				var active = tips.card
+				tips.present(tips.catalog.back(),"quiet")
+				check(tips.card==active,"one active card")
+				dock.toggle("Pack")
+				check(not tips.card,"opening a modal hides the card")
+				dock.dismiss(false)
 				tips.reload()
 				tips.present(row,"quiet")
 				check(not tips.card,"once")
