@@ -372,10 +372,14 @@ func _ready() -> void :
 	add_child(defense_tower)
 	defense_tower.setup(self)
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
+	# Receipt-only cloud restores have no lifecycle to restore. Bind pets
+	# after the field is ready, independently of other receipt sections.
+	var pet_record = inventory.world_state.get(Pets.KEY)
+	if pet_record is Dictionary and not inventory.world_state.has("version"):
+		inventory.world_state.erase(Pets.KEY)
 	shore_catch.install(self)
 	add_child(shore_catch)
-	var has_world := inventory.world_state.size()>int(inventory.world_state.has(Pets.KEY))
-	if not has_world:
+	if inventory.world_state.is_empty():
 		encounters.launch(false)
 	elif not lifecycle.restore(inventory.world_state):
 		persist_blocked = true
@@ -395,7 +399,7 @@ func _ready() -> void :
 	if not camp_layout.restore(inventory.world_state.get("layout", {}), inventory.world_state.get("previous_kitchen_site")):
 		persist_blocked = true
 		persist_error = "Saved camp layout could not be restored."
-	elif has_world:
+	elif not inventory.world_state.is_empty():
 
 
 		lifecycle._restore_actor(inventory.world_state.get("player"), int(inventory.world_state.version))
@@ -410,13 +414,14 @@ func _ready() -> void :
 			tracks.reset_actor(actor)
 	# Authored/saved placement moves both depot pads. Arm the cold-visit
 	# safeguard only after pads and the recovered actor feet are in place.
-	if has_world and not persist_blocked:
+	if not inventory.world_state.is_empty() and not persist_blocked:
 		if depot.on_upgrade_print(actor.position) or depot.on_upgrade_side(actor.position):
 			depot.pause_purchase(actor.position, depot.upgrade_mark)
 		elif depot.house.tier == 0 and depot.at_apron(actor.position):
 			depot.pause_purchase(actor.position, depot.apron)
 	previous_dry_position = actor.position
 	field_ready = true
+	if pet_record is Dictionary: inventory.world_state[Pets.KEY] = pet_record
 	pets = Pets.new(inventory,self)
 	pets.sync()
 	opening_hud.set_reduced_motion(access.values.reduced_motion)
@@ -1467,16 +1472,16 @@ func _apply_crowd_ranges() -> void :
 
 func _capture_save() -> Dictionary:
 	if field_ready:
+		var companions = inventory.world_state.get(Pets.KEY)
 		var tutorial_finished: bool = inventory.world_state.get(FieldTutorial.FINISHED_KEY, false) == true
 		var seen: Dictionary = inventory.world_state.get("level_complete_seen", {})
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
 		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
 		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
-		var companions = inventory.world_state.get(Pets.KEY)
 		inventory.world_state = lifecycle.snapshot()
-		if companions is Dictionary: inventory.world_state[Pets.KEY] = companions
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
+		if companions is Dictionary: inventory.world_state[Pets.KEY] = companions
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
 		if pending_rewards is Dictionary and not pending_rewards.is_empty(): inventory.world_state[pending_key] = pending_rewards
 	# snapshot() already owns its dictionaries and arrays. Copying the
