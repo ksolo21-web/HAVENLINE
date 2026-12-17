@@ -179,7 +179,12 @@ func _read(inventory: Inventory, path: String, verified_revision := "", decode_l
 		return {"version":version}
 	var next := Inventory.new()
 	if not next.configure(inventory.configured_costs) or not next.restore(data): return {}
+	# Publish mission repairs/backfill through the existing migration writer,
+	# even if the player closes immediately without changing the camp.
+	var missions_changed: bool = next.campaign and data.get("world") is Dictionary and (
+		data.world.get("missions", {}) != next.world_state.get("missions", {}))
 	return {"state":next.snapshot(), "revision":envelope.sha256, "version":version,
+		"missions_changed":missions_changed,
 		"retired_locked_vehicles":next.retired_locked_vehicles}
 
 # Under the process claim, publish a byte-for-byte verified copy via rename.
@@ -295,7 +300,7 @@ func load_into(inventory: Inventory) -> Error:
 		if result != OK or _backup_read_only: return result
 		current = _read(inventory,path,"",false)
 		if not current.has("state"): return ERR_FILE_CORRUPT
-	if current.version == 17 or current.get("retired_locked_vehicles", false):
+	if current.version == 17 or current.get("retired_locked_vehicles", false) or current.get("missions_changed", false):
 		# Publish under the usual writer lock using the original file digest.
 		# A failed or competing write leaves the caller and old file intact.
 		var migrated := Inventory.new()

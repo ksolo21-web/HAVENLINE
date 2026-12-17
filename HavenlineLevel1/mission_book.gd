@@ -13,7 +13,24 @@ func _init(world: Dictionary, owner := "local", level := 1) -> void:
 	pending = world.get("pending_level_rewards", {})
 	var accounts: Dictionary = world.get_or_add("missions", {})
 	state = accounts.get_or_add(owner, {"counts":{}, "claims":{}, "bank":{}, "earned":0,
-		"owned":{}, "pads":{}, "verified":{}, "weeks":0, "spent":{}, "discoveries":{}})
+		"owned":{}, "pads":{}, "verified":{}, "weeks":0, "spent":{}, "discoveries":{}, "backfilled":true})
+
+## Only imported campaigns lack this marker. New offline completions still
+## require the ceremony's pending receipt, even after a cold restart.
+static func restore_campaign(world: Dictionary, level: int) -> void:
+	var accounts: Dictionary = world.get("missions", {})
+	normalize(accounts)
+	if level <= 1 and not accounts.has("local"): return
+	if accounts.get("local", {}).get("backfilled", false): return
+	var ledger = new(world, "local", level)
+	for past in range(1, mini(level, catalog.levels.size() + 1)):
+		var id := str(past)
+		if catalog.levels[id].status != "approved": continue
+		var goal := "level/" + id
+		if goal in ledger.state.claims or ledger._award(goal, ledger.level_rewards(past)):
+			ledger.state.verified[id] = true
+			ledger.pending.erase(id)
+	ledger.state.backfilled = true
 
 static func gem_sum(rows: Array) -> int:
 	var total := 0
@@ -38,12 +55,18 @@ static func valid(accounts: Variant) -> bool:
 			if not (value is float or value is int) or not is_finite(value) or value < 0 or int(value) != value: return false
 		if account.earned > catalog.cap or account.bank.get("gems",0) > account.earned: return false
 		if account.weeks > catalog.weekly.weeks: return false
+		if not account.get("backfilled", false) is bool: return false
+		for key in ["claims", "pads", "verified", "discoveries"]:
+			for flag in account[key].values():
+				if not flag is bool or not flag: return false
 		for reservation in account.spent.values():
 			if not reservation is Array or reservation.size() != 2 or not reservation[0] is String: return false
 			var amount: Variant = reservation[1]
 			if not (amount is int or amount is float) or amount <= 0 or int(amount) != amount: return false
 		for items in account.owned.values():
 			if not items is Array: return false
+			for item in items:
+				if not item is String: return false
 	return true
 
 ## JSON numbers reopen as floats. Rebuild the same integer wire types so
@@ -60,7 +83,7 @@ func balance(key: String) -> int:
 	return int(state.bank.get(key, 0))
 
 func gem_balance() -> int:
-	return balance("gems")
+	return balance("gems") + balance("purchased_gems")
 
 func skip_token_balance(minutes: int) -> int:
 	return balance(str(minutes))
@@ -80,16 +103,18 @@ func reserve(key: String, qty: int, receipt: String) -> bool:
 
 func grant_reward(source: String, reward: Dictionary, receipt_id: String) -> bool:
 	if reward.get("kind") == "pet" or receipt_id.is_empty(): return false
-	return _award("external/"+source+"/"+receipt_id, [reward])
+	var purchased := source == "purchase"
+	if purchased and reward.get("kind") != "gems": return false
+	return _award("external/"+source+"/"+receipt_id, [reward], purchased)
 
-func _award(goal: String, rows: Array) -> bool:
+func _award(goal: String, rows: Array, purchased := false) -> bool:
 	if goal in state.claims: return false
 	for r in rows:
 		if r.get("kind") not in ["gems","skip_token","renown","title","journal","field_guide","profile_badge","decor","cosmetic","pet","pet_token","chapter_chest"]: return false
 		if r.get("qty",0) <= 0 or int(r.qty) != r.qty: return false
 		if r.kind == "skip_token" and not catalog.token_minutes.any(func(minutes): return minutes == r.get("minutes")): return false
 		if r.kind == "pet" and not ((goal == "level/3" and r.id == "pet_dog") or (goal == "level/7" and r.id == "pet_owl")): return false
-	var amount := gem_sum(rows)
+	var amount := 0 if purchased else gem_sum(rows)
 	if state.earned + amount > mini(125, int(catalog.cap)):
 		push_warning("World 1 Gem limit refused " + goal)
 		return false
@@ -99,6 +124,7 @@ func _award(goal: String, rows: Array) -> bool:
 	for r in rows:
 		if r.kind in ["gems","skip_token","renown"]:
 			var key := str(int(r.minutes)) if r.kind == "skip_token" else str(r.kind)
+			if purchased: key = "purchased_gems"
 			state.bank[key] = balance(key) + int(r.qty)
 			if key == "renown": advance = true
 		else:
@@ -151,6 +177,12 @@ func week_number() -> int:
 func week() -> String:
 	return "week/"+str(week_number())+"/"
 
+func weekly_cache() -> Array:
+	# Keep the preview accurate on the week the last Gem cache was claimed.
+	if state.weeks < catalog.weekly.weeks or week()+"gems" in state.claims:
+		return catalog.weekly.cache
+	return catalog.weekly.cache.filter(func(row): return row.kind != "gems")
+
 func weekly_cards(owned: Array) -> Array:
 	var cards: Array = []
 	for main in catalog.weekly.cards:
@@ -198,7 +230,7 @@ func record(event: String, level: int, context := {}) -> void:
 		for i in ladder.steps.size():
 			if count(event) >= ladder.steps[i]: _award(event+"/"+str(i+1),tier_rows(ladder.name,i))
 	if event == "raid" and context.get("intact",false): record("intact",level,context)
-	if not unlocked() or state.weeks >= catalog.weekly.weeks: return
+	if not unlocked(): return
 	var prefix := week()
 	var complete := true
 	var cards := weekly_cards(context.get("standing",[]))
@@ -208,4 +240,6 @@ func record(event: String, level: int, context := {}) -> void:
 		if event == card.event and card.site not in context.get("broken",[]):
 			_award(key,catalog.weekly.rewards)
 		complete = complete and key in state.claims
-	if complete and _award(prefix+"cache",catalog.weekly.cache): state.weeks += 1
+	if complete and _award(prefix+"cache", weekly_cache()) and state.weeks < catalog.weekly.weeks:
+		state.weeks += 1
+		state.claims[prefix+"gems"] = true

@@ -38,11 +38,23 @@ func _initialize() -> void:
 	weekly.confirm(5,rules.levels["5"].grants)
 	var ctx := {"standing":["center_hearth","watchtower"],"intact":true}
 	for n in range(20):
+		var tokens := weekly.skip_token_balance(5)
+		var renown := weekly.balance("renown")
 		weekly.clock = func(): return 604800*n
 		for event in ["raid","craft","order"]: weekly.record(event,6,ctx)
+		assert(weekly.week()+"cache" in weekly.state.claims)
+		assert(weekly.skip_token_balance(5) >= tokens + 1)
+		assert(weekly.balance("renown") >= renown + 45)
+		assert(Book.gem_sum(weekly.weekly_cache()) == (2 if n < 17 else 0))
+		if n == 16:
+			assert("node/10" in weekly.state.claims and "node/20" not in weekly.state.claims)
+			assert(weekly.gem_balance() - Book.gem_sum(rules.nodes[9].rewards)==34)
+		var bank: Dictionary = weekly.state.bank.duplicate()
+		if n >= 17: weekly.record("craft",6,ctx)
+		assert(weekly.state.bank == bank)
 	assert(weekly.state.weeks==17)
 	assert(weekly.skip_token_balance(5)>=19)
-	assert("node/10" in weekly.state.claims and "node/20" not in weekly.state.claims)
-	assert(weekly.gem_balance() - Book.gem_sum(rules.nodes[9].rewards)==34)
+	assert("node/20" in weekly.state.claims)
+	assert(weekly.gem_balance() - Book.gem_sum(rules.nodes[9].rewards) - Book.gem_sum(rules.nodes[19].rewards)==34)
 	print("MISSION PROGRESSION PASS")
 	quit()

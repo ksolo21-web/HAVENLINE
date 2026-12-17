@@ -1605,18 +1605,18 @@
         3,
         5,
         10,
-        20
+        50
       ],
       "objective": "Upgrade rungs"
     },
     "craft": {
       "name": "Workshop Hands",
       "steps": [
-        1,
-        10,
-        50,
-        100,
-        250
+        25,
+        250,
+        1000,
+        3000,
+        6000
       ],
       "objective": "Items crafted"
     },
@@ -1627,7 +1627,7 @@
         5,
         20,
         50,
-        100
+        1000
       ],
       "objective": "Pet assists"
     },
@@ -1638,7 +1638,7 @@
         3,
         5,
         10,
-        25
+        150
       ],
       "objective": "Elites defeated"
     },
@@ -1954,5 +1954,11 @@
     "orbit_upgrade_5",
     "orbit_upgrade_7",
     "orbit_upgrade_9"
-  ]
+  ],
+  "reserved_ladders": {
+    "Hands and Belts": 2,
+    "Regular": 2,
+    "Frontier": 2,
+    "Open Road": 2
+  }
 }

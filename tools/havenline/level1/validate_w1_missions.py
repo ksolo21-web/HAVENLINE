@@ -53,6 +53,11 @@ def validate(data, source):
         steps = ladder["steps"]
         require(len(steps) == 5 and sorted(set(steps)) == steps and steps[0] > 0,
                 "Invalid thresholds")
+    reserve = data["reserved_ladders"]
+    require(reserve == dict.fromkeys(("Hands and Belts", "Regular", "Frontier", "Open Road"), 2)
+            and sum(reserve.values()) == data["future_ladder_reserve"]
+            and not any(row["name"] in reserve for row in data["ladders"].values()),
+            "Future ladder Gems must stay reserved")
     totals["ladders"] = (sum(gems(tier, "ladder") for tier in tiers) * len(data["ladders"])
                           + data["future_ladder_reserve"])
     weekly = data["weekly"]

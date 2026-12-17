@@ -490,6 +490,13 @@ func restore(data: Variant) -> bool:
 	var migrations := preload("res://save_migrations.gd")
 	var version: int = migrations.version_of(data.get("version"))
 	if version < 1 or version > SAVE_VERSION: return false
+	if data.get("world") is Dictionary and data.world.has("missions") and not Missions.valid(data.world.missions):
+		push_warning("Invalid missions data. Resetting missions only.")
+		data = data.duplicate()
+		data.world = data.world.duplicate()
+		data.world.missions = {}
+		# Lost receipts cannot safely be reconstructed from a damaged account.
+		Missions.new(data.world)
 	# Versions 2..16 retain their original in-memory epoch decoder. At the
 	# file boundary all staged versions below 17 follow the backup/reset policy.
 	if version >= 17:
@@ -527,7 +534,6 @@ func restore(data: Variant) -> bool:
 				for kind in costs[id]: incoming[id][kind] = 0
 	elif staged:
 		if not data.get("build_order") is Array or not data.get("world") is Dictionary or not data.get("legacy_axes") is bool: return false
-		if data.world.has("missions") and not Missions.valid(data.world.missions): return false
 		order = data.build_order.duplicate()
 		old_axes = data.legacy_axes
 		if campaign and incoming.has(Progress.Levels.LevelDef.RECRUIT_ID):
@@ -810,9 +816,9 @@ func restore(data: Variant) -> bool:
 		legacy_axes = old_axes
 		legacy_level2 = old_preview
 		world_state = {} if old else data.world.duplicate(true)
-		if world_state.has("missions"): Missions.normalize(world_state.missions)
 		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
+		if campaign: Missions.restore_campaign(world_state, int(settlement.level))
 		settlement.refinery.batches = refined
 
 
