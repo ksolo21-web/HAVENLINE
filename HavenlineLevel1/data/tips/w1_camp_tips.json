@@ -1,0 +1,149 @@
+{
+  "status": "Draft for Compass",
+  "tips": [
+    {
+      "id": "warning",
+      "start": 3,
+      "end": 10,
+      "trigger": "warning",
+      "title": "Raid warning",
+      "text": "Check the marked approach. Return to camp before the countdown ends.",
+      "priority": 100
+    },
+    {
+      "id": "repair",
+      "start": 3,
+      "end": 10,
+      "trigger": "damage",
+      "title": "Repair damage",
+      "text": "Find the damaged site and check the repair cost.",
+      "priority": 99
+    },
+    {
+      "id": "raid",
+      "start": 3,
+      "end": 10,
+      "trigger": "attack",
+      "title": "After a raid",
+      "text": "Check the gate and fences before heading out.",
+      "priority": 98
+    },
+    {
+      "id": "blocked",
+      "start": 7,
+      "end": 10,
+      "trigger": "blocked",
+      "title": "Blocked conveyor",
+      "text": "Check the route between the source and its destination.",
+      "priority": 97
+    },
+    {
+      "id": "tower",
+      "start": 3,
+      "end": 9,
+      "trigger": "watchtower",
+      "title": "Watchtower range",
+      "text": "Your first tower fires within 13 m. Check approaches outside its range.",
+      "priority": 96
+    },
+    {
+      "id": "stock",
+      "start": 3,
+      "end": 3,
+      "trigger": "arrival",
+      "title": "Stock the camp",
+      "text": "Check the meat racks and firewood ring in your works orders.",
+      "priority": 95
+    },
+    {
+      "id": "cache",
+      "start": 3,
+      "end": 10,
+      "trigger": "arrival",
+      "title": "Level Cache",
+      "text": "Open Pack, then Missions. Preview your reward in the Chronicle.",
+      "priority": 94
+    },
+    {
+      "id": "planks",
+      "start": 4,
+      "end": 4,
+      "trigger": "arrival",
+      "title": "Cut the first planks",
+      "text": "Take wood to the saw bench. Check how many planks the next build needs.",
+      "priority": 93
+    },
+    {
+      "id": "axes",
+      "start": 4,
+      "end": 4,
+      "trigger": "arrival",
+      "title": "Five axes",
+      "text": "Look for the axe upgrade in this level’s work.",
+      "priority": 92
+    },
+    {
+      "id": "walls",
+      "start": 5,
+      "end": 5,
+      "trigger": "arrival",
+      "title": "Shore up the camp",
+      "text": "Check your works orders for the palisade.",
+      "priority": 91
+    },
+    {
+      "id": "crew",
+      "start": 6,
+      "end": 6,
+      "trigger": "arrival",
+      "title": "A second survivor",
+      "text": "Check the survivor plot to grow your crew.",
+      "priority": 90
+    },
+    {
+      "id": "meal",
+      "start": 7,
+      "end": 7,
+      "trigger": "arrival",
+      "title": "Meal conveyor",
+      "text": "Connect the cooker to the counter to move meals.",
+      "priority": 89
+    },
+    {
+      "id": "seven",
+      "start": 8,
+      "end": 8,
+      "trigger": "arrival",
+      "title": "Seven axes",
+      "text": "Check the next axe upgrade in your camp works.",
+      "priority": 88
+    },
+    {
+      "id": "supply",
+      "start": 9,
+      "end": 9,
+      "trigger": "arrival",
+      "title": "Supply conveyors",
+      "text": "Connect the storehouse to your machines.",
+      "priority": 87
+    },
+    {
+      "id": "fuel",
+      "start": 10,
+      "end": 10,
+      "trigger": "arrival",
+      "title": "Fuel depot",
+      "text": "Check the two works orders for the fuel depot and cargo apron.",
+      "priority": 86
+    },
+    {
+      "id": "storehouse",
+      "start": 10,
+      "end": 10,
+      "trigger": "arrival",
+      "title": "Storehouse Tier 2",
+      "text": "Complete both works orders. Preview the Chapter Chest in Missions.",
+      "priority": 85
+    }
+  ]
+}

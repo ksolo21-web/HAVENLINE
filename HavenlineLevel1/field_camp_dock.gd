@@ -3,6 +3,7 @@ extends Control
 
 const Account = preload("res://account/account_session.gd")
 const Replica = preload("res://account/account_replica.gd")
+var camp_tips = preload("res://tips/camp_tips.gd").new()
 var account_notice := ""
 var replica
 const P = preload("res://field_progression.gd")
@@ -61,6 +62,7 @@ func face(fill: Color, edge: Color, r: = 13) -> StyleBoxFlat:
 func configure(host, owner_hud) -> void :
 	world = host
 	hud = owner_hud
+	camp_tips.install(self)
 	name = "CampNavigation"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -287,6 +289,7 @@ func refresh() -> void :
 			list.append(_entry("Gameplay captions  ·  " + ("On" if world.access.values.captions else "Off"), "access:captions"))
 			list.append(_entry("Joystick side  ·  " + ("Right" if world.access.values.right_stick else "Left"), "access:right_stick"))
 			list.append(_entry("Appearance  ·  " + world.access.appearance, "appearance"))
+			list.append(_entry("Camp tips","tips_open"))
 			list.append(_entry("Replay tips", "tutorial_replay"))
 			if Account.shared().config.can_link(): list.append(_entry("Account", "account"))
 		"Account":
@@ -306,6 +309,12 @@ func refresh() -> void :
 			description = "You can replay tips in Accessibility."
 			list.append(_entry("Keep tips", "tutorial_keep"))
 			list.append(_entry("Skip tips", "tutorial_confirm"))
+		"Camp tips":
+			title.text = "Camp tips"
+			description = "Short hints during Levels 3–10."
+			list.append(_entry("Camp tips  ·  "+("On" if camp_tips.enabled else "Off"),"tips_toggle"))
+			list.append(_entry("Replay camp tips","tips_reset"))
+			list.append(_entry("Back","accessibility"))
 		"Tutorial replay":
 			title.text = "Replay tips"
 			var tips: Array = world.tutorial.PROMPTS.values()
@@ -619,6 +628,13 @@ func choose(id: String) -> void :
 		replay_tip += 1 if id == "tutorial_next" else -1
 		refresh()
 		return
+	if id=="tips_open":
+		toggle("Camp tips")
+		return
+	if tab=="Camp tips" and id in ["tips_reset","tips_toggle"]:
+		camp_tips.change(id=="tips_reset")
+		refresh()
+		return
 	if id == "appearance":
 		if world.change_appearance(): refresh()
 		else: hud.show_event_caption("Appearance could not be saved")
@@ -842,6 +858,10 @@ func handle(event: InputEvent) -> bool:
 		return true
 	if event is InputEventScreenDrag or not event.pressed or finger != -2: return false
 	var pt: Vector2 = event.position
+	if camp_tips.card and camp_tips.card.get_global_rect().has_point(pt):
+		finger = idx
+		camp_tips.dismiss()
+		return true
 	if sheet.visible and sheet.get_global_rect().has_point(pt):
 		finger = idx
 		if close.get_global_rect().has_point(pt): dismiss();return true
