@@ -15,6 +15,20 @@ var legacy_owl_contract := false
 var legacy_level2: = false
 const STORE_KEY := "store_v1"
 var world_state: = {}
+const Missions = preload("res://mission_book.gd")
+signal mission_completed(goal: String)
+
+func mission_book() -> Missions:
+	# Each inventory belongs to one local/cloud replica. Do not key by session
+	# token, which rotates on reconnect and account linking.
+	var ledger := Missions.new(world_state,"local",int(settlement.level))
+	ledger.mission_completed.connect(mission_completed.emit)
+	return ledger
+
+func mission_event(event: String, context := {}) -> void:
+	context.standing = build_order
+	mission_book().record(event,int(settlement.level),context)
+
 var world_transform: Transform
 
 ## 17 (0.10.8): axe ladder 1-3-5-7-9, no orbit_upgrade_10; legacy_full_orbit is
@@ -42,6 +56,7 @@ var configured_costs: = {}
 var costs: = {}
 var legacy_prices: Array = []
 var retired_locked_vehicles := false
+var missions_changed := false
 var survivor_cost: int:
 	get:
 		return Progress.OLD_SURVIVOR_BUNDLES if Progress.SURVIVOR in legacy_prices else Progress.SURVIVOR_BUNDLES
@@ -87,6 +102,8 @@ func collect(source_token: String, kind: String) -> bool:
 		return false
 	if kind == "rubber" and not campaign: return false
 	collected[source_token] = kind
+	if campaign and kind not in world_state.get("missions",{}).get("local",{}).get("discoveries",{}):
+		mission_book().discover(kind)
 	carried[kind] = int(carried.get(kind, 0)) + 1
 	return true
 
@@ -239,6 +256,9 @@ func _pay_from(stock: Dictionary, id: String, kind: String, amount: int) -> bool
 		return false
 	if staged and complete(id):
 		build_order.append(id)
+		if campaign:
+			mission_event("pad", {"id":id})
+			if id.ends_with("/survivor_recruit"): mission_event("crew")
 		if id == Progress.GARAGE:
 			settlement.truck_quote = _truck_quote_at_garage(build_order)
 			if not campaign: _apply_truck_quote(costs, settlement.truck_quote)
@@ -471,6 +491,13 @@ func restore(data: Variant) -> bool:
 	var migrations := preload("res://save_migrations.gd")
 	var version: int = migrations.version_of(data.get("version"))
 	if version < 1 or version > SAVE_VERSION: return false
+	var repaired := false
+	if data.get("world") is Dictionary and data.world.has("missions") and not Missions.valid(data.world.missions):
+		push_warning("Invalid missions data. Resetting missions only.")
+		data = data.duplicate()
+		data.world = data.world.duplicate()
+		data.world.missions = Missions.repair(data.world.missions)
+		repaired = true
 	# Versions 2..16 retain their original in-memory epoch decoder. At the
 	# file boundary all staged versions below 17 follow the backup/reset policy.
 	if version >= 17:
@@ -811,6 +838,7 @@ func restore(data: Variant) -> bool:
 		if not store_state.is_empty(): world_state[STORE_KEY] = store_state
 		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
+		if campaign and Missions.restore_campaign(world_state, int(settlement.level)): repaired = true
 		settlement.refinery.batches = refined
 
 
@@ -852,4 +880,5 @@ func restore(data: Variant) -> bool:
 		for kind in costs[id]:
 			paid[id][kind] = int(incoming[id][kind])
 	retired_locked_vehicles = removed_vehicles
+	missions_changed = repaired
 	return true

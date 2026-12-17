@@ -371,7 +371,11 @@ func _ready() -> void :
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
 	shore_catch.install(self)
 	add_child(shore_catch)
-	if inventory.world_state.is_empty():
+	# An inventory-only cloud packet may contain store and mission receipts before
+	# the first lifecycle snapshot exists.
+	var sections := int(inventory.world_state.has("missions")) + int(inventory.world_state.has(Inventory.STORE_KEY))
+	var has_lifecycle := inventory.world_state.size() > sections
+	if not has_lifecycle:
 		encounters.launch(false)
 	elif not lifecycle.restore(inventory.world_state):
 		persist_blocked = true
@@ -391,7 +395,7 @@ func _ready() -> void :
 	if not camp_layout.restore(inventory.world_state.get("layout", {}), inventory.world_state.get("previous_kitchen_site")):
 		persist_blocked = true
 		persist_error = "Saved camp layout could not be restored."
-	elif not inventory.world_state.is_empty():
+	elif has_lifecycle:
 
 
 		lifecycle._restore_actor(inventory.world_state.get("player"), int(inventory.world_state.version))
@@ -406,7 +410,7 @@ func _ready() -> void :
 			tracks.reset_actor(actor)
 	# Authored/saved placement moves both depot pads. Arm the cold-visit
 	# safeguard only after pads and the recovered actor feet are in place.
-	if not inventory.world_state.is_empty() and not persist_blocked:
+	if has_lifecycle and not persist_blocked:
 		if depot.on_upgrade_print(actor.position) or depot.on_upgrade_side(actor.position):
 			depot.pause_purchase(actor.position, depot.upgrade_mark)
 		elif depot.house.tier == 0 and depot.at_apron(actor.position):
@@ -1015,7 +1019,13 @@ func _refuse_pickup(drop: Dictionary, reason := "wall") -> void :
 func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
 	_event("defeat", at)
 	_event("meat", at)
-	if wolf.is_boss: _event("boss_defeat", at)
+	var species := wolf.pressure_type if not wolf.pressure_type.is_empty() else ("alpha_wolf" if wolf.is_boss else "wolf")
+	if inventory.campaign:
+		inventory.mission_book().discover(species)
+	if species in Inventory.Missions.catalog.elites:
+		inventory.mission_event("elite")
+	if wolf.is_boss:
+		_event("boss_defeat", at)
 	_make_drops("meat", at, HarvestYields.ALPHA_WOLF if wolf.is_boss else HarvestYields.WOLF)
 	_checkpoint_lifecycle()
 
@@ -1482,8 +1492,10 @@ func _capture_save() -> Dictionary:
 		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
 		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
 		var shop: Dictionary = inventory.world_state.get(Inventory.STORE_KEY,{})
+		var missions: Dictionary = inventory.world_state.get("missions", {})
 		inventory.world_state = lifecycle.snapshot()
 		if not shop.is_empty(): inventory.world_state[Inventory.STORE_KEY] = shop
+		if not missions.is_empty(): inventory.world_state["missions"] = missions
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots

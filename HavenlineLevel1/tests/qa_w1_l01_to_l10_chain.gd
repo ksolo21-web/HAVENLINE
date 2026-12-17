@@ -1,7 +1,7 @@
 extends SceneTree
 ## Child phases really restart the engine. Only a guarded disposable directory
 ## is passed between phases; earned v18 ledgers are read from the live store.
-const Scene = preload("res://field_opening.tscn")
+var scene: PackedScene
 const Store = preload("res://field_save.gd")
 const CompletionSession = preload("res://tests/support/level_complete_session.gd")
 const Grants := preload("res://field_level_complete_grants.gd")
@@ -73,6 +73,46 @@ func remove_cache(path: String) -> void:
 		else:remove_cache(path.path_join(subdir))
 	DirAccess.remove_absolute(path)
 
+# A fresh process still owns each phase. Only asset loading overlaps. The
+# next child blocks on stdin before opening the profile, even on a fast host.
+const WAIT_FOR_PREVIOUS := "--w1-checkpoint-barrier"
+
+func start_child(ordinal: int, step: String, slot: int) -> Dictionary:
+	var command := PackedStringArray(["--headless","--fixed-fps","60","--audio-driver","Dummy","--path",ProjectSettings.globalize_path("res://"),"--script",get_script().resource_path,"--",Store.Profile.FLAG+directory,STEP+"%d,%s"%[ordinal,step],WAIT_FOR_PREVIOUS])
+	if step=="partial" and ordinal>first_level(): command.append(VERIFY_PRIOR)
+	# Separate engine logs and caches. Only the guarded save is shared.
+	var home := directory.path_join("cache/engine-%d" % slot)
+	DirAccess.make_dir_recursive_absolute(home)
+	var process_args := PackedStringArray(["-i", "PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + home, "XDG_CONFIG_HOME=" + home.path_join("config"), "XDG_DATA_HOME=" + home.path_join("data"), "XDG_CACHE_HOME=" + home.path_join("cache"), OS.get_executable_path()])
+	process_args.append_array(command)
+	return OS.execute_with_pipe("/usr/bin/env",process_args,false)
+
+func run_child(child: Dictionary) -> bool:
+	if child.is_empty(): return false
+	child.stdio.store_line("start")
+	child.stdio.flush()
+	# Drain both channels while running so a full diagnostic pipe cannot
+	# deadlock the engine. Decode after EOF to preserve split UTF-8 lines.
+	var output := [PackedByteArray(),PackedByteArray()]
+	var streams := [child.stdio,child.stderr]
+	while true:
+		var running := OS.is_process_running(child.pid)
+		for i in streams.size():
+			while true:
+				var chunk: PackedByteArray = streams[i].get_buffer(16384)
+				if chunk.is_empty(): break
+				output[i].append_array(chunk)
+		if not running: break
+		OS.delay_msec(10)
+	var diagnostic := false
+	for channel in output:
+		var text: String = channel.get_string_from_utf8()
+		if text.is_empty(): continue
+		print(text.strip_edges())
+		for line in text.split("\n"):
+			if line.begins_with("ERROR:") or line.begins_with("SCRIPT ERROR") or line.begins_with("Parse Error"): diagnostic=true
+	return OS.get_process_exit_code(child.pid)==0 and not diagnostic
+
 func isolated_run() -> void:
 	# This legitimate timer rounds differently if the live side takes an
 	# extra full-precision JSON round trip before the native write comparison.
@@ -102,30 +142,29 @@ func isolated_run() -> void:
 			return
 	var count := 0
 	var started := Time.get_ticks_msec()
+	var phases := []
 	for ordinal in range(first_level(),last_level()+1):
-		level_started = Time.get_ticks_msec()
-		var steps := ["partial","finish","verify"] if ordinal==last_level() else ["partial","finish"]
-		for step in steps:
-			var output: Array = []
-			var command := PackedStringArray(["--headless","--fixed-fps","60","--audio-driver","Dummy","--path",ProjectSettings.globalize_path("res://"),"--script",get_script().resource_path,"--",Store.Profile.FLAG+directory,STEP+"%d,%s"%[ordinal,step]])
-			# This fresh process is already opening the previous level's earned
-			# checkpoint. Verify it before touching the next level's first pad.
-			if step=="partial" and ordinal>first_level(): command.append(VERIFY_PRIOR)
-			var process_args := PackedStringArray(["-i", "PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + directory, "XDG_CONFIG_HOME=" + directory.path_join("config"), "XDG_DATA_HOME=" + directory.path_join("data"), "XDG_CACHE_HOME=" + directory.path_join("cache"), OS.get_executable_path()])
-			process_args.append_array(command)
-			var result := OS.execute("/usr/bin/env", process_args, output, true)
-			var diagnostic:=false
-			for chunk in output:
-				print(str(chunk).strip_edges())
-				for line in str(chunk).split("\n"):
-					if line.begins_with("ERROR:") or line.begins_with("SCRIPT ERROR") or line.begins_with("Parse Error"): diagnostic=true
-			if result != 0 or diagnostic:
-				if owned: cleanup_owned_run()
-				quit(1)
-				return
+		phases.append([ordinal,"partial"])
+		phases.append([ordinal,"finish"])
+	phases.append([last_level(),"verify"])
+	level_started = started
+	var child := start_child(first_level(),"partial",0)
+	for i in phases.size():
+		var ordinal: int = phases[i][0]
+		var following := {}
+		if i+1 < phases.size():
+			following = start_child(phases[i+1][0],phases[i+1][1],(i+1)%2)
+		if not run_child(child):
+			if not following.is_empty() and OS.is_process_running(following.pid): OS.kill(following.pid)
+			if owned: cleanup_owned_run()
+			quit(1)
+			return
+		child = following
+		if i+1 < phases.size() and phases[i+1][0]==ordinal: continue
 		var row: Dictionary = json_at(directory.path_join("result-%02d.json"%ordinal))
 		for quantity in row.bill.values():count+=int(quantity)
 		print("W1_TIMING ",JSON.stringify({"level":ordinal,"real_seconds":(Time.get_ticks_msec()-level_started)/1000.0,"simulation_seconds":row.seconds,"debit":row.bill}))
+		level_started = Time.get_ticks_msec()
 	if first_level()==1 and last_level()==10: require(count==2516,"actual ten-level debit total is 2516")
 	print("W1_PLAYTHROUGH ",JSON.stringify({"from":first_level(),"to":last_level(),"actual_bundles":count,"real_seconds":(Time.get_ticks_msec()-started)/1000.0,"failures":failures}))
 	if owned:cleanup_owned_run()
@@ -133,7 +172,8 @@ func isolated_run() -> void:
 
 func enter_field() -> void:
 	Session.prepare_headless_fields(self)
-	game = Scene.instantiate()
+	if scene == null: scene = load("res://field_opening.tscn")
+	game = scene.instantiate()
 	root.add_child(game)
 	Session._prime_headless_models(game.get_instance_id())
 	game.set_physics_process(false)
@@ -819,6 +859,10 @@ func run() -> void:
 			phase=options[1]
 	if phase.is_empty():
 		isolated_run()
+		return
+	scene = load("res://field_opening.tscn")
+	if WAIT_FOR_PREVIOUS in args and OS.read_string_from_stdin().strip_edges() != "start":
+		quit(2)
 		return
 	if not guard.configure(args) or level<first_level() or level>last_level() or phase not in ["partial","finish","verify"]:
 		quit(2)

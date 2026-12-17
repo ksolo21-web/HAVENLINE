@@ -277,6 +277,7 @@ func refresh() -> void :
 			description = "\n".join(lines)
 			list.append(_entry("Storage details", "storage_details"))
 			list.append(_entry("Store", "store"))
+			list.append(_entry("Missions", "Missions"))
 		"Accessibility":
 			title.text = "Accessibility"
 			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
@@ -559,6 +560,10 @@ func choose(id: String) -> void :
 	if id == "store":
 		dismiss(false)
 		load("res://store/menu.gd").open_store(world)
+		return
+	if id == "Missions":
+		dismiss(false)
+		preload("res://mission_panel.gd").new().open(self, world.inventory)
 		return
 	if id == "account" or id.begins_with("account_"):
 		var account = Account.shared()
