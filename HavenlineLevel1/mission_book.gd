@@ -26,10 +26,12 @@ static func restore_campaign(world: Dictionary, level: int) -> bool:
 	for past in range(1, mini(level, catalog.levels.size() + 1)):
 		var id := str(past)
 		if catalog.levels[id].status != "approved": continue
+		# A pending exit receipt is an unconfirmed offline completion, not
+		# imported history. Keep it for the ceremony's confirm() to settle.
+		if id in ledger.pending: continue
 		var goal := "level/" + id
 		if goal in ledger.state.claims or ledger._award(goal, ledger.level_rewards(past)):
 			ledger.state.verified[id] = true
-			ledger.pending.erase(id)
 	ledger.state.backfilled = true
 	return true
 
