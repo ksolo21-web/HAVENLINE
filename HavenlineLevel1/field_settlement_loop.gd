@@ -35,6 +35,8 @@ var visible_since := INF
 
 func install(host: Node3D) -> void:
 	world = host
+	if world.has_signal("pet_assist"):
+		world.connect("pet_assist", _on_pet_assist)
 	completion = Completion.new()
 	add_child(completion)
 	completion.install(self)
@@ -139,7 +141,23 @@ func check_completion() -> void:
 		announced_finish = true
 		completion.begin()
 
+func _on_pet_assist(_pet_id: String, action: String) -> void:
+	if action in ["fight","work"]: world.inventory.mission_event("pet_assist")
+
+func mission_conditions() -> Dictionary:
+	var broken := []
+	for site in ["tower","furnace"]:
+		if world.encounters.raids.clock.is_down(site): broken.append(site)
+	return {"broken":broken}
+
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
+	if world.inventory.has_method("mission_event"):
+		match cue:
+			"meal_served": world.inventory.mission_event("order", mission_conditions())
+			"survivor_rescued": world.inventory.mission_event("crew")
+			"meal_ready","process_done":
+				world.inventory.mission_event("craft", mission_conditions())
+				world.inventory.mission_event("meal" if cue == "meal_ready" else "planks" if audio_id == "plank_out" else "blocks")
 	world._inventory_changed()
 	sync()
 	if world.persist_blocked:
