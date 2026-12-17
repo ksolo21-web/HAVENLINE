@@ -19,6 +19,32 @@ import java.lang.ref.WeakReference;
 
 @Keep
 public final class HavenlineWindow {
+    // Gradle builds only. Never include descriptions, PIDs, or raw trace text.
+    public static String previousExit(Activity activity) {
+        if (android.os.Build.VERSION.SDK_INT < 30 || activity == null) return "Unavailable";
+        try {
+            android.app.ActivityManager manager = activity.getSystemService(android.app.ActivityManager.class);
+            for (android.app.ApplicationExitInfo info :
+                    manager.getHistoricalProcessExitReasons(null, 0, 5)) {
+                if (!activity.getPackageName().equals(info.getProcessName())) continue;
+                String cause;
+                switch (info.getReason()) {
+                    case android.app.ApplicationExitInfo.REASON_CRASH: cause = "Crash"; break;
+                    case android.app.ApplicationExitInfo.REASON_CRASH_NATIVE: cause = "Native crash"; break;
+                    case android.app.ApplicationExitInfo.REASON_ANR: cause = "ANR"; break;
+                    case android.app.ApplicationExitInfo.REASON_LOW_MEMORY: cause = "Low memory"; break;
+                    default: cause = "Other";
+                }
+                String trace = "no trace";
+                try (java.io.InputStream stream = info.getTraceInputStream()) {
+                    if (stream != null) trace = "trace available";
+                } catch (java.io.IOException ignored) { trace = "trace unavailable"; }
+                return cause + " at UTC hour " + info.getTimestamp() / 3600000L + ", " + trace;
+            }
+        } catch (RuntimeException ignored) { return "Unavailable"; }
+        return "No previous exit recorded";
+    }
+
     private static WeakReference<Activity> current = new WeakReference<>(null);
     private static WindowInfoTrackerCallbackAdapter tracker;
     private static Consumer<WindowLayoutInfo> listener;

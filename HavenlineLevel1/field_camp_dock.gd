@@ -287,7 +287,13 @@ func refresh() -> void :
 			list.append(_entry("Joystick side  ·  " + ("Right" if world.access.values.right_stick else "Left"), "access:right_stick"))
 			list.append(_entry("Appearance  ·  " + world.access.appearance, "appearance"))
 			list.append(_entry("Replay tips", "tutorial_replay"))
+			list.append(_entry("Send problem report", "report_open"))
 			if Account.shared().config.can_link(): list.append(_entry("Account", "account"))
+		"Problem report":
+			title.text = "Problem report"
+			var diagnostics = get_node_or_null("/root/FieldDiagnostics")
+			description = diagnostics.summary() if diagnostics else "Report unavailable."
+			if diagnostics and diagnostics.enabled: list.append(_entry("Copy report", "report_copy"))
 		"Account":
 			title.text = "Account"
 			var account = Account.shared()
@@ -613,6 +619,16 @@ func choose(id: String) -> void :
 	if id in ["tutorial_previous", "tutorial_next"] and tab == "Tutorial replay":
 		replay_tip += 1 if id == "tutorial_next" else -1
 		refresh()
+		return
+	if id in ["report_open","report_copy"]:
+		var diagnostics = get_node_or_null("/root/FieldDiagnostics")
+		if id == "report_open":
+			if diagnostics: diagnostics.copied = false
+			toggle("Problem report")
+		elif diagnostics and diagnostics.enabled:
+			DisplayServer.clipboard_set(diagnostics.report())
+			diagnostics.copied = true
+			refresh()
 		return
 	if id == "appearance":
 		if world.change_appearance(): refresh()
