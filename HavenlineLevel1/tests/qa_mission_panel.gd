@@ -43,6 +43,16 @@ func run() -> void:
 	var dock = world.opening_hud.camp_dock
 	var before: Dictionary = world.inventory.snapshot().duplicate(true)
 	dock.toggle("Pack")
+	var original: Dictionary = dock.colors
+	for palette in [dock.Aurora.LIGHT, dock.Aurora.DARK]:
+		dock.colors = palette
+		dock.choose("Missions")
+		var screen = dock.get_child(-1)
+		await process_frame
+		check(screen.colors == palette and screen.get_theme_stylebox("panel").bg_color == palette.solid, "Missions follows dock appearance")
+		screen.hide()
+		await process_frame
+	dock.colors = original
 	dock.choose("Missions")
 	var panel = dock.get_child(-1)
 	await process_frame

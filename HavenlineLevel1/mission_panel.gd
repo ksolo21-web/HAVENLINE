@@ -9,10 +9,6 @@ const TABS := ["Chronicle","Works Sets","Renown","Achievements","Weekly Challeng
 const CAMP := 5
 const CACHE := 6
 const CHAPTERS := 7
-const GOLD := Color("ffca7d")
-const INK := Color("0b1c32")
-const WHITE := Color("f6fcff")
-const MIST := Color("d2e6f6")
 var book: Book
 var body: VBoxContainer
 var scroll: ScrollContainer
@@ -20,7 +16,7 @@ var buttons: Array[Button] = []
 var owned: Array
 var inventory
 var dock
-var colors := Aurora.DARK
+var colors: Dictionary
 var touch: float
 var font: int
 var gap: int
@@ -37,11 +33,12 @@ var objective: Dictionary
 
 func open(host: Node, source) -> void:
 	dock = host
+	colors = host.colors
 	inventory = source
 	selected = clampi(int(source.settlement.level),1,int(Book.catalog.chapters[0].end))
 	host.add_child(self)
 	popup_hide.connect(queue_free)
-	var paper := Aurora.face(INK,INK,0)
+	var paper := Aurora.face(colors.solid,colors.solid,0)
 	paper.set_content_margin_all(0)
 	paper.set_border_width_all(0)
 	add_theme_stylebox_override("panel",paper)
@@ -120,7 +117,7 @@ func _veil(area: Rect2, shades: PackedColorArray, stops: PackedFloat32Array, ver
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(veil,area)
 
-func _text(copy: String, points: float, ink := WHITE) -> Label:
+func _text(copy: String, points: float, ink: Color = colors.ink) -> Label:
 	var label := Label.new()
 	label.text = copy
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -135,15 +132,6 @@ func action(title: String, callback: Callable, primary := false) -> Button:
 	button.custom_minimum_size = Vector2.ONE*touch
 	button.pressed.connect(callback)
 	Aurora.button(button, colors, primary)
-	var face := Aurora.face(Aurora.BUILD if primary else Color("142e49e8"),
-		Color("ffda98") if primary else Color("90b5d769"),roundi(13*unit))
-	face.content_margin_left = gap
-	face.content_margin_right = gap
-	if primary:
-		face.shadow_color = Color("a85c26")
-		face.shadow_size = maxi(1,roundi(1.5*unit))
-		face.shadow_offset = Vector2(0,3*unit)
-	button.add_theme_stylebox_override("normal",face)
 	return button
 
 func _nav(labels: Array, pages: Array, active: int) -> void:
@@ -156,16 +144,8 @@ func _nav(labels: Array, pages: Array, active: int) -> void:
 		row.add_child(heading)
 	for i in labels.size():
 		var target := int(pages[i])
-		var button := action(labels[i],show_page.bind(target))
+		var button := action(labels[i],show_page.bind(target),target == active)
 		button.add_theme_font_size_override("font_size",roundi((15 if compact else 18)*unit))
-		var tab := Aurora.face(Color.TRANSPARENT,GOLD,0)
-		tab.set_border_width_all(0)
-		tab.content_margin_left = 4*unit
-		tab.content_margin_right = 4*unit
-		if target == active:
-			tab.border_width_bottom = roundi(3*unit)
-			button.add_theme_color_override("font_color",GOLD)
-		button.add_theme_stylebox_override("normal",tab)
 		if compact: button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(button)
 	if not compact: row.add_spacer(false)
@@ -192,10 +172,10 @@ func _story(cache: bool) -> void:
 	preview.present(selected,cache,frame.size.aspect())
 	_picture(preview,frame)
 	if compact:
-		_veil(frame,[INK,Color.TRANSPARENT,Color.TRANSPARENT,INK],[0,0.12,0.78,1],true)
+		_veil(frame,[colors.solid,Color(colors.solid,0),Color(colors.solid,0),colors.solid],[0,0.12,0.78,1],true)
 	else:
-		_veil(area,[Color("091a2efc"),Color("0a2038e8"),Color("0b2038c9"),Color.TRANSPARENT],[0,0.25,0.48,0.64])
-		_veil(area,[Color("07182db0"),Color.TRANSPARENT,Color.TRANSPARENT,Color("09192efc")],[0,0.22,0.73,1],true)
+		_veil(area,[Color(colors.solid,0.99),Color(colors.solid,0.91),Color(colors.solid,0.79),Color(colors.solid,0)],[0,0.25,0.48,0.64])
+		_veil(area,[Color(colors.solid,0.69),Color(colors.solid,0),Color(colors.solid,0),Color(colors.solid,0.99)],[0,0.22,0.73,1],true)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation",roundi(6*unit))
 	var row: Dictionary = Book.catalog.levels[str(selected)]
@@ -205,7 +185,7 @@ func _story(cache: bool) -> void:
 	var chest := book.chapter_end(selected)
 	var section := "Chapter Chest" if chest else "Level Cache"
 	var cue := "FIRST HEARTH" if not cache else section.to_upper()
-	box.add_child(_text("%s    /    LEVEL %d    ·    %s" % [cue,selected,state],15,GOLD))
+	box.add_child(_text("%s    /    LEVEL %d    ·    %s" % [cue,selected,state],15,colors.accent))
 	var detail := ""
 	if cache:
 		var prizes := PackedStringArray()
@@ -228,7 +208,7 @@ func _story(cache: bool) -> void:
 		elif not current: detail = "Chapter Chest" if chest else "Level Cache"
 	var title_size := 51 if title.length() < 23 else 33
 	box.add_child(_text(title,mini(32,title_size) if compact else title_size))
-	box.add_child(_text(detail,16 if compact else 20,MIST))
+	box.add_child(_text(detail,16 if compact else 20,colors.muted))
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation",gap)
 	if current:
@@ -264,7 +244,7 @@ func _rail() -> void:
 		chapter.add_theme_font_size_override("font_size",roundi(16*unit))
 		_place(chapter,Rect2(safe.position.x+gap,safe.end.y-gap-touch,offset-gap,touch))
 	var line := ColorRect.new()
-	line.color = Color("56718a")
+	line.color = colors.track
 	_place(line,Rect2(safe.position.x+2*gap+offset,safe.end.y-gap-touch*0.5,safe.size.x-4*gap-offset,3*unit))
 	var rail := ScrollContainer.new()
 	rail.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -277,8 +257,8 @@ func _rail() -> void:
 		var past := i < book.current_level
 		var button := action(str(i),_select_level.bind(i),active)
 		button.accessibility_name = "Level %d · %s" % [i,Book.catalog.levels[str(i)].goal]
-		var circle := Aurora.face(Aurora.BUILD if active else Color("18525e" if past else "142e46"),
-			GOLD if active else Color("73d5d8" if past else "47637c"),ceili(touch/2))
+		var circle := Aurora.face(Aurora.BUILD if active else (colors.track if past else colors.surface),
+			Aurora.BUILD if active else (colors.accent if past else colors.edge),ceili(touch/2))
 		circle.set_content_margin_all(0)
 		circle.set_border_width_all(roundi(2*unit))
 		button.add_theme_stylebox_override("normal",circle)
@@ -314,14 +294,14 @@ func _camp() -> void:
 	map_camera.look_at(site)
 	map.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_picture(map,area)
-	_veil(area,[Color("07182ddc"),Color("12284549"),Color("1c345469")],[0,0.34,1],true)
+	_veil(area,[Color(colors.solid,0.86),Color(colors.solid,0.29),Color(colors.solid,0.41)],[0,0.34,1],true)
 	var at := map_camera.unproject_position(site)*area.size/Vector2(map.size)
 	var pin := action(("Last work\n" if objective.last else "") + objective.title,_guide,true)
 	pin.add_theme_font_size_override("font_size",roundi(16*unit))
 	var pin_width := minf(175*unit,safe.size.x-4*gap)
 	pin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var stem := ColorRect.new()
-	stem.color = GOLD
+	stem.color = colors.accent
 	_place(stem,Rect2(at.x-unit,at.y-20*unit,2*unit,20*unit))
 	_place(pin,Rect2(at.x-pin_width*0.5,at.y-20*unit-touch,pin_width,touch))
 	var id := str(selected)
@@ -342,7 +322,7 @@ func _camp() -> void:
 	prize.add_theme_font_size_override("font_size",roundi(15*unit))
 	_place(prize,Rect2(safe.end.x-gap-shortcut_width,side_y,shortcut_width,touch))
 	var sheet := Panel.new()
-	var skin := Aurora.face(Aurora.LIGHT.surface,Aurora.LIGHT.edge,roundi(19*unit))
+	var skin := Aurora.face(colors.surface,colors.edge,roundi(19*unit))
 	skin.set_content_margin_all(gap)
 	sheet.add_theme_stylebox_override("panel",skin)
 	var height := touch+4*gap
@@ -354,9 +334,9 @@ func _camp() -> void:
 	_place(guide,Rect2(rect.end.x-guide_width-2*gap,rect.position.y+2*gap,guide_width,touch))
 	var copy := VBoxContainer.new()
 	copy.alignment = BoxContainer.ALIGNMENT_CENTER
-	copy.add_child(_text("LEVEL %d    /    %s" % [book.current_level,objective.title],16,Aurora.LIGHT.accent))
+	copy.add_child(_text("LEVEL %d    /    %s" % [book.current_level,objective.title],16,colors.accent))
 	if not bill.is_empty():
-		copy.add_child(_text("Still needed   ·   "+bill,15 if compact else 19,INK))
+		copy.add_child(_text("Still needed   ·   "+bill,15 if compact else 19,colors.ink))
 	var info := ScrollContainer.new()
 	info.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	info.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -371,7 +351,7 @@ func _journal(index: int) -> void:
 	preview.present(selected,false,area.size.aspect())
 	preview.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_picture(preview,area)
-	_veil(area,[Color("07182de8"),Color("0b2139ab"),Color("09192ef5")],[0,0.42,1],true)
+	_veil(area,[Color(colors.solid,0.91),Color(colors.solid,0.67),Color(colors.solid,0.96)],[0,0.42,1],true)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation",gap)
 	_place(box,safe.grow(-gap))
@@ -467,7 +447,7 @@ func entry(key: String, title: String, rows: Array, value := -1, total := 0) -> 
 	if not ladder.is_empty() and ladder.name in Book.catalog.reserved_ladders:
 		status = "Later"
 	var card := PanelContainer.new()
-	var frame := Aurora.face(Color("10283fef"),Color("88adc968"),roundi(14*unit))
+	var frame := Aurora.face(colors.panel,colors.edge,roundi(14*unit))
 	frame.set_content_margin_all(gap * 1.3)
 	card.add_theme_stylebox_override("panel", frame)
 	body.add_child(card)
@@ -477,7 +457,7 @@ func entry(key: String, title: String, rows: Array, value := -1, total := 0) -> 
 	var row := HBoxContainer.new()
 	content.add_child(row)
 	var name_label := label_for(title, true)
-	name_label.add_theme_color_override("font_color",GOLD)
+	name_label.add_theme_color_override("font_color",colors.accent)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var badge := label_for(status)
