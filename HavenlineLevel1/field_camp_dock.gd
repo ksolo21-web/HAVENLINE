@@ -282,6 +282,7 @@ func refresh() -> void :
 			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
 			var date := str(ProjectSettings.get_setting("havenline/build/date", ""))
 			description = "build %s · %s" % [commit,date] if commit.length() == 7 and date.length() == 10 else "build dev"
+			list.append(_entry("Sound & accessibility","sound_settings"))
 			list.append(_entry("HUD size  ·  " + ("Large" if world.access.values.large_ui else "Standard"), "access:large_ui"))
 			list.append(_entry("Reduced motion  ·  " + ("On" if world.access.values.reduced_motion else "Off"), "access:reduced_motion"))
 			list.append(_entry("Gameplay captions  ·  " + ("On" if world.access.values.captions else "Off"), "access:captions"))
@@ -556,6 +557,10 @@ func _account_reply(reply: Dictionary) -> void:
 	if reply.result == "linked": _sync_progress()
 
 func choose(id: String) -> void :
+	if id == "sound_settings":
+		dismiss(false)
+		load("res://settings/settings_panel.gd").new().open(self)
+		return
 	if id == "Missions":
 		dismiss(false)
 		preload("res://mission_panel.gd").new().open(self, world.inventory)

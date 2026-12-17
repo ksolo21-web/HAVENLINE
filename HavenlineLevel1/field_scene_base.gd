@@ -301,7 +301,7 @@ func _input(event: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	var direction := Vector2.ZERO
 	if touch_id >= 0:
-		direction = ((touch_now - touch_origin) / 82.0).limit_length()
+		direction = preload("res://settings/field_settings.gd").movement(touch_now - touch_origin)
 	else:
 		direction.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
 		direction.y = float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))

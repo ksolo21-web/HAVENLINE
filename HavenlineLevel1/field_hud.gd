@@ -212,16 +212,17 @@ func set_reduced_motion(enabled: bool) -> void :
 		pulses.clear()
 
 var display_metrics = preload("res://field_hud_display.gd").new()
+const DevicePrefs = preload("res://settings/field_settings.gd")
 var applied_font_scale := 1.0
 var metrics_elapsed := 0.0
 
 func _refresh_display() -> void:
 	display_metrics.read(get_window())
-	if not is_equal_approx(applied_font_scale, display_metrics.font_scale):
+	if not is_equal_approx(applied_font_scale, maxf(display_metrics.font_scale,DevicePrefs.text_factor())):
 		apply_display_fonts()
 
 func apply_display_fonts() -> void:
-	applied_font_scale = display_metrics.font_scale
+	applied_font_scale = maxf(display_metrics.font_scale,DevicePrefs.text_factor())
 	var tree := get_tree()
 	if not tree.node_added.is_connected(_watch_display_font):
 		tree.node_added.connect(_watch_display_font)
@@ -522,7 +523,7 @@ func _ready() -> void :
 	health_text = _label(15, INK)
 	health_cue = _label(15, Color("#8c222a"))
 	health_cue.name = "HealthCue"
-	health_cue.text = "Return to the hearth to heal"
+	health_cue.text = "Low HP · Heal at hearth" if DevicePrefs.cues() else "Return to the hearth to heal"
 	health_cue.accessibility_name = health_cue.text
 	health_cue.hide()
 	threat_text = _label(16, Color("#ffbd9f"))
@@ -843,7 +844,7 @@ func set_health(amount: int, maximum: int) -> void :
 			health_tween.tween_interval(0.18)
 			health_tween.tween_property(health_trail, "value", float(amount), 0.43)
 		if hit_tween: hit_tween.kill()
-		damage_text.text = "−%d" % (before - amount)
+		damage_text.text = ("Hit −%d" if DevicePrefs.cues() else "−%d") % (before - amount)
 		damage_text.accessibility_name = "%d damage received" % (before - amount)
 		damage_text.size = damage_text.get_minimum_size()
 		damage_text.modulate.a = 1.0
@@ -871,6 +872,7 @@ func set_camp_entry(active: bool) -> void :
 
 func set_threat(nearby: bool, attacking: = false) -> void :
 	var warning: = "Wolf attacking" if attacking else "Wolves nearby"
+	if DevicePrefs.cues(): warning = "Attack!" if attacking else "Threat nearby"
 	var changed: = nearby_threat != nearby or (threat_text and threat_text.text != warning)
 	nearby_threat = nearby
 	if threat_text:

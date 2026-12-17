@@ -276,6 +276,7 @@ static func capture_run_requires_save(args: PackedStringArray, write_movie_path:
 	return CAPTURE_FLAG in args or not write_movie_path.is_empty()
 
 func _ready() -> void :
+	preload("res://settings/field_settings.gd").boot()
 	inventory.l2_tender_presented = _l2_tender_presented
 	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true

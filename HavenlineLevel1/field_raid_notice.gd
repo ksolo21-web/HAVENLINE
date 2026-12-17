@@ -62,6 +62,7 @@ func handle_touch(event: InputEvent) -> bool:
 	return false
 
 func display(text: String, repair_text: String, can_repair: bool) -> void:
+	if text and preload("res://settings/field_settings.gd").cues() and "raid" not in text.to_lower(): text = "Raid · "+text
 	if notice.text != text or repair.visible == repair_text.is_empty():
 		_reflow()
 	if notice.text != text:
