@@ -276,6 +276,17 @@ func refresh() -> void :
 			if compass and compass.can_offer_cargo_choice(): lines.append(compass.CARGO_CHOICE)
 			description = "\n".join(lines)
 			list.append(_entry("Storage details", "storage_details"))
+			list.append(_entry("Pets","pets"))
+		"Pets":
+			title.text = "Pets"
+			description = "Choose one companion."
+			for id in ["pet_dog","pet_owl"]:
+				var label: String = world.Pets.catalog.pets[id].name
+				if world.pets.is_owned(id):
+					var active: bool = id==world.pets.active_pet()
+					list.append(_entry(("Unequip " if active else "Equip ")+label,"pet_none" if active else id))
+				else:
+					description += "\n%s  ·  Level %d Cache"%[label,3 if id=="pet_dog" else 7]
 		"Accessibility":
 			title.text = "Accessibility"
 			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
@@ -612,6 +623,14 @@ func choose(id: String) -> void :
 		return
 	if id in ["tutorial_previous", "tutorial_next"] and tab == "Tutorial replay":
 		replay_tip += 1 if id == "tutorial_next" else -1
+		refresh()
+		return
+	if id == "pets":
+		toggle("Pets")
+		return
+	if tab=="Pets" and id in ["pet_none","pet_dog","pet_owl"]:
+		if id=="pet_none": world.pets.unequip()
+		else: world.pets.equip(id)
 		refresh()
 		return
 	if id == "appearance":
