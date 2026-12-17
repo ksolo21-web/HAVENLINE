@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import struct
 from concurrent.futures import ThreadPoolExecutor
 import os
 import re
@@ -128,8 +129,32 @@ def verify(path, expected):
     if actual != expected:
         raise SystemExit(f"Checksum mismatch: {path.name}")
 
+def stage_embedded_images():
+    # A fresh import may resolve extracted textures before the editor has
+    # written them. Seed only the embedded, named images from this mesh.
+    path = PROJECT / "assets/tools/axe-meshy.glb"
+    if not path.exists():
+        return
+    raw = path.read_bytes()
+    size, kind = struct.unpack_from("<I4s", raw, 12)
+    if raw[:4] != b"glTF" or kind != b"JSON":
+        raise ValueError("Expected the hydrated axe mesh")
+    doc = json.loads(raw[20:20+size])
+    for image in doc["images"]:
+        name = image["name"]
+        if name not in {"normal", "Image_0", "Image_1"}:
+            raise ValueError("Unrecognized embedded image")
+        ext = {"image/png": "png", "image/jpeg": "jpg"}[image["mimeType"]]
+        target = path.with_name(f"{path.stem}_{name}.{ext}")
+        if not target.exists():
+            view = doc["bufferViews"][image["bufferView"]]
+            start = 28 + size + view.get("byteOffset", 0)
+            target.write_bytes(raw[start:start + view["byteLength"]])
+
+
 def main():
     hydrate_w1_art()
+    stage_embedded_images()
     for name, digest in EXPECTED.items():
         if name != FURNACE:
             verify(STUDIO / name, digest)

@@ -118,6 +118,7 @@ def check_store_renders(archive, project):
     slots = json.loads((project / "store/renders/manifest.json").read_text())["slots"]
     paths = [s["path"] for s in slots.values() if s["file"]]
     require(len(set(paths)) == 51, "incomplete store render manifest")
+    packaged = {}
     for path in paths:
         source = project / path.removeprefix("res://")
         remap = Path(str(source) + ".import").read_text()
@@ -126,7 +127,12 @@ def check_store_renders(archive, project):
         texture = "assets/" + match.group(1)
         require(texture in archive.NameToInfo and archive.getinfo(texture).file_size > 0,
                 "missing packaged store texture for " + path)
-    return len(paths)
+        with archive.open(texture) as stream:
+            require(stream.read(4) == b"GST2", "invalid CTEX or LFS pointer for " + path)
+        packaged[path] = texture
+        print(f"APK store render: {path} -> {texture}")
+    require(len(set(packaged.values())) == 51, "duplicate packaged store texture")
+    return packaged
 
 
 def check_world1_contents(names):
@@ -221,7 +227,8 @@ def main():
     # The inventory is text evidence from the finished APK. Include both byte
     # counts so delivery planning can distinguish archived size from disk use.
     with ZipFile(args.apk) as archive:
-        report["store_render_count"] = check_store_renders(archive, args.project)
+        report["store_renders"] = check_store_renders(archive, args.project)
+        report["store_render_count"] = len(report["store_renders"])
         entries = [
             {"path": item.filename, "apk_bytes": item.compress_size, "file_bytes": item.file_size}
             for item in archive.infolist() if not item.is_dir()
