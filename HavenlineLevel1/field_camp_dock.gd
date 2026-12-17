@@ -3,7 +3,7 @@ extends Control
 
 const Account = preload("res://account/account_session.gd")
 const Replica = preload("res://account/account_replica.gd")
-var camp_tips = preload("res://tips/camp_tips.gd").new()
+var camp_tips
 var account_notice := ""
 var replica
 const P = preload("res://field_progression.gd")
@@ -62,6 +62,7 @@ func face(fill: Color, edge: Color, r: = 13) -> StyleBoxFlat:
 func configure(host, owner_hud) -> void :
 	world = host
 	hud = owner_hud
+	camp_tips = preload("res://tips/camp_tips.gd").new()
 	camp_tips.install(self)
 	name = "CampNavigation"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -212,7 +213,7 @@ func toggle(key: String) -> void :
 	if tab == key:
 		dismiss()
 		return
-	if camp_tips.card: camp_tips.dismiss()
+	if camp_tips and camp_tips.card: camp_tips.dismiss()
 	active_tab = key
 	list_page = 0
 	tab = key
@@ -859,7 +860,7 @@ func handle(event: InputEvent) -> bool:
 		return true
 	if event is InputEventScreenDrag or not event.pressed or finger != -2: return false
 	var pt: Vector2 = event.position
-	if camp_tips.card and camp_tips.card.get_global_rect().has_point(pt):
+	if camp_tips and camp_tips.card and camp_tips.card.get_global_rect().has_point(pt):
 		finger = idx
 		camp_tips.dismiss()
 		return true
