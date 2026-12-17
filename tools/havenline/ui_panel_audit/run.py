@@ -81,6 +81,8 @@ def issues(page):
                 yield 'error' if dp<48 else 'warning',name,'target',f'{dp:.2f} dp'
             if not shown:
                 continue
+            if c['scroll'] and (round(vw)<round(width) or round(vh)<round(height)):
+                yield 'review',name,'partly visible on open',f'{vw:.1f} × {vh:.1f} of {width:.1f} × {height:.1f} px'
             if c.get('text') in ('Close','×','Back','Retry','Continue','Continue offline'):
                 reachable |= vx>=l and vy>=t and vx+vw<=w-r and vy+vh<=h-b
             for other in buttons:
@@ -119,10 +121,16 @@ def report(folder,cells):
         p['issues']=list(issues(p))
         for rank,control,rule,value in p['issues']:
             lines.append(f"|{rank}|[{p['panel']}]({p['png']})|{p['screen']}|{p['mode']}|{control.replace('|','/')}|{rule}|{value}|")
+    counts={}
+    for p in pages:
+        for rank,_,rule,_ in p['issues']:
+            key=(rank,rule)
+            counts[key]=counts.get(key,0)+1
+    lines[2:2]=[f"{len(pages)} captures",""]+[f"- {rank} · {rule} · {n}" for (rank,rule),n in sorted(counts.items())]+[""]
     (folder/'measurements.json').write_text(json.dumps(pages,sort_keys=True))
     (folder/'summary.md').write_text('\n'.join(lines)+'\n')
     sheets(folder,pages)
-    print(len(pages),'captures,',len(lines)-4,'findings')
+    print(len(pages),'captures,',sum(counts.values()),'findings')
 
 
 def run(out,cells,full,panels):

@@ -83,6 +83,8 @@ func inspect_page(item:Dictionary) -> void:
 			dock.choose("Missions")
 			var panel = dock.get_child(-1)
 			panel.show_page(int(item.page))
+			# The first Chronicle frame has no prior visibility sample in a forced render.
+			if int(item.page)==0: panel.preview.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await record(key,[panel.layer])
 			panel.hide()
 		"reward":
