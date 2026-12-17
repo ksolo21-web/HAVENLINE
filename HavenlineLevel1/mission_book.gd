@@ -17,11 +17,11 @@ func _init(world: Dictionary, owner := "local", level := 1) -> void:
 
 ## Only imported campaigns lack this marker. New offline completions still
 ## require the ceremony's pending receipt, even after a cold restart.
-static func restore_campaign(world: Dictionary, level: int) -> void:
+static func restore_campaign(world: Dictionary, level: int) -> bool:
 	var accounts: Dictionary = world.get("missions", {})
 	normalize(accounts)
-	if level <= 1 and not accounts.has("local"): return
-	if accounts.get("local", {}).get("backfilled", false): return
+	if level <= 1 and not accounts.has("local"): return false
+	if accounts.get("local", {}).get("backfilled", false): return false
 	var ledger = new(world, "local", level)
 	for past in range(1, mini(level, catalog.levels.size() + 1)):
 		var id := str(past)
@@ -31,6 +31,35 @@ static func restore_campaign(world: Dictionary, level: int) -> void:
 			ledger.state.verified[id] = true
 			ledger.pending.erase(id)
 	ledger.state.backfilled = true
+	return true
+
+static func _amount(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(value) and value >= 0 and int(value) == value
+
+## Repair each replica independently. Do not replay levels into a reset account.
+static func repair(accounts: Variant) -> Dictionary:
+	var world := {"missions":{}}
+	if accounts is Dictionary:
+		for owner in accounts:
+			var old: Variant = accounts[owner]
+			if valid({owner:old}):
+				world.missions[owner] = old
+				continue
+			var fresh: Dictionary = new(world, owner).state
+			if not old is Dictionary: continue
+			var bank: Dictionary = old.bank if old.get("bank") is Dictionary else {}
+			# Fail closed on an unreadable lifetime counter. Never reopen the cap.
+			fresh.earned = mini(int(old.earned), int(catalog.cap)) if _amount(old.get("earned")) else int(catalog.cap)
+			if _amount(bank.get("gems")):
+				fresh.bank.gems = mini(fresh.earned, int(bank.gems))
+			if _amount(bank.get("purchased_gems")):
+				fresh.bank.purchased_gems = int(bank.purchased_gems)
+			if old.get("claims") is Dictionary:
+				for key in old.claims:
+					if key is String and key.begins_with("external/") and is_same(old.claims[key], true):
+						fresh.claims[key] = true
+	new(world)
+	return world.missions
 
 static func gem_sum(rows: Array) -> int:
 	var total := 0
@@ -52,7 +81,7 @@ static func valid(accounts: Variant) -> bool:
 		for key in ["counts","claims","bank","owned","pads","verified","spent","discoveries"]:
 			if not account.get(key) is Dictionary: return false
 		for value in account.bank.values()+account.counts.values()+[account.get("earned"),account.get("weeks")]:
-			if not (value is float or value is int) or not is_finite(value) or value < 0 or int(value) != value: return false
+			if not _amount(value): return false
 		if account.earned > catalog.cap or account.bank.get("gems",0) > account.earned: return false
 		if account.weeks > catalog.weekly.weeks: return false
 		if not account.get("backfilled", false) is bool: return false

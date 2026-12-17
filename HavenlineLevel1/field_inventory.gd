@@ -55,6 +55,7 @@ var configured_costs: = {}
 var costs: = {}
 var legacy_prices: Array = []
 var retired_locked_vehicles := false
+var missions_changed := false
 var survivor_cost: int:
 	get:
 		return Progress.OLD_SURVIVOR_BUNDLES if Progress.SURVIVOR in legacy_prices else Progress.SURVIVOR_BUNDLES
@@ -489,13 +490,13 @@ func restore(data: Variant) -> bool:
 	var migrations := preload("res://save_migrations.gd")
 	var version: int = migrations.version_of(data.get("version"))
 	if version < 1 or version > SAVE_VERSION: return false
+	var repaired := false
 	if data.get("world") is Dictionary and data.world.has("missions") and not Missions.valid(data.world.missions):
 		push_warning("Invalid missions data. Resetting missions only.")
 		data = data.duplicate()
 		data.world = data.world.duplicate()
-		data.world.missions = {}
-		# Lost receipts cannot safely be reconstructed from a damaged account.
-		Missions.new(data.world)
+		data.world.missions = Missions.repair(data.world.missions)
+		repaired = true
 	# Versions 2..16 retain their original in-memory epoch decoder. At the
 	# file boundary all staged versions below 17 follow the backup/reset policy.
 	if version >= 17:
@@ -817,7 +818,7 @@ func restore(data: Variant) -> bool:
 		world_state = {} if old else data.world.duplicate(true)
 		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
-		if campaign: Missions.restore_campaign(world_state, int(settlement.level))
+		if campaign and Missions.restore_campaign(world_state, int(settlement.level)): repaired = true
 		settlement.refinery.batches = refined
 
 
@@ -859,4 +860,5 @@ func restore(data: Variant) -> bool:
 		for kind in costs[id]:
 			paid[id][kind] = int(incoming[id][kind])
 	retired_locked_vehicles = removed_vehicles
+	missions_changed = repaired
 	return true
