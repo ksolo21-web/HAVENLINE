@@ -194,9 +194,9 @@ func box(parent, horizontal := false):
 	parent.add_child(node)
 	return node
 
-func card(parent):
+func card(parent, padding := 16):
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",style(ICE,16))
+	panel.add_theme_stylebox_override("panel",style(ICE,padding))
 	parent.add_child(panel)
 	return box(panel)
 
@@ -275,11 +275,19 @@ func picture(parent, image: Texture2D, height: float, square := false) -> Textur
 	parent.add_child(view)
 	return view
 
-func banner(parent, slot: String, height: float) -> void:
-	picture(parent,render(slot),height)
+func banner(parent, slot: String) -> void:
+	var image := render(slot)
+	if not image: return
+	var view := picture(parent,image,0)
+	# Preserve the whole approved composition at both phone and fold widths.
+	if parent == page and (wide or page.size.y < 850):
+		view.custom_minimum_size.y = 78
+	else:
+		view.expand_mode = TextureRect.EXPAND_FIT_HEIGHT_PROPORTIONAL
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
 func masthead() -> void:
-	banner(page,"banner_masthead",96)
+	banner(page,"banner_masthead")
 	var header = box(page,true)
 	var brand = box(header)
 	brand.add_theme_constant_override("separation",-7)
@@ -393,7 +401,7 @@ func draw_page() -> void:
 	if not pending.is_empty():
 		var confirm = card(list)
 		label(confirm,"Review purchase",31)
-		if pending.sku==Catalog.FIRST: banner(confirm,"banner_hearth",200)
+		if pending.sku==Catalog.FIRST: banner(confirm,"banner_hearth")
 		label(confirm,shop.items[pending.sku].name,28)
 		var cents: int = shop.items[pending.sku].usd
 		if cents: label(confirm,price_text(shop.items[pending.sku]),24,MIST)
@@ -404,18 +412,18 @@ func draw_page() -> void:
 		return
 	if section != 0: label(list,Catalog.SECTIONS[section],34)
 	if section == 0 and shop.level <= 5 and not shop.owner():
-		banner(list,"banner_hearth",154)
 		label(list,"Deals open after Level 5.",25)
 		action(list,"Next",go.bind(1),SEA)
+		banner(list,"banner_hearth")
 	if section in [5,6,7,8]:
 		label(list,"Collection preview   ·   No combat or production bonuses.",21,MIST)
-	if section == 5: banner(list,"banner_pets",155)
+	if section == 5: banner(list,"banner_pets")
 	if section == 2: draw_jobs()
 	if section == 3:
-		banner(list,"banner_club",160)
+		banner(list,"banner_club")
 		draw_club()
 	if section == 9:
-		banner(list,"banner_calendar",162)
+		banner(list,"banner_calendar")
 		draw_calendar()
 	for id in shop.items:
 		var item: Dictionary = shop.items[id]
@@ -447,8 +455,10 @@ func outfit(slots: Dictionary) -> String:
 	return " / ".join(names) if not names.is_empty() else "Default"
 
 func draw_hearth() -> void:
-	banner(list,"banner_hearth",200)
-	var heading := label(list,shop.items[Catalog.FIRST].name,42)
+	banner(list,"banner_hearth")
+	var title = box(list,true)
+	picture(title,render(Catalog.FIRST),62,true)
+	var heading := label(title,shop.items[Catalog.FIRST].name,42)
 	heading.name = "FirstHearthTitle"
 	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var panel = card(list)
@@ -470,7 +480,7 @@ func gem_text(amount: int) -> String:
 	return digits + (" Gem" if amount==1 else " Gems")
 
 func draw_item(id: String, item: Dictionary) -> void:
-	var panel = card(list)
+	var panel = card(list,8 if item.type=="gems" else 16)
 	var owned: bool = shop.state.owned.has(id)
 	var equipped: bool = shop.state.equipped.get(item.type) == id
 	var info := "%s   /   %s"%[item.rarity.to_upper(),"REPEATABLE" if item.repeatable else "ONE TIME"]
@@ -480,9 +490,12 @@ func draw_item(id: String, item: Dictionary) -> void:
 	picture(heading,render(id),84,true)
 	if item.type == "gems":
 		var title = box(heading)
-		label(title,item.name,25)
+		title.add_theme_constant_override("separation",1)
+		label(title,item.name,22)
 		label(title,"%s · $%.2f"%[gem_text(item.quantity),item.usd/100.0],19,SEA)
-		action(heading,price_text(item),review.bind(shop.quote(id)),GOLD)
+		var claim := action(heading,price_text(item),review.bind(shop.quote(id)),GOLD)
+		claim.add_theme_font_size_override("font_size",19)
+		claim.size_flags_horizontal = Control.SIZE_SHRINK_END
 		return
 	var titles = box(heading)
 	label(titles,info,19,SEA)
@@ -530,7 +543,8 @@ func draw_calendar() -> void:
 	for day in [7,14,21,30]:
 		var tile = card(milestones)
 		tile.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		picture(tile,render("snow_truck" if day==30 else "icon_gems"),66)
+		var prize := picture(tile,render("snow_truck" if day==30 else "icon_gems"),66)
+		if prize: prize.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var caption := label(tile,"Day %d"%day,21,SEA)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel = card(list)

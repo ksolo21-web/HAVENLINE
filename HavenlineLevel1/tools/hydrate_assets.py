@@ -1,6 +1,8 @@
 """Restore versioned Level 1 assets before importing the Godot project."""
 import argparse
 import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 from pathlib import Path
@@ -24,6 +26,7 @@ EXPECTED = {
 
 # The W1 portrait and launch icons are LFS objects in #170. CI checks out
 # the studio assets directly and fetches this small, pinned set separately.
+STORE_RENDER_REF = "2f13cbfcc5579ad78a3b869ec1b92806fdd81efc"
 W1_ART_REF = "b8970f04c88af6adef57d2c40470cf0135d4b857"
 W1_ART = (
     "assets/field_ui/c1_coatA190_portrait.png",
@@ -61,6 +64,26 @@ def hydrate_w1_art(project=None):
     project = PROJECT if project is None else project
     _hydrate_lfs(project, W1_ART_REF, W1_ART)
     _hydrate_lfs(project, W1_MODELS_REF, W1_MODELS)
+    hydrate_store_renders(project)
+
+
+def hydrate_store_renders(project):
+    directory = project / "store" / "renders"
+    manifest = directory / "manifest.json"
+    if not manifest.is_file():  # Historical comparison checkouts predate the store.
+        return
+    slots = json.loads(manifest.read_text(encoding="utf-8"))["slots"]
+
+    def fetch(slot):
+        entry = slots[slot]
+        if not re.fullmatch(r"[a-z0-9_-]+", slot) or entry["file"] != slot + ".png":
+            raise SystemExit(f"Invalid store render path for {slot}")
+        path = directory / entry["file"]
+        _hydrate_lfs(project, STORE_RENDER_REF, [path.relative_to(project).as_posix()])
+        verify(path, entry["sha256"])
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(fetch, [slot for slot in slots if slots[slot]["file"]]))
 
 
 def _hydrate_lfs(project, revision, assets):

@@ -72,11 +72,49 @@ func check_promo() -> void:
 func _initialize() -> void:
 	run.call_deferred()
 
+func check_renders(menu: Menu) -> void:
+	var slots: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://store/renders/manifest.json")).slots
+	if slots.size()!=56 or slots.size()!=menu.renders.size() or not slots.has_all(menu.renders.keys()):
+		failed.append("manifest and runtime slots differ")
+		return
+	var checked := 0
+	for id: String in slots:
+		var entry: Dictionary = slots[id]
+		if id == "wave":
+			if entry.file != null or menu.render(id) != null: failed.append("Wave text fallback")
+			continue
+		if id in ["character_1","character_2","character_3","character_4"]:
+			var portrait := menu.render(id)
+			if entry.file != null or not portrait or portrait.resource_path != entry.path: failed.append("portrait "+id)
+			continue
+		var path: String = menu.renders[id]
+		if entry.file!=id+".png" or path!=entry.path or not FileAccess.file_exists(path):
+			failed.append("missing render "+id)
+			continue
+		var bytes := FileAccess.get_file_as_bytes(path)
+		var image := Image.new()
+		if bytes.size() < 256 or bytes.slice(0,8).hex_encode()!="89504e470d0a1a0a" or image.load_png_from_buffer(bytes)!=OK:
+			failed.append("not a PNG or unhydrated LFS pointer "+id)
+			continue
+		var banner := id.begins_with("banner_")
+		var size := Vector2i(entry.width,entry.height) if banner else Vector2i(256,256)
+		if image.get_size()!=size or image.get_format()!=(Image.FORMAT_RGB8 if banner else Image.FORMAT_RGBA8):
+			failed.append("render format "+id)
+		if FileAccess.get_sha256(path)!=entry.sha256: failed.append("approved render hash "+id)
+		var texture := menu.render(id)
+		if not texture or texture.resource_path!=path or Vector2i(texture.get_size())!=size: failed.append("imported slot "+id)
+		checked += 1
+	if checked!=51: failed.append("expected all 51 approved renders")
+	print("STORE_RENDERS ",checked," files, ",slots.size()," slots")
+
 func run() -> void:
 	var directory := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--store-captures="): directory = arg.get_slice("=",1)
 	await check_promo()
+	for file in DirAccess.get_files_at("res://store/renders"):
+		if file.ends_with(".png") and ResourceLoader.has_cached("res://store/renders/"+file):
+			failed.append("launch loaded "+file)
 	var plain := PlainMenu.new()
 	var menu := TestMenu.new()
 	for id in menu.shop.items:
@@ -88,6 +126,8 @@ func run() -> void:
 	root.add_child(menu)
 	menu.shop.level = 6
 	menu.start(null)
+	if ResourceLoader.has_cached("res://store/renders/banner_pets.png"): failed.append("eager pet banner")
+	check_renders(menu)
 	for i in Menu.Catalog.SECTIONS.size():
 		if i==9:
 			menu.shop.state.day=29
