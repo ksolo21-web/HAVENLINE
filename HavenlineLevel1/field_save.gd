@@ -179,7 +179,10 @@ func _read(inventory: Inventory, path: String, verified_revision := "", decode_l
 		return {"version":version}
 	var next := Inventory.new()
 	if not next.configure(inventory.configured_costs) or not next.restore(data): return {}
+	# JSON number normalization alone is not a migration. A false positive
+	# here would compete with the interrupted purchase for its writer lock.
 	return {"state":next.snapshot(), "revision":envelope.sha256, "version":version,
+		"missions_changed":next.campaign and next.missions_changed,
 		"retired_locked_vehicles":next.retired_locked_vehicles}
 
 # Under the process claim, publish a byte-for-byte verified copy via rename.
@@ -295,7 +298,10 @@ func load_into(inventory: Inventory) -> Error:
 		if result != OK or _backup_read_only: return result
 		current = _read(inventory,path,"",false)
 		if not current.has("state"): return ERR_FILE_CORRUPT
-	if current.version == 17 or current.get("retired_locked_vehicles", false):
+	# Defer optional mission publication to the next normal save when a
+	# transaction owns the stage. Never adopt its lock just to backfill.
+	var publish_missions: bool = current.get("missions_changed", false) and not dir.dir_exists(LOCK)
+	if current.version == 17 or current.get("retired_locked_vehicles", false) or publish_missions:
 		# Publish under the usual writer lock using the original file digest.
 		# A failed or competing write leaves the caller and old file intact.
 		var migrated := Inventory.new()
@@ -315,7 +321,9 @@ func load_into(inventory: Inventory) -> Error:
 	if not inventory.restore(current.state):
 		return ERR_FILE_CORRUPT
 	revision = current.revision
-	committed_state = inventory.snapshot()
+	# Deferred mission repairs have not yet reached the primary. Do not
+	# classify the first unlocked commit as a byte-preserving no-op.
+	committed_state = {} if current.get("missions_changed", false) else inventory.snapshot()
 	_verified_file_sha = FileAccess.get_sha256(path)
 	_verified_payload_revision = current.revision
 	if recovery_outcome.is_empty(): recovery_outcome = "loaded"
