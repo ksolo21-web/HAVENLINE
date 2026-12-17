@@ -75,11 +75,18 @@ func exercise(mode:String) -> void:
 		var key:String = ["music","ambience","sfx"][index]
 		var bar = panel.body.find_child(key,true,false)
 		touch(bar)
+		var bus := AudioServer.get_bus_index(["Field Music","Field Ambience","Field Effects"][index])
+		bar.value = 0
+		check(AudioServer.is_bus_mute(bus),key+" silence at zero")
 		bar.value = 30+index
+		var gain:float = linear_to_db(bar.value/100.)
+		if index==0: gain += world.sound._duck_db
+		check(not AudioServer.is_bus_mute(bus) and is_equal_approx(AudioServer.get_bus_volume_db(bus),gain),key+" live gain")
 		cfg.load(world.sound.SETTINGS_PATH)
 		check(is_equal_approx(cfg.get_value("field_audio",key),bar.value/100.),key)
 	panel.mute()
-	check(world.sound._muted,"mute")
+	cfg.load(world.sound.SETTINGS_PATH)
+	check(world.sound._muted and AudioServer.is_bus_mute(AudioServer.get_bus_index("Field Output")) and cfg.get_value("field_audio","muted"),"mute")
 	panel.cycle("haptics")
 	check(Prefs.strength(1.)<1.,"low")
 	panel.cycle("haptics")
@@ -99,7 +106,17 @@ func exercise(mode:String) -> void:
 	await snap(mode+"-contrast")
 	panel.scroll.scroll_vertical = 99999
 	await snap(mode+"-options")
+	var live := Prefs.values.duplicate()
+	Prefs.values.clear()
+	Prefs.read()
+	check(live==Prefs.values,"device preferences persist")
+	hud.set_threat(true,true)
+	check(hud.threat_text.text=="Attack!" and "HP" in hud.health_cue.text,"shape-independent cues")
+	hud.set_threat(false)
 	check(Prefs.cues() and panel.colors.edge==panel.colors.ink,"contrast and cues")
+	var ink:float = panel.colors.ink.srgb_to_linear().get_luminance()
+	var paper:float = panel.colors.solid.srgb_to_linear().get_luminance()
+	check((maxf(ink,paper)+.05)/(minf(ink,paper)+.05)>=4.5,"readable contrast")
 	for button in panel.box.find_children("*","Button",true,false):
 		touch(button)
 		check(button.get_combined_minimum_size().x<=panel.box.size.x+1,"fit "+button.text)
