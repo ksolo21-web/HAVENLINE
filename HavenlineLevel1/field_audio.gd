@@ -98,7 +98,8 @@ func _ready() -> void:
 	if settings.load(SETTINGS_PATH) == OK:
 		_muted = settings.get_value("field_audio", "muted", false) == true
 		for channel in _levels:
-			_levels[channel] = clampf(float(settings.get_value("field_audio", channel, 1.0)), 0, 1)
+			var value = settings.get_value("field_audio", channel, 1.0)
+			_levels[channel] = float(value) if (value is float or value is int) and value>=0 and value<=1 else 1.0
 	_apply_levels()
 	for cue: String in CUES:
 		var variants: Array[AudioStream] = []
