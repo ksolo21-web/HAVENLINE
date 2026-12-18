@@ -295,7 +295,7 @@ func test_relocation() -> void:
 		var last_meal: int = journal.worker_meal
 		tick(1./60.)
 		if not moved.has("storage_wood") and worker.phase in ["carrying","bulk_return"] and (journal.worker_load.wood > 0 or not journal.worker_carry_token.is_empty()):
-			var at := Vector2(-1.75,4.25)
+			var at := Vector2(-5.5,-6.0)
 			var old: Vector2 = game.camp_layout.center("storage_wood")
 			moved.storage_wood = at.is_finite() and game.camp_layout.relocate("storage_wood",at) and game.camp_layout.center("storage_wood").distance_to(old)>1.
 			wood_before = book.stored.wood
@@ -317,7 +317,7 @@ func test_relocation() -> void:
 			created_meat = true
 			observations.load = {"at":str(worker.actor.position),"phase":worker.phase,"service":str(worker._supply_apron("meat"))}
 		if created_meat and not moved.has("camp_cooker") and worker.phase=="supply_out" and journal.worker_supply=="meat":
-			var at := Vector2(-3.0,-0.75)
+			var at := Vector2(2.0,-2.0)
 			var old: Vector2 = game.camp_layout.center("camp_cooker")
 			moved.camp_cooker = at.is_finite() and game.camp_layout.relocate("camp_cooker",at) and game.camp_layout.center("camp_cooker").distance_to(old)>1.5
 			cooked_before = journal.cooked

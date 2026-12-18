@@ -107,6 +107,15 @@ func travel(stage:int, g, side:float,sign_x:float, spec:Array, filmmable:bool)->
 	var nominal_lateral := startx
 	var target_lateral := nominal_lateral + slope * nominal
 	distance = scout_start(g, side, startx, nominal)
+	# At z=9.8 the inside south jamb has only 1.2 m to the return wall.
+	# Start the capsule clear of that wall, preserving the original aim at
+	# the gate plane and the nominal coordinates in the evidence.
+	if distance < 0.0 and g.gate_id == "gate-west-civilian" and side < 0 and startx > 0:
+		for step in range(1, ceili(nominal_lateral / .05)):
+			startx = nominal_lateral - step * .05
+			if startx <= 0: break
+			distance = scout_start(g, side, startx, nominal)
+			if distance >= 0: break
 	if distance < 0.0:
 		placement_failures.append("%s phase %d side %d %s sign %d: no clear fixture start" % [g.gate_id,stage,side,spec[3],sign_x])
 		distance = nominal

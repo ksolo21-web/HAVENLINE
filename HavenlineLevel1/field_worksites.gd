@@ -3,7 +3,7 @@ extends Node3D
 ## Only the handoff requires the carrier's presence. Machines own the unit once it lands.
 const Crew = preload("res://field_crew.gd")
 const FloorOffer = preload("res://field_offer_floor.gd")
-const ORIGINAL_RESCUE_PAD := Vector3(-5.5,0,10.9)
+const ORIGINAL_RESCUE_PAD := Vector3(-4.2,0,7.4)
 var world
 var plot
 var PLOT_AT: Vector3:

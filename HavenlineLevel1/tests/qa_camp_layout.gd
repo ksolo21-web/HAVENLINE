@@ -1,14 +1,14 @@
 extends "res://tests/qa_storage_stream.gd"
 
 const COOKER := "camp_cooker"
-const COOKER_DESTINATION := Vector2(-2.0,-.75)
+const COOKER_DESTINATION := Vector2(2.0,-2.0)
 const SAW_DESTINATION := Vector2(3.75,4.0)
-const COUNTER_DESTINATION := Vector2(-3.85,-3.80)
-const WAREHOUSE_DESTINATION := Vector2(-1.5,2.25)
-const TIER_DESTINATION := Vector2(-3.25,2.25)
+const COUNTER_DESTINATION := Vector2(-11,.55)
+const WAREHOUSE_DESTINATION := Vector2(-5.5,-6.0)
+const TIER_DESTINATION := Vector2(-5.75,-6.0)
 const HEARTH_DESTINATION := Vector2(-4.50,4.0)
-const DRILL_DESTINATION := Vector2(7.75,3.0)
-const TOWER_DESTINATION := Vector2(-3.5,1.5)
+const DRILL_DESTINATION := Vector2(5.0,-2.0)
+const TOWER_DESTINATION := Vector2(6.5,5.0)
 var layout
 var log_entries: Array = []
 var shot_dir := OS.get_environment("LAYOUT_PICTURES")
@@ -146,7 +146,7 @@ func live() -> void:
 	var before:=outlet_markers(COOKER)
 	var home:Vector2=layout.center(COOKER)
 	var layout_before_invalid: Dictionary = layout.snapshot().duplicate(true)
-	var bad:=Vector2(0,0)
+	var bad: Vector2 = layout.center("center_hearth")
 	await tap(layout.map_camera.unproject_position(layout.on_ground(bad)))
 	verify("Overlap rejected before it can persist",not layout.candidate_reason.is_empty() and layout.overlay.place.disabled and layout.center(COOKER)==home)
 	await photograph("02-blocked-by-furnace")

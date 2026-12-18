@@ -728,7 +728,7 @@ func check_level_two_works(complete: bool) -> void:
 	var visible_stacks := stacks.filter(func(node): return node.is_visible_in_tree())
 	if complete:
 		require(bill_paid(ID, spec.items[0].bill), "Level 2 keeps the exact completed works receipt")
-		require(visible_stacks.size()==1 and visible_stacks[0].find_children("*", "MeshInstance3D", true, false).is_empty(), "Level 2 keeps an empty works marker and no camp log pile")
+		require(visible_stacks.is_empty() and game.campaign_pieces.get(ID) == game.depot.house, "Level 2 uses the existing storehouse without a duplicate log pile")
 	else:
 		require(is_instance_valid(pad) and pad.is_visible_in_tree() and game.carry.receivers.get(ID)==pad,
 			"first Level 2 build pad is visible and receives payments")
@@ -866,6 +866,17 @@ func run() -> void:
 	if not guard.configure(args) or level<first_level() or level>last_level() or phase not in ["partial","finish","verify"]:
 		quit(2)
 		return
+	if "--await-turn" in args:
+		var signal_path := directory.path_join("start-%d-%s" % [level, phase])
+		var message := ""
+		var deadline := Time.get_ticks_msec() + 240000
+		while message.is_empty() and Time.get_ticks_msec() < deadline:
+			if FileAccess.file_exists(signal_path): message = FileAccess.get_file_as_string(signal_path)
+			if message.is_empty(): OS.delay_msec(20)
+		if message != "ready":
+			quit(2)
+			return
+		DirAccess.remove_absolute(signal_path)
 	plan=json_at(PLAN)
 	spec=plan.levels[level-1]
 	if phase=="partial" and VERIFY_PRIOR in args and level>first_level():

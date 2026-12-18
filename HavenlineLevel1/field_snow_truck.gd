@@ -18,7 +18,7 @@ const HARD_BLADE_LOAD_VISUALS := 48
 const BLADE_LOAD_FLIGHT_SECONDS := .45
 const ResourceRock = preload("res://resource_rock.gd")
 const MAX_HP := 80
-const GARAGE_X := 5.85
+const GARAGE_X := 7.475 # L27 vehicle.snow_truck axis, clear of Tower B.
 const HALF_DOOR := 1.44
 const BAY_WIDTH := 1.40
 const BAY_DEPTH := 5.18
@@ -608,6 +608,8 @@ func _camp_glide_ready() -> bool:
 
 func _camp_glide(wish: Vector3, requested: bool, dt: float) -> bool:
 	if not camp_glide:
+		# Driving toward a pedestrian gate is not a request to tow through its wall.
+		if not auto_park and _near_pedestrian_gate(): return false
 		if not requested or not _camp_glide_ready(): return false
 		var to_bay := (garage_return_park() - body.position).slide(Vector3.UP).normalized()
 		if wish.dot(to_bay) < DOCK_ROUTE_INTENT: return false
@@ -789,7 +791,7 @@ func _auto_park_input(input: Vector2) -> Vector2:
 		# accepted "steer toward the garage" assist). A held stick that is
 		# merely "not away" must not start Park — that trapped the first
 		# exit frames inside the bay.
-		if not auto_park and not camp_glide and not parked() and toward >= DOCK_ROUTE_INTENT:
+		if not auto_park and not camp_glide and not parked() and toward >= DOCK_ROUTE_INTENT and not _near_pedestrian_gate():
 			start_auto_park()
 	# Auto-dock: releasing the stick while the guide is already lining up at
 	# the open door finishes the manoeuvre.

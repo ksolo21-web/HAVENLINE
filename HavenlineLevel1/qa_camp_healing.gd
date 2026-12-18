@@ -107,7 +107,7 @@ func run() -> void:
 	world._advance_camp_heal(.01)
 	check("partial_second_completes_after_reload",world.player_hp==19 and read_player_save().player.hp==19)
 	world._advance_camp_heal(.8)
-	world.actor.position=Vector3(9,0,0)
+	world.actor.position=Vector3(13,0,0) # Two metres outside the square core.
 	world._advance_camp_heal(.4)
 	world.actor.position=Vector3(1.72,0,1.8)
 	world._advance_camp_heal(.2)

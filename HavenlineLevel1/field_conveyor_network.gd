@@ -105,7 +105,12 @@ func storage_port(kind: String, inbound: bool) -> Vector3:
 
 
 func local_transfer(lane: String) -> PackedVector3Array:
-	if uses_catalog_tracks(): return PackedVector3Array()
+	if uses_catalog_tracks():
+		if lane in ["wood","stone"] and routes.has(lane) and not routes[lane].is_empty():
+			var shell = world.depot.house.tier_two
+			if shell and shell.visible:
+				return shell.feed_guide(lane, routes[lane][0])
+		return PackedVector3Array()
 	var house: Vector3 = world.depot.house.global_position
 	var cooked:= Vector3(0.04, 0.98, - 0.92) + house
 	var inside:= PackedVector3Array()
@@ -246,10 +251,11 @@ func _flat_path(path: PackedVector3Array) -> PackedVector2Array:
 			flat.append(point)
 	return flat
 
-func _path_reason(path: PackedVector2Array, existing: Array) -> String:
+func _path_reason(path: PackedVector2Array, existing: Array, short_feed := false) -> String:
 	var fence: PackedVector2Array = world.field_env.camp_fence
 	var length := Catalog.path_length(path)
-	if length < float(Catalog.data.belt.min) or length > float(Catalog.data.belt.max):
+	var minimum := 1.75 if short_feed else float(Catalog.data.belt.min)
+	if length < minimum - 0.00001 or length > float(Catalog.data.belt.max):
 		return "belt_len"
 	var total := length
 	var clearance := float(Catalog.data.belt.gap)
@@ -272,6 +278,7 @@ func _path_reason(path: PackedVector2Array, existing: Array) -> String:
 	return ""
 
 const CATALOG_TRACKS := {
+	"meat": {"guide": "meat", "source": "storage_wood", "target": "camp_cooker", "deck": 0.58},
 	"meal": {"guide": "meal", "source": "camp_cooker", "target": "logistics.meal_receiver", "deck": 0.89},
 	"wood": {"guide": "saw", "source": "storage_wood", "target": "saw_bench", "deck": 0.45},
 	"stone": {"guide": "drill", "source": "storage_wood", "target": "quarry_drill", "deck": 0.45},
@@ -318,16 +325,17 @@ func _catalog_plan(live: Array, moving := "", delta := Vector2.ZERO) -> Dictiona
 		axis[-1] += to_delta
 		if lane == "meal":
 			var machine := Receiver.new()
-			if not machine.position_for(world, Vector3.LEFT):
+			var shift := _moved_guide_end(plan, "north_counter", moving, delta)
+			if not machine.position_for(world, Vector3.LEFT, .40, shift):
 				reasons[lane] = "belt_gap"
 				continue
 			kitchen_receiver = machine
-			# Fit the designated guide to the east inlet of the authored receiver.
-			# Extending the bend compensates for the length of the inlet fitting.
-			axis[1].x += 0.495
-			axis[2] = Vector2(axis[1].x, machine.inlet(lane).z)
+			# Keep the receiver flush when the counter changes bays. Each
+			# metre of extra vertical travel replaces two half-metre returns.
+			axis[1].x -= shift.y * .5
 			axis[-1] = Planner.xz(machine.inlet(lane))
-		var reason := _path_reason(axis, axes)
+			axis[2] = Vector2(axis[1].x,axis[-1].y)
+		var reason := _path_reason(axis, axes, lane == "meat")
 		var clearance := float(Catalog.data.belt.gap)
 		if reason.is_empty():
 			for slot: Dictionary in plan.slots:
@@ -348,57 +356,7 @@ func _catalog_plan(live: Array, moving := "", delta := Vector2.ZERO) -> Dictiona
 		for point in axis:
 			rail.append(Vector3(point.x, float(track.deck), point.y))
 		physical[lane] = rail
-	if "meat" in live:
-		var food := _food_shuttle(axes, moving, delta)
-		if food.is_empty(): reasons.meat = "belt_gap"
-		else: physical.meat = food
 	return {"physical": physical, "reasons": reasons, "receiver": kitchen_receiver if physical.has("meal") else null}
-
-func _food_shuttle(occupied: Array[PackedVector2Array], moving: String, delta: Vector2) -> PackedVector3Array:
-	var food := PackedVector3Array()
-	var axes := occupied.duplicate()
-	var house: Rect2 = world.camp_layout.placement_footprint("storage_wood", world.camp_layout.center("storage_wood"))
-	var cooker: Rect2 = world.camp_layout.footprint("camp_cooker", world.camp_layout.center("camp_cooker"))
-	if moving == "storage_wood": house.position += delta
-	if moving == "camp_cooker": cooker.position += delta
-	# The cold dock shares its reversible west aisle with prepared-food carts.
-	# A longer hall uses two coupled conveyor sections with a transfer roller.
-	var dock := Vector2(house.position.x + .35, house.position.y)
-	var intake := Vector2(cooker.position.x, cooker.get_center().y)
-	var spine_x := minf(dock.x, intake.x) - .6
-	if dock.y - intake.y < 5.: spine_x -= .75
-	var points := PackedVector2Array([dock, Vector2(spine_x, dock.y), Vector2(spine_x, intake.y), intake])
-	for row: Dictionary in world.camp_layout.plan().slots:
-		if row.offer in ["storage_wood","camp_cooker"]: continue
-		var size := Catalog.point(row.size)
-		var center := Catalog.point(row.xz) + _moved_guide_end(world.camp_layout.plan(), row.offer, moving, delta)
-		var obstacle := Rect2(center - size * .5, size)
-		for i in range(1, points.size()):
-			if _guide_hits_footprint(points[i-1], points[i], obstacle, float(Catalog.data.belt.gap)):
-				return PackedVector3Array()
-	var sections: Array[PackedVector2Array] = [points]
-	if Catalog.path_length(points) > float(Catalog.data.belt.max):
-		var mid := points[1].lerp(points[2], .5)
-		sections = [PackedVector2Array([points[0], points[1], mid]), PackedVector2Array([mid, points[2], points[3]])]
-	for section in sections:
-		var reason := _path_reason(section, axes)
-		if not reason.is_empty():
-			return PackedVector3Array()
-		axes.append(section)
-		for p in section:
-			var foot := Vector3(p.x, .58, p.y)
-			if food.is_empty() or foot != food[-1]: food.append(foot)
-	# On the established hall, the reversible line separates the entire
-	# south-gate approach from the east courtyard. Lift the shared straight
-	# span over the public aisle without moving its docks or its plan axis.
-	if dock.y - intake.y >= 9.0:
-		var middle := (dock.y + intake.y) * 0.5
-		food = PackedVector3Array([
-			food[0], food[1], Vector3(spine_x, Geometry.Fittings.PUBLIC_AISLE_SPAN_Y, middle + 1.25),
-			Vector3(spine_x, Geometry.Fittings.PUBLIC_AISLE_SPAN_Y, middle - 1.25), food[-2], food[-1],
-		])
-	return food
-
 
 func relocation_reason(id: String, at: Vector2) -> String:
 	var delta: Vector2 = at - world.camp_layout.center(id)

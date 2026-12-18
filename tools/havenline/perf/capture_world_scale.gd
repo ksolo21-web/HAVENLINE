@@ -149,6 +149,7 @@ func run() -> void:
 		# case it is only the last resort in sightline_probes(), which samples
 		# the worker behind the tree's current position.
 		var registered_feet := {}
+		var controls: Array = []
 		for label: String in reference:
 			if label.begins_with("pine-") and reference[label].get("nearby", false):
 				var point: Variant = str_to_var("Vector3" + String(reference[label].feet))
@@ -157,13 +158,15 @@ func run() -> void:
 		if not approved_path.is_empty():
 			var approval: Variant = JSON.parse_string(FileAccess.get_file_as_string(approved_path))
 			if approval is Dictionary and approval.get("changes") is Array:
+				for ruling in approval.registered_rulings:
+					controls.append_array(ruling.get("paired_pine_controls", []))
 				for row: Dictionary in approval.changes:
 					var path: Array = row.path
 					if path.size() == 3 and path[0] == "occlusion" and String(path[1]).begins_with("pine-") and path[2] == "feet":
 						var point: Variant = str_to_var("Vector3" + String(row.approved))
 						if point is Vector3: registered_feet[String(path[1])] = point
 			check(registered_feet.get("pine-starter-wood", Vector3.INF).is_finite(), "load the approved starter-pine sample")
-		await sightline_probes(reference, registered_feet, retired_cases(approved_path))
+		await sightline_probes(reference, registered_feet, retired_cases(approved_path), controls)
 	write_evidence("scene-measurements.json")
 
 	await Session.drain_field_audio(self, game)
@@ -468,7 +471,7 @@ func match_camera(view: Camera3D, camera: Camera3D) -> void:
 	view.keep_aspect = camera.keep_aspect
 
 
-func sightline_probes(reference: Dictionary, registered_feet: Dictionary, retired := []) -> void:
+func sightline_probes(reference: Dictionary, registered_feet: Dictionary, retired := [], controls := []) -> void:
 	var reports := {}
 	var worker: Node3D = game.survivor.actor
 	var camera: Camera3D = game.camera
@@ -503,10 +506,16 @@ func sightline_probes(reference: Dictionary, registered_feet: Dictionary, retire
 			var tree_label := "pine-" + str(tree.get_meta("field_source_id", tree.name)).replace("@", "-").replace(",", "-")
 			if retired.has(tree_label): continue
 			probes[tree_label] = [tree.global_position, {}]
-	var fence: MultiMeshInstance3D = game.field_env.palisades
-	for i in fence.multimesh.instance_count:
-		var at := fence.global_transform * fence.multimesh.get_instance_transform(i).origin
-		probes["palisade-%02d" % i] = [at, {}]
+	# The first chunk now contains only the distant north-west wall.
+	# Survey every physical panel once, excluding duplicate shadow batches.
+	var panel := 0
+	var chunks: Array = [game.field_env.palisades]
+	if "palisade_chunks" in game.field_env: chunks = game.field_env.palisade_chunks
+	for fence: MultiMeshInstance3D in chunks:
+		for i in fence.multimesh.instance_count:
+			var at := fence.global_transform * fence.multimesh.get_instance_transform(i).origin
+			probes["palisade-%02d" % panel] = [at, {}]
+			panel += 1
 	# The longer walls can change panel indices. Revisit the prior places
 	# as well as surveying the panels at their actual new positions.
 	for label: String in reference:
@@ -557,6 +566,48 @@ func sightline_probes(reference: Dictionary, registered_feet: Dictionary, retire
 		reports[label] = await measure_worker(label, worker, nearby)
 		reports[label]["site_xz"] = [at.x, at.z]
 		reports[label]["sample"] = sample
+	# Preserve the original close-up challenge even for sites the new
+	# footprint cleared or moved out of view. Rebuild the original occluder
+	# for this shot only. No camera changes or proxy-only empty-ground passes.
+	for label: String in controls:
+		if reports.has(label): continue
+		var site: Array = reference[label].site_xz
+		var tree := preload("res://resource_tree.gd").new()
+		var trunk_scale: float = tree.TREE_SCALE
+		var source: PackedScene = game.CONIFERS[0]
+		var height := tree.height_at(hash("pine@%d,%d" % [roundi(site[0]*1000), roundi(site[1]*1000)]))
+		if label.begins_with("pine-grove-"):
+			var found := false
+			for row: Dictionary in game.forest.records:
+				if "pine-" + String(row.id).replace("@","-").replace(",","-") != label: continue
+				var xf: Transform3D = row.transform
+				trunk_scale = row.trunk_scale
+				source = game.field_env.pine_scenes[row.variant]
+				height = game.field_env.pine_shapes[row.variant].y * xf.basis.get_scale().y
+				tree.rotation.y = xf.basis.orthonormalized().get_euler().y
+				found = true
+				break
+			check(found, "registered grove source " + label)
+		tree.position = Vector3(site[0], 0, site[1])
+		game.add_child(tree)
+		tree.build(source, true, height, false)
+		# Register the transient control with the shipping cutaway pass only.
+		# The disposable shot must never enter the persistent harvest ledger.
+		game._configure_stem(tree)
+		tree.set_meta("field_source_id", label)
+		tree.set_meta("resource_kind", "wood")
+		game.surfaces[tree] = tree.orbit_trunk_surface(trunk_scale)
+		game.field_env.tint_canopy(tree)
+		game.survivor.tree = tree
+		worker.global_position = registered_feet[label]
+		worker.look_at(tree.global_position)
+		worker.pose("chop", .40, true)
+		reports[label] = await measure_worker(label, worker, true)
+		reports[label]["sample"] = "registered-pine-control"
+		reports[label]["site_xz"] = site
+		game.survivor.tree = worksite
+		game.surfaces.erase(tree)
+		tree.free()
 	worker.global_position = left
 	overlay.show()
 	for label: String in retired: reports.erase(label)

@@ -1,6 +1,8 @@
 """Restore versioned Level 1 assets before importing the Godot project."""
 import argparse
 import hashlib
+import json
+import struct
 import os
 import re
 from pathlib import Path
@@ -61,6 +63,13 @@ def hydrate_w1_art(project=None):
     project = PROJECT if project is None else project
     _hydrate_lfs(project, W1_ART_REF, W1_ART)
     _hydrate_lfs(project, W1_MODELS_REF, W1_MODELS)
+    # The square and paired historical revisions carry different mesh pointers.
+    panel = "assets/field_camp/snowbound_palisade.obj"
+    source = project / panel
+    if source.is_file() and source.stat().st_size <= 256:
+        pointer = LFS_POINTER.fullmatch(source.read_bytes())
+        if pointer and pointer[1] == b"d3a32e2a487becd91b33755e8e5b065bc83b840c1282b01d3eaab16de9588f8a":
+            _hydrate_lfs(project, "b8a690cf8ba0a4bec8b8fd62646313e07b607d96", (panel,))
 
 
 def _hydrate_lfs(project, revision, assets):
@@ -105,8 +114,32 @@ def verify(path, expected):
     if actual != expected:
         raise SystemExit(f"Checksum mismatch: {path.name}")
 
+def stage_embedded_images():
+    # A fresh import may resolve extracted textures before the editor has
+    # written them. Seed only the embedded, named images from this mesh.
+    path = PROJECT / "assets/tools/axe-meshy.glb"
+    if not path.exists():
+        return
+    raw = path.read_bytes()
+    size, kind = struct.unpack_from("<I4s", raw, 12)
+    if raw[:4] != b"glTF" or kind != b"JSON":
+        raise ValueError("Expected the hydrated axe mesh")
+    doc = json.loads(raw[20:20+size])
+    for image in doc["images"]:
+        name = image["name"]
+        if name not in {"normal", "Image_0", "Image_1"}:
+            raise ValueError("Unrecognized embedded image")
+        ext = {"image/png": "png", "image/jpeg": "jpg"}[image["mimeType"]]
+        target = path.with_name(f"{path.stem}_{name}.{ext}")
+        if not target.exists():
+            view = doc["bufferViews"][image["bufferView"]]
+            start = 28 + size + view.get("byteOffset", 0)
+            target.write_bytes(raw[start:start + view["byteLength"]])
+
+
 def main():
     hydrate_w1_art()
+    stage_embedded_images()
     for name, digest in EXPECTED.items():
         if name != FURNACE:
             verify(STUDIO / name, digest)

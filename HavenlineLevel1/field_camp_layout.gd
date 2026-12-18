@@ -75,10 +75,7 @@ func plan() -> Dictionary:
 	return world.field_env.camp_plan()
 
 func _slot_center(row: Dictionary) -> Vector2:
-	var at := Catalog.point(row.xz)
-	if row.offer == "storage_wood" and world.field_env.camp_layout_level == 1:
-		at += xz(world.depot.STARTER_SHELL_OFFSET)
-	return at
+	return Catalog.point(row.xz)
 
 func apply_defaults() -> void:
 	var prior := positions.duplicate()
@@ -138,7 +135,7 @@ func footprint(id:String, at:Vector2) -> Rect2:
 		"saw_bench": size = world.processors.FOOTPRINT.wood
 		"quarry_drill": size = world.processors.FOOTPRINT.stone
 		"watchtower": size = world.defense_tower.FOOTPRINT
-		"north_counter": size = Rect2(-world.counter.HALF_BAY,-.955,world.counter.HALF_BAY*2.,1.91)
+		"north_counter": size = Rect2(-world.counter.HALF_BAY,-world.counter.HALF_DEPTH,world.counter.HALF_BAY*2.,world.counter.HALF_DEPTH*2.)
 	return Rect2(size.position+at,size.size)
 
 func placement_footprint(id: String, at: Vector2) -> Rect2:
@@ -182,7 +179,7 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 		"quarry_drill":
 			result.append(Rect2(at+Vector2(-.45,1.10),Vector2(1.40,.98)))
 		"north_counter":
-			result.append(Rect2(at+Vector2(-.70,.955),Vector2(1.40,1.03)))
+			result.append(Rect2(at+Vector2(.955,1.34),Vector2(1.03,1.40)))
 		"storage_wood":
 			for mark in [world.depot.apron,world.depot.upgrade_mark]:
 				if mark==world.depot.upgrade_mark and Rules.next_storage(world.inventory).is_empty(): continue
@@ -199,22 +196,7 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 	return result
 
 func _warehouse_service_offset(at: Vector2, upgrade: bool) -> Vector3:
-	var depot = world.depot
-	var base: Vector3 = depot.upgrade_anchor() if upgrade else depot.LOCAL_APRON
-	var offset: Vector3 = base - depot.LOCAL_SITE
-	if world.field_env.camp_layout_level == 1:
-		offset -= depot.STARTER_SHELL_OFFSET
-		if upgrade and world.inventory.campaign and at.is_equal_approx(original[Rules.STORAGE[0]]):
-			# Offset the tender from the storehouse wall as well as the
-			# southern sweep, so the capsule can reach its marked deck.
-			offset = Vector3(-3.40, 0.0, -1.525)
-	if world.field_env.camp_layout_level <= 2 and not at.is_equal_approx(original[Rules.STORAGE[0]]):
-		# The compact yards need the relocated receivers at the door and
-		# adjoining wall, outside the approach to their unchanged gate.
-		offset.z = 1.10 if upgrade else 1.76
-		if upgrade and at.x < original[Rules.STORAGE[0]].x - .25:
-			offset.x = -offset.x
-	return offset
+	return Vector3(-2.1, 0, 3.25) if upgrade else Vector3(.4, 0, 2.8)
 
 func _plot_rect(mark:Node3D, at:Vector2) -> Rect2:
 	var edges: MeshInstance3D = mark.get_node("Brackets")
@@ -384,10 +366,21 @@ func fit_l2_tender(mark: Node3D, preferred: Vector2, occupied: Array[Rect2]) -> 
 			return Vector3(position.x, yaw, position.y)
 	return Vector3.INF
 
+## Where an offered conveyor tender will stand once it is shown, without
+## moving the hidden pad. Mirrors place_conveyor_offer: the authored campaign
+## tender when one exists, otherwise the placement search from its position.
+func _hidden_tender_position(id: String, mark: Node3D) -> Vector2:
+	var preferred: Vector2 = Rules.POSITIONS[id]
+	if world.inventory.campaign:
+		var authored := Catalog.conveyor_tender(id, world.inventory.settlement.level, world.field_env.camp_layout_level)
+		if authored.is_finite(): return authored
+	return xz(mark.global_position) if preferred.is_equal_approx(xz(mark.global_position)) else preferred
+
 func _fixed_clearance(counter_at := Vector2.INF, moving := "", tender_at := Vector3.INF) -> Array[Rect2]:
 	var gate_z: float = world.field_env.south_gate_z()
 	var gap := float(Catalog.data.door_clear) * 0.5
 	var list: Array[Rect2] = [
+		Rect2(Catalog.point(world.layout.start_xz) - Vector2.ONE * .33, Vector2.ONE * .66),
 		Rect2(-gap, gate_z - 1.4, gap * 2.0, 1.4),
 		Catalog.lane_rect(plan(), counter_at if counter_at.is_finite() else center(COUNTER)),
 	]
@@ -398,6 +391,15 @@ func _fixed_clearance(counter_at := Vector2.INF, moving := "", tender_at := Vect
 		if moving == Rules.STORAGE[0] and id in Rules.STORAGE: continue
 		var plot:Node3D = world.offer_floors[id]
 		var at := xz(plot.global_position)
+		if id in Rules.LINES and not plot.visible:
+			# A conveyor tender is only placed (place_conveyor_offer) when it is
+			# selected, so a hidden one still sits at a stale authored spot that
+			# can lie inside a machine slot (Warden PR #191 F1).
+			if not world.inventory.offer_open(id): continue
+			# Offered but not yet shown: reserve where it will appear.
+			var tender := _hidden_tender_position(id, plot)
+			if not tender.is_finite(): continue
+			at = tender
 		if id == world.inventory.L2_SECOND_TENDER and tender_at.is_finite():
 			var local := _plot_rect(plot, Vector2.ZERO)
 			list.append(Transform2D(plot.global_rotation.y - tender_at.y, xz(tender_at)) * local)
@@ -537,8 +539,11 @@ func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> St
 		return "customer_lane"
 	if id == COUNTER and people and world.counter.sale_order != 0:
 		return "customer_lane"
-	if not fits(body, 0.05):
+	if id != COUNTER and not fits(body, 0.05):
 		return "outside"
+	for sockets: Array in Catalog.data.trunk_ports.values():
+		var corridor := Rect2(Catalog.point(sockets.front()), Vector2.ZERO).expand(Catalog.point(sockets.back()))
+		if body.intersects(corridor.grow(.33)): return "belt_gap"
 	if id != COUNTER and body.grow(0.1).intersects(counter_lane):
 		return "customer_lane"
 	if id == "watchtower" and at.distance_to(Vector2(0.0, world.field_env.south_gate_z())) > 13.0:
