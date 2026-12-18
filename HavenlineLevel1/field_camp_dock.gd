@@ -276,6 +276,7 @@ func refresh() -> void :
 			if compass and compass.can_offer_cargo_choice(): lines.append(compass.CARGO_CHOICE)
 			description = "\n".join(lines)
 			list.append(_entry("Storage details", "storage_details"))
+			list.append(_entry("Store", "store"))
 			list.append(_entry("Missions", "Missions"))
 		"Accessibility":
 			title.text = "Accessibility"
@@ -556,6 +557,10 @@ func _account_reply(reply: Dictionary) -> void:
 	if reply.result == "linked": _sync_progress()
 
 func choose(id: String) -> void :
+	if id == "store":
+		dismiss(false)
+		load("res://store/menu.gd").open_store(world)
+		return
 	if id == "Missions":
 		dismiss(false)
 		preload("res://mission_panel.gd").new().open(self, world.inventory)

@@ -1,5 +1,23 @@
 {
   "entries": {
+    "tests/qa_store_field.gd": {
+      "status": "required",
+      "reason": "Check the live Pack entry, touch confirmation, checkpoint and return to play on an isolated profile.",
+      "owner_pr": 198,
+      "added_date": "2026-12-16"
+    },
+    "tests/qa_store_screen.gd": {
+      "status": "required",
+      "reason": "Exercise store navigation, layout and confirmation before granting items.",
+      "owner_pr": 198,
+      "added_date": "2026-12-16"
+    },
+    "tests/qa_store_service.gd": {
+      "status": "required",
+      "reason": "Verify local receipts, spending, guest and cloud restores, skips, calendar, membership and authorized owner claims.",
+      "owner_pr": 198,
+      "added_date": "2026-12-16"
+    },
     "tests/qa_payment_flight_orphans.gd": {
       "status": "required",
       "reason": "The L2, L4 and L10 opening payment routes keep detached nodes at or below the reviewed base counts after the frame deletion queue flushes.",
