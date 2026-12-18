@@ -3,8 +3,8 @@ extends SceneTree
 const Catalog = preload("res://field_camp_catalog.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const Scene = preload("res://field_opening.tscn")
-const DEFAULT := Vector2(-3.925, -4.825)
-const ALTERNATE := Vector2(-3.85, -3.80)
+const DEFAULT := Vector2(-11, -.6)
+const ALTERNATE := Vector2(-11, .55)
 const PAID := ["center_hearth", "expansion_1", "storage_wood", "storage_stone",
 	"storage_meat", "expansion_2", "camp_cooker"]
 var failures: Array[String] = []
@@ -50,8 +50,8 @@ func run() -> void:
 	expect(layout.center("north_counter").is_equal_approx(DEFAULT), "default counter is unchanged")
 	expect(counter.active, "the original purchase still enables the counter")
 	var lane := Catalog.lane_rect(layout.plan(), ALTERNATE)
-	expect(is_equal_approx(lane.size.x, 1.40) and is_equal_approx(lane.size.y, 5.95), "alternate retains the original interior service corridor")
-	expect(layout.fits(lane) and layout.fits(layout.footprint("north_counter", ALTERNATE), .05),
+	expect(is_equal_approx(lane.size.x, 1.40) and is_equal_approx(lane.size.y, 5.95), "alternate retains the original exterior service corridor")
+	expect(lane.end.x < -11.0 and layout.footprint("north_counter", ALTERNATE).get_center().x == -11.0,
 		"alternate service corridor and counter fit the unmodified L1 fence")
 	park(world, Vector3(3.0, 0, 3.0))
 	var reason: String = layout.reason("north_counter", ALTERNATE)

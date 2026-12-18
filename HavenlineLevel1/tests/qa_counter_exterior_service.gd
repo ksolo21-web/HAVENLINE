@@ -54,7 +54,7 @@ func _route(level: int, at: Vector2) -> void:
 		counter.advance(STEP)
 		_sample(fence)
 	check(counter.front_ready(1), label + " admissions reach the actual counter head")
-	check(counter.queue.size() == (6 if level < 8 else 4), label + " all authored queue positions fill")
+	check(counter.queue.size() == 6, label + " all authored queue positions fill")
 	game.encounters.raids.clock.phase = "warning"
 	var saw_departure := false
 	for tick in 400:
@@ -65,6 +65,22 @@ func _route(level: int, at: Vector2) -> void:
 	game.encounters.raids.clock.phase = "quiet"
 	check(saw_departure and counter.queue.is_empty() and counter.leaving.is_empty(), label + " guests leave the queue during a warning")
 	check(inside_frames == before_inside and gate_frames == before_gate, label + " every sample clears the palisade and gate swings")
+
+func check_board_rays() -> void:
+	var counter = game.counter
+	var faces := PackedVector3Array()
+	for part: MeshInstance3D in counter.model.find_children("*", "MeshInstance3D", true, false):
+		faces.append_array(part.global_transform * part.mesh.get_faces())
+	check(not faces.is_empty(), "Imported roof and posts included in sightline test")
+	for socket: Node3D in [counter.food_rest, counter.payment_rest, counter.hatch_shelf]:
+		var start := socket.global_position + Vector3.UP * 0.05
+		var blocked := false
+		for i in range(0, faces.size(), 3):
+			if Geometry3D.segment_intersects_triangle(start, start + Vector3(7,11,11), faces[i], faces[i+1], faces[i+2]) != null:
+				blocked = true
+				break
+		check(not blocked, str(socket.name) + " visible from the interior camera")
+
 
 func run() -> void:
 	game = load("res://field_opening.tscn").instantiate()
@@ -77,6 +93,7 @@ func run() -> void:
 	var book = game.inventory
 	worker = game.survivor
 	setup_camp()
+	check_board_rays()
 	game.persist_requested = false
 	for wolf in game.enemies.duplicate():
 		game.encounters._remove(wolf)
@@ -126,8 +143,8 @@ func run() -> void:
 			var previous_inside := inside_frames
 			game.counter.move_to_civilian_lane(Catalog.point(Catalog.slot(plan, "north_counter").xz))
 			_sample(game.field_env.camp_fence)
-			check(game.counter.queue.size() == 4 and game.counter.next_order == 5 and inside_frames == previous_inside,
-				"shore growth immediately publishes a valid four-body lane and retains the next waiting order")
+			check(game.counter.queue.size() == 6 and game.counter.next_order == 7 and inside_frames == previous_inside,
+				"shore growth immediately publishes a valid six-body lane and retains the next waiting order")
 		_route(level, Catalog.point(Catalog.slot(plan, "north_counter").xz))
 		for alternate: Dictionary in plan.get("counter_alternates", []):
 			_route(level, Catalog.point(alternate.xz))

@@ -161,8 +161,8 @@ func run() -> void:
 		check("reachable public floor at "+station,network.accessible_service(station).is_finite())
 	var kitchen: Vector3 = world.lakeshore.cooker.global_position
 	var kitchen_walk := false
-	for x: float in [1.80,1.90]:
-		var front := kitchen + Vector3(x,-kitchen.y,1.18)
+	for x: float in [-1.20,1.20]:
+		var front := kitchen + Vector3(x,-kitchen.y,1.34)
 		if not world.lakeshore.at_cooker(front): continue
 		for direction in 16:
 			var angle := direction * TAU / 16.0
@@ -220,16 +220,13 @@ func run() -> void:
 	readings["fixed meal extent"] = str(size)
 	var mills=world.processors
 	var layout=world.camp_layout
-	var warehouse: Rect2 = layout.placement_footprint("storage_wood",layout.center("storage_wood"))
-	var utility_wing := true
-	for id: String in ["saw_bench","quarry_drill"]:
-		var machine: Rect2 = layout.footprint(id,layout.center(id))
-		var near: Vector2 = machine.get_center().clamp(warehouse.position,warehouse.end)
-		var machine_edge := near.clamp(machine.position,machine.end)
-		utility_wing = utility_wing and near.distance_to(machine_edge)<6.5
-	check("saw and quarry share the storehouse utility wing",utility_wing)
+	var house := Vector2(-7,-7)
+	var north_sites := {"saw_bench":Vector2(8,-7.7), "quarry_drill":Vector2(4.6,-4.3)}
+	for id: String in north_sites:
+		check(id+" uses the square north utility corridor",
+			layout.center("storage_wood").is_equal_approx(house) and layout.center(id).is_equal_approx(north_sites[id]))
 	var previous:Vector2=layout.center("saw_bench")
-	var moved:=Vector2(6.5,10.0)
+	var moved:=Vector2(6.75,-7.75)
 	check("owned saw can move with a valid service footprint",layout.relocate("saw_bench",moved))
 	belts.refresh_paths()
 	check_decks(network.routes,"relocated")

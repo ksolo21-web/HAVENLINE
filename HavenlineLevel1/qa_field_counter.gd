@@ -72,16 +72,16 @@ func check_paid_counter_barrier() -> void:
 	for side:float in [-1.,1.]:
 		for lateral:float in [-1.72,0.,1.72]:
 			for rise:float in [0.,1.10]:
-				var start:Vector3 = counter.to_global(Vector3(lateral,rise,side*2.))
-				var end:Vector3 = counter.to_global(Vector3(lateral,rise,-side*2.))
+				var start:Vector3 = counter.to_global(Vector3(side*2.,rise,lateral))
+				var end:Vector3 = counter.to_global(Vector3(-side*2.,rise,lateral))
 				probe.global_position = start
 				var collision := probe.move_and_collide(end-start,true)
 				physical = physical and collision != null and collision.get_collider()==counter.guard
 				var resolved:Vector3 = counter.to_local(counter.constrain_actor(start,end,capsule.radius))
-				constrained = constrained and resolved.z*side>Counter.HALF_DEPTH and is_zero_approx(resolved.y)
-			var embedded:Vector3 = counter.to_global(Vector3(lateral,1.1,side*.3))
+				constrained = constrained and resolved.x*side>Counter.HALF_BAY and is_zero_approx(resolved.y)
+			var embedded:Vector3 = counter.to_global(Vector3(side*.3,1.1,lateral))
 			var clear:Vector3 = counter.to_local(counter.constrain_actor(embedded,embedded,capsule.radius))
-			restored = restored and clear.z*side>Counter.HALF_DEPTH+capsule.radius and is_zero_approx(clear.y)
+			restored = restored and clear.x*side>Counter.HALF_BAY+capsule.radius and is_zero_approx(clear.y)
 	check("player collides with both counter facades up to worktop height",physical)
 	check("post-movement corrections preserve each side of the paid counter",constrained)
 	check("embedded positions recover on ground and on their original side",restored)
@@ -111,7 +111,7 @@ func run() -> void:
 	var front := FieldEnvironment.Catalog.point(FieldEnvironment.Catalog.exterior_counter_service(1, at).front)
 	check("west counter bay and exterior lane entry", counter.position.is_equal_approx(Vector3(at.x, 0.0, at.y))
 		and counter.customer_point.global_position.is_equal_approx(Vector3(front.x, 0.0, front.y))
-		and is_equal_approx(counter.civilian_gate_position().x, -6.80))
+		and is_equal_approx(counter.civilian_gate_position().x, -11.0))
 	await check_paid_counter_barrier()
 	for i in 4: counter.set_active(true,0)
 	simulate(17.)

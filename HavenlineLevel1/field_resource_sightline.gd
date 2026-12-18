@@ -344,6 +344,28 @@ func update(world: Node3D, delta := 1.0 / 60.0) -> void:
 			override_modes.erase(part)
 
 
+# Material jobs for one live pine part: every surface as the player sees it
+# standing, behind the sightline, and (crowns) as the two-sided falling crown.
+func live_surface_jobs(world: Node3D, part: MeshInstance3D) -> Array[Array]:
+	var jobs: Array[Array] = []
+	if not part.mesh: return jobs
+	for i in part.mesh.get_surface_count():
+		var material := world.graphics.filtered(part.get_active_material(i)) as BaseMaterial3D
+		if not material: continue
+		jobs.append([_cutaway(material), part.mesh])
+		if material.resource_name.to_lower() in ["crown", "lip"]:
+			jobs.append([_two_sided(world, material), part.mesh])
+			jobs.append([_cutaway(_two_sided(world, material)), part.mesh])
+	return jobs
+
+func _two_sided(world: Node3D, material: BaseMaterial3D) -> BaseMaterial3D:
+	if not two_sided.has(material):
+		var underside := material.duplicate() as BaseMaterial3D
+		underside.texture_filter = world.graphics.originals.get(material, material.texture_filter)
+		underside.cull_mode = BaseMaterial3D.CULL_DISABLED
+		two_sided[material] = world.graphics.filtered(underside)
+	return two_sided[material]
+
 func _apply_mode(world: Node3D, part: MeshInstance3D, mode: int) -> void:
 	if mode == override_modes.get(part, 0):
 		return
@@ -362,12 +384,7 @@ func _apply_mode(world: Node3D, part: MeshInstance3D, mode: int) -> void:
 		if not material:
 			continue
 		if mode & FALLING_CROWN and material.resource_name.to_lower() in ["crown", "lip"]:
-			if not two_sided.has(material):
-				var underside := material.duplicate() as BaseMaterial3D
-				underside.texture_filter = world.graphics.originals.get(material, material.texture_filter)
-				underside.cull_mode = BaseMaterial3D.CULL_DISABLED
-				two_sided[material] = world.graphics.filtered(underside)
-			material = two_sided[material]
+			material = _two_sided(world, material)
 		part.set_surface_override_material(i, _cutaway(material) if mode & (FIRST_SIGHTLINE_SURFACE << i) else material)
 	opened[part] = originals
 	override_modes[part] = mode

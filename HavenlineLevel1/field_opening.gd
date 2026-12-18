@@ -85,6 +85,7 @@ var player_invulnerability: = 0.0
 var reset_time: = 0.0
 var lifecycle: = preload("res://field_lifecycle.gd").new()
 var encounters: = preload("res://field_encounters.gd").new()
+var east_tower: Node3D
 var defense_tower: = preload("res://field_defense_tower.gd").new()
 var rocks: Array[Node3D] = []
 # Streamed roots are stationary. Index their full contact footprint plus the
@@ -1272,6 +1273,14 @@ func _physics_process(dt: float) -> void :
 	snow_truck.step(dt)
 	var danger: = encounters.advance(dt)
 	if reset_time > 0.0: return
+	if field_env.camp_layout_level >= 11 and not east_tower:
+		east_tower = preload("res://field_defense_tower.gd").new()
+		add_child(east_tower)
+		east_tower.setup(self)
+		var site := CampCatalog.point(CampCatalog.slot(field_env.camp_plan(), "defense.tower_east_free").xz)
+		east_tower.position = Vector3(site.x, 0, site.y)
+	if east_tower:
+		east_tower.advance(dt, field_env.camp_layout_level >= 11 and not showing_plot)
 	defense_tower.advance(dt, inventory.complete("watchtower") and not showing_plot and pending_plot_extent == 0)
 	_step_drops(dt)
 	if reveal_countdown >= 0:
@@ -1891,9 +1900,11 @@ func _sync_core_pads(layout_level := 0) -> void:
 		if inventory.campaign and id not in [Progress.FIRST, Progress.SECOND]:
 			# Shelf-funded upgrades need a clear path from the storehouse.
 			preferred = CampCatalog.point(CampCatalog.data.orbit_upgrade_xz)
+		# The axe deck is 2.613 m wide. Turn its narrow edge toward the west wall.
+		var yaw := 0.0 if id in [Progress.FIRST, Progress.SECOND] else PI * .5
+		mark.set_deck_yaw(yaw)
 		var at := _campaign_payment_position(mark, preferred)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
-		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
@@ -2212,6 +2223,10 @@ func _present_paid_project(id: String, prepared := {}) -> void:
 func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepared: Dictionary) -> Node3D:
 	var row := Progress.Levels.offer_definition(id)
 	var assets: Array = row.get("station_kit", [])
+	if row.get("visible_piece", {}).get("id") == "log_stack_storehouse":
+		# The permanent storehouse represents this receipt.
+		mark.hide()
+		return depot.house
 	if assets.is_empty():
 		mark.price.hide()
 		mark.set_fill(1.0)

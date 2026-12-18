@@ -10,8 +10,8 @@ const ORDER_PLATE = preload("res://assets/customer_counter/order_plate.svg")
 const ORDER_ITEM = preload("res://assets/customer_counter/roast_order.png")
 const CUSTOMER_PORTRAITS := ["cust_bald_m", "cust_brown_f", "cust_bun_f"]
 const CENTER_X: = 2.8
-const HALF_BAY: = 1.825
-const HALF_DEPTH: = 0.955
+const HALF_BAY: = 0.955
+const HALF_DEPTH: = 1.825
 const GUARD_HEIGHT: = 2.4
 const CUSTOMER_Z := 0.955
 const CampCatalog := preload("res://field_camp_catalog.gd")
@@ -65,15 +65,13 @@ func setup(host, visitor_factory: Callable, sale_callback: Callable, order_callb
 	model.name = "NorthSelfServiceCounter"
 	add_child(model)
 
-	for x: float in [-1.7025, 1.71076]:
-		var cap: MeshInstance3D = host.field_env.donor_mesh(host.field_env.POST)
-		cap.position = Vector3(x, 0, 0)
-		add_child(cap)
-	_add_marker(service_point, "WorkerInside", Vector3(0, 0, 1.54))
-	_add_marker(customer_point, "CustomerService", Vector3(0, 0, CUSTOMER_Z))
+	# The fence-line counter carries its own fence-tie end posts (x = 0.045, z = +/-1.65),
+	# so the donor gate posts are no longer stacked on its ends.
+	_add_marker(service_point, "WorkerInside", Vector3(1.54, 0, 2.0))
+	_add_marker(customer_point, "CustomerOutside", Vector3(0, 0, CUSTOMER_Z))
 
-	_add_marker(food_rest, "MealOnBoard", Vector3(0, 1.08, 0))
-	_add_marker(payment_rest, "NotesOnBoard", Vector3(1.16, 1.085, - 0.1))
+	_add_marker(food_rest, "MealOnBoard", Vector3(0.2, 1.08, 1.23))
+	_add_marker(payment_rest, "NotesOnBoard", Vector3(0.50, 1.085, -1.16))
 	var shape: = CollisionShape3D.new()
 	var box: = BoxShape3D.new()
 	box.size = Vector3(HALF_BAY * 2.0, GUARD_HEIGHT, HALF_DEPTH * 2.0)
@@ -136,10 +134,10 @@ func move_to_civilian_lane(at: Vector2) -> void:
 			if is_instance_valid(guest):
 				saved_feet[guest] = guest.global_position
 	global_position = Vector3(at.x, 0.0, at.y)
-	var plan: Dictionary = world.field_env.camp_plan()
+
 	var lane := CampCatalog.counter_lane(world.field_env.camp_plan(), at)
 	customer_point.position = Vector3(float(lane.x) - at.x, 0.0, CUSTOMER_Z)
-	service_point.position = Vector3(0.0, 0.0, 1.54)
+	service_point.position = Vector3(1.54, 0.0, 2.0)
 	var route := CampCatalog.exterior_counter_service(maxi(1, world.field_env.camp_layout_level), at)
 	var changed := exterior_route != route
 	exterior_route = route
@@ -152,12 +150,8 @@ func move_to_civilian_lane(at: Vector2) -> void:
 		outside_arrival = to_local(Vector3(entry.x, 0.0, entry.y))
 		outside_exit = to_local(Vector3(exit.x, 0.0, exit.y))
 		queue_axis = customer_point.position.direction_to(outside_arrival)
-		sill = CampCatalog.west_fence_at(plan, front.y)
+		sill = at
 		_place_hatch_shelf(sill)
-		# Stand on the camp side of the actual handoff, with enough room to
-		# walk between the counter end and the western palisade.
-		var stance := Vector3(sill.x + 0.75, 0.0, sill.y + 0.75)
-		if at_service(stance): service_point.global_position = stance
 	elif is_instance_valid(hatch_shelf):
 		hatch_shelf.hide()
 	world.field_env.set_counter_hatch(sill if active else Vector2.INF)
@@ -183,12 +177,10 @@ func move_to_civilian_lane(at: Vector2) -> void:
 
 func _place_hatch_shelf(sill: Vector2) -> void:
 	if not is_instance_valid(hatch_shelf):
-		hatch_shelf = Art.make("planks")
-		hatch_shelf.name = "PalisadeServiceShelf"
-		var size := Art.unit_extents("planks")
-		hatch_shelf.scale = Vector3(0.88, 0.10, 1.40) / size
+		hatch_shelf = Marker3D.new()
+		hatch_shelf.name = "CounterDeckHandoff"
 		add_child(hatch_shelf)
-	hatch_shelf.global_position = Vector3(sill.x - 0.08, HATCH_TOP - 0.10, sill.y)
+	hatch_shelf.global_position = Vector3(sill.x - 0.75, HATCH_TOP - 0.10, sill.y + 1.25)
 	hatch_shelf.show()
 
 func transfer_focus() -> Vector3:
@@ -239,12 +231,12 @@ func constrain_actor(from: Vector3, to: Vector3, radius: float) -> Vector3:
 	var depth: = HALF_DEPTH + radius
 	var in_board: = absf(finish.x) < span and absf(finish.z) < depth
 	var crossed: = false
-	if start.z * finish.z < 0.0:
-		var crossing_x: = lerpf(start.x, finish.x, - start.z / (finish.z - start.z))
-		crossed = absf(crossing_x) < span
+	if start.x * finish.x < 0.0:
+		var crossing_z: = lerpf(start.z, finish.z, - start.x / (finish.x - start.x))
+		crossed = absf(crossing_z) < depth
 	if not in_board and not crossed: return to
-	var side: = -1.0 if start.z < - 0.001 else 1.0
-	finish.z = side * (depth + 0.006)
+	var side: = -1.0 if start.x < - 0.001 else 1.0
+	finish.x = side * (span + 0.006)
 	finish.y = 0.0
 	return to_global(finish)
 
@@ -256,8 +248,8 @@ func at_service(at: Vector3) -> bool:
 		return false
 	var local: = to_local(at)
 
-	var along: = clampf(local.x, - HALF_BAY + 0.16, HALF_BAY - 0.16)
-	return local.z >= 0.82 and Vector2(local.x - along, local.z - 1.12).length() <= 1.3 and absf(local.y) < 0.65
+	var along: = clampf(local.z, - HALF_DEPTH + 0.16, HALF_DEPTH - 0.16)
+	return local.x >= 0.955 and Vector2(local.z - along, local.x - 1.12).length() <= 1.3 and absf(local.y) < 0.65
 
 func front_ready(order: int) -> bool:
 	if not active or queue.is_empty() or int(queue[0].order) != order:
@@ -451,7 +443,7 @@ func _board_stock(kind: String, slot: int) -> Vector3:
 	if kind == "planks": x = - 0.52
 	elif kind == "blocks": x = 0.14
 	var size: = Art.unit_extents(kind)
-	return to_global(Vector3(x, 1.088 + size.y * slot, 0.075))
+	return to_global(Vector3(0.075, 1.088 + size.y * slot, -x))
 
 func _guest_palm(entry: Dictionary, side: String) -> Vector3:
 	var palm: = entry[side] as BoneAttachment3D
@@ -542,7 +534,7 @@ func _serve(dt: float) -> void :
 		var stock: Vector3 = visual.source
 		var reach: = (t - 0.12 - i * 0.065) / 0.49
 		if not exterior_route.is_empty():
-			var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, 0.27)
+			var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, 0.05)
 			piece.global_position = _through_hatch(stock, sill, destination, reach)
 		elif visual.staged:
 			reach = (t - 0.08 - i * 0.3) / 0.52
@@ -555,7 +547,7 @@ func _serve(dt: float) -> void :
 	if exterior_route.is_empty():
 		cash.global_position = _arc(hand, payment_rest.global_position, t / cash_arrival, 0.27)
 	else:
-		var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, -0.27)
+		var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, -0.05)
 		cash.global_position = _through_hatch(hand, sill, payment_rest.global_position, t / cash_arrival)
 	cash.visible = t < cash_arrival
 	if t < 1.0: return

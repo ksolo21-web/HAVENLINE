@@ -30,7 +30,10 @@ func run() -> void:
 	var meshes: Array = []
 	for stack in stacks:
 		meshes.append_array(stack.find_children("*", "MeshInstance3D", true, false))
-	verify("the completed east-wing works leave no log pile", stacks.size() == 1 and meshes.is_empty())
+	# Option A: the permanent storehouse is the completed works piece, so no
+	# log-pile node (empty or not) is built for this receipt.
+	verify("the completed east-wing works leave no log pile", stacks.is_empty() and meshes.is_empty()
+		and field.campaign_pieces.get("L2_project_1") == field.depot.house)
 	verify("the storehouse and saw bench offers remain", book.costs.has("storage_wood") and book.costs.has("saw_bench"))
 	field.actor.global_position = field.resource_rock.global_position + Vector3(1.1, 0, 0)
 	for _frame in 3:

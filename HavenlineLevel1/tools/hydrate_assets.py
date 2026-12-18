@@ -66,6 +66,13 @@ def hydrate_w1_art(project=None):
     _hydrate_lfs(project, W1_ART_REF, W1_ART)
     _hydrate_lfs(project, W1_MODELS_REF, W1_MODELS)
     hydrate_store_renders(project)
+    # The square and paired historical revisions carry different mesh pointers.
+    panel = "assets/field_camp/snowbound_palisade.obj"
+    source = project / panel
+    if source.is_file() and source.stat().st_size <= 256:
+        pointer = LFS_POINTER.fullmatch(source.read_bytes())
+        if pointer and pointer[1] == b"d3a32e2a487becd91b33755e8e5b065bc83b840c1282b01d3eaab16de9588f8a":
+            _hydrate_lfs(project, "b8a690cf8ba0a4bec8b8fd62646313e07b607d96", (panel,))
 
 
 def hydrate_store_renders(project):

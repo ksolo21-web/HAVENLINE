@@ -54,6 +54,18 @@
       "owner_pr": 180,
       "added_date": "2026-12-11"
     },
+    "tests/qa_equip_axes_title_bounds.gd": {
+      "status": "required",
+      "reason": "The live Equip extra axes title footprint stays clear of the storehouse and on its 90-degree rotated deck.",
+      "owner_pr": 191,
+      "added_date": "2026-12-14"
+    },
+    "tests/qa_hidden_conveyor_pads.gd": {
+      "status": "required",
+      "reason": "Hidden, unoffered conveyor tenders no longer block the authored L2/L5/L9 cooker and L5 drill slots, while visible or offered tenders still reserve their site.",
+      "owner_pr": 191,
+      "added_date": "2026-12-14"
+    },
     "tests/qa_approved_conveyor_tenders.gd": {
       "status": "required",
       "reason": "The approved L9 tender clears live fixtures, has connected player and worker payment stances, and still opens its expansion.",

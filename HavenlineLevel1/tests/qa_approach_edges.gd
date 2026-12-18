@@ -58,9 +58,9 @@ func run() -> void:
 		var lip := bounds.get_center() + side * bounds.size * .5
 		var goal := pad.to_global(Vector3(lip.x, 0, lip.y))
 		await approach("Hearth "+edge+" lip",goal+Vector3(side.x,0,side.y)*2,goal,"wood","center_hearth")
-	# Pay the last instalments standing at the north edge, inside the future furnace.
+	# Pay the last instalment facing the deck from inside the future furnace.
 	var hearth: Vector3 = field.point(field.layout.furnace_xz)
-	field.actor.position = hearth + Vector3(0,0,.55)
+	field.actor.position = hearth.move_toward(pad.global_position.slide(Vector3.UP),.85)
 	var due: int = field.inventory.remaining("center_hearth").wood
 	supply("wood",due)
 	field.carry.sync(true)
@@ -72,8 +72,8 @@ func run() -> void:
 	var site: Vector3 = field.depot.SITE
 	await approach("Storehouse right wall",site+Vector3(3.5,0,-.48),site+Vector3(2.05,0,-.48),"meat","storage")
 	await approach("Storehouse left wall",site+Vector3(-2.12,0,3.80),site+Vector3(-2.04,0,.52),"meat","storage")
-	await approach("Storehouse front",site+Vector3(-3.4,0,1.95),site+Vector3(-1.20,0,2.20),"meat","storage")
-	field.actor.position = Vector3(-5.9,0,-3.45)
+	await approach("Storehouse front",site+Vector3(-3.4,0,1.95),field.depot.APRON,"meat","storage")
+	field.actor.position = Vector3(-11.5,0,-7.0)
 	await stop_and_wait(.2)
 	supply("meat",1)
 	field.carry.sync(true)

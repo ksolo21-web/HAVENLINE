@@ -381,6 +381,14 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 		if frame==5:
 			stage(field.depot.apron.global_position)
 			field.set_zoom_ratio(1.5)
+		elif frame == 7:
+			# The square camp puts the saw outfeed outside the unload view
+			# on portrait screens. Visit a fixed point beside the conveyor,
+			# independent of dispatch timing and the moving cargo itself.
+			var outfeed: Vector3 = belts._sample("wood", 0.24)
+			stage(Vector3(outfeed.x, 0.0, outfeed.z + 1.25))
+		elif frame == 10:
+			stage(field.depot.apron.global_position)
 		# Run the same simulation interval irrespective of software-renderer fps.
 		# Shipments advance from real stock through normal dispatch and arrival.
 		for tick in 12:

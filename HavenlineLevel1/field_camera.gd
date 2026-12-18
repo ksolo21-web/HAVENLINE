@@ -15,6 +15,7 @@ var previous_feet: = Vector3.INF
 var travel: = Vector3.ZERO
 var last_camera_position := Vector3.INF
 var warned_invalid_view := false
+var depot_extra_span := 0.0
 
 func _warn_view() -> void:
 	if warned_invalid_view: return
@@ -102,7 +103,10 @@ func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
 		if feet.distance_to(counter.service_point.global_position) <= 3.8 or counter.at_service(feet):
 			if world.opening_hud.counter_objective_relocated:
 				return _counter_closeup(counter, feet, basis)
-			var result: Array[Rect2] = [_box(counter.transfer_focus(), feet, basis, Vector2(0.48, 0.26))]
+			# The fence separates the guest from the worker. Preserve the handoff
+			# and faces before fitting the full bodies on opposite sides of it.
+			var result := _counter_closeup(counter, feet, basis)
+			result.append(_box(counter.transfer_focus(), feet, basis, Vector2(0.48, 0.26)))
 			var waiting: Array[Rect2] = []
 			for item in counter.queue:
 				var customer: Node3D = item.body
@@ -192,11 +196,20 @@ static func _horizontal(subject: Rect2, view: Rect2, y: float, choices: Array[Ve
 			if result.is_empty(): break
 	return result
 
-static func _compose(subjects: Array[Rect2], view: Rect2, panels: Array[Rect2], wish: Vector2) -> Vector2:
+static func _compose(subjects: Array[Rect2], view: Rect2, panels: Array[Rect2], wish: Vector2, dispatch := Rect2()) -> Vector2:
 
 
 	var first: = _limits(subjects[0], view.grow( - 0.04))
 	if not first.has_area(): return wish
+	# Reserve horizontal sight of both endpoints before trying HUD pockets.
+	# The player remains the first priority if the usable pane is too narrow.
+	if dispatch.has_area():
+		var rail := _limits(dispatch, view)
+		var left := maxf(first.position.x, rail.position.x)
+		var right := minf(first.end.x, rail.end.x)
+		if right > left:
+			first.position.x = left
+			first.size.x = right - left
 	var heights: = PackedFloat32Array([clampf(wish.y, first.position.y, first.end.y), first.position.y, first.end.y])
 	for subject in subjects:
 		var available: = _limits(subject, view)
@@ -248,13 +261,20 @@ func tutorial_subjects(world, objective_only := false) -> Array[Rect2]:
 	var camp = world.camp_layout
 	var objective: String = world.opening_hud.objective_offer
 	var step: String = world.tutorial.active_step
-	for station in ["camp_cooker", "saw_bench", "quarry_drill"]:
+	for station in ["camp_cooker", "saw_bench", "quarry_drill", "storage_wood", "north_counter"]:
 		if not camp.owned(station): continue
 		if objective_only and station != "camp_cooker" and station != objective \
 				and not (step == "plank" and station == "saw_bench"): continue
 		var footprint: Rect2 = camp.placement_footprint(station, camp.center(station))
 		bounds.append(AABB(Vector3(footprint.position.x, 0.0, footprint.position.y),
-			Vector3(footprint.size.x, camp.HEIGHT[station], footprint.size.y)))
+			Vector3(footprint.size.x, world.counter.GUARD_HEIGHT if station == "north_counter" else camp.building_height(station), footprint.size.y)))
+	# The card may move after camera composition. Keep its new pocket off
+	# the exterior line too, especially on the nearly square inner display.
+	if world.counter.active and world.counter.at_service(feet):
+		for index in mini(3, world.counter.queue.size()):
+			var guest: Node3D = world.counter.queue[index].body
+			if is_instance_valid(guest):
+				bounds.append(AABB(guest.global_position + Vector3(-0.32, 1.2, -0.32), Vector3(0.64, 0.7, 0.64)))
 	var shelf: Node3D = world.counter.hatch_shelf
 	if world.counter.active and is_instance_valid(shelf) and shelf.is_visible_in_tree() \
 			and (not objective_only or step in ["serve", "L2_serve"]):
@@ -271,6 +291,20 @@ func tutorial_subjects(world, objective_only := false) -> Array[Rect2]:
 	return result
 
 
+# Frame the dispatch half of the outfeed at the unload mat. Use fixed
+# endpoints so individual shipments never pull the camera around.
+func _dispatch_area(world, feet: Vector3, basis: Basis) -> Rect2:
+	if not world.depot or not world.depot.house.visible or not world.depot.at_apron(feet):
+		return Rect2()
+	var belts = world.settlement_loop.conveyors
+	if not belts or not belts.paths.has("wood") or belts.paths.wood.size() < 2:
+		return Rect2()
+	var start: Vector3 = belts.paths.wood[0]
+	var mid: Vector3 = belts._sample("wood", .5)
+	var margin := Vector2(.35, .35)
+	return _box(start, feet, basis, margin).merge(_box(mid, feet, basis, margin))
+
+
 func update(world, dt: float) -> void :
 	var feet: Vector3 = world.actor.global_position
 	var camera: Camera3D = world.camera
@@ -281,14 +315,27 @@ func update(world, dt: float) -> void :
 	var basis: = camera.global_basis
 	var ground_up: = basis.y.slide(Vector3.UP)
 	if ground_up.length_squared() < 0.01: return
-	var span: = view_span(camera.size, canvas.size)
 	var hud = world.opening_hud
+	var inset := minf(canvas.size.x, canvas.size.y) * 0.027
+	var usable: Rect2 = hud._safe_rect().intersection(canvas).grow(-inset)
+	if not usable.has_area(): return
+	var dispatch := _dispatch_area(world, feet, basis)
+	var warp := not previous_feet.is_finite() or feet.distance_squared_to(previous_feet) > DISCONTINUITY_METRES * DISCONTINUITY_METRES
+	if dispatch.has_area() or depot_extra_span > 0.0:
+		var normal: float = world.trial_camera.play_span / world.get_zoom_ratio()
+		var extra := 0.0
+		if dispatch.has_area():
+			var area := dispatch.merge(Rect2(-.55, -2.0, 1.1, 2.2))
+			var needed := (area.size + Vector2(.2,.2)) / view_span(1.0, canvas.size) * canvas.size / usable.size
+			var fit := maxf(needed.x, needed.y)
+			extra = maxf(0.0, minf(fit, world.trial_camera.play_span) - normal)
+		depot_extra_span = extra if warp else move_toward(depot_extra_span, extra, FOLLOW_SPEED_LIMIT * dt)
+		camera.size = minf(world.trial_camera.play_span, normal + depot_extra_span)
+	var span: = view_span(camera.size, canvas.size)
 	var counter = world.counter
 	var closeup: bool = int(world.inventory.settlement.level) == 1 and world.get_zoom_ratio() > 1.5 and counter.active and not counter.queue.is_empty() and counter.at_service(feet)
 	hud.set_counter_camera_focus(closeup)
-	var inset: = minf(canvas.size.x, canvas.size.y) * 0.027
-	var view: = _screen_rect(hud._safe_rect().intersection(canvas).grow( - inset), canvas, span)
-	var warp: = not previous_feet.is_finite() or feet.distance_squared_to(previous_feet) > DISCONTINUITY_METRES * DISCONTINUITY_METRES
+	var view := _screen_rect(usable, canvas, span)
 	var measured: = Vector3.ZERO if warp else ((feet - previous_feet).slide(Vector3.UP) / maxf(dt, 0.0001)).limit_length(8.0)
 	var time: = minf(dt, 0.1)
 	travel = Vector3.ZERO if warp else travel.lerp(measured, 1.0 - exp( - VELOCITY_RATE * time))
@@ -301,7 +348,10 @@ func update(world, dt: float) -> void :
 	if world.settlement_loop: wish.x += world.settlement_loop.completion.camera_shift
 	var subjects: Array[Rect2] = [lead]
 	var context: = _airborne_context(world, feet, basis)
-	context.append_array(_context(world, feet, basis))
+	if dispatch.has_area():
+		context.append(dispatch)
+	else:
+		context.append_array(_context(world, feet, basis))
 	var wolves := _wolf_subjects(world, feet, basis)
 	if not context.is_empty():
 		wish += (context[0].get_center() * 0.23).limit_length(camera.size * 0.17)
@@ -310,7 +360,7 @@ func update(world, dt: float) -> void :
 	var panels := _panel_rects(hud, canvas, span)
 	if not wolves.is_empty() and is_instance_valid(hud.thumbstick) and hud.thumbstick.visible:
 		panels.append(_screen_rect(hud.thumbstick.get_global_rect().grow(10.0), canvas, span))
-	var desired: = _compose(subjects, view, panels, wish)
+	var desired := _compose(subjects, view, panels, wish, dispatch)
 	var base: Vector3 = feet + world.camera_follow_offset
 	var from: = screen_offset(camera.global_position - base, basis)
 	var shift: = desired if warp or not from.is_finite() else from.lerp(desired, 1.0 - exp( - FOLLOW_RATE * time))

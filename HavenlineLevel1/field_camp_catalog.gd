@@ -110,13 +110,7 @@ static func gate_position(layout: Dictionary, id: String) -> Vector2:
 		"gate-west-civilian":
 			return point(data.west_gate)
 		"gate-east":
-			var fence := polygon(layout.fence)
-			var east := bounds(fence).end.x
-			for i in fence.size():
-				var a := fence[i]
-				var b := fence[(i + 1) % fence.size()]
-				if is_equal_approx(a.x, east) and is_equal_approx(b.x, east) and absf(a.y - b.y) >= 4.0:
-					return a.lerp(b, 0.5)
+			return point(data.east_gate)
 	return Vector2.INF
 
 

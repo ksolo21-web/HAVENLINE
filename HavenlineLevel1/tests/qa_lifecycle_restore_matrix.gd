@@ -66,7 +66,11 @@ func boot() -> void:
 			authored_sightings += 1
 		map.resources.erase(area)
 	check(authored_sightings == 1, "live map discovers the authored starter pine")
-	map.restore({"world":"world_01", "resources":{"wood:-1:0":["starter-wood","wood",-2.0,6.0]}})
+	# The worker pine moved out of initial discovery range in the square.
+	# Replay its historical sighting as well, preserving the original hash.
+	map.restore({"world":"world_01", "resources":{
+		"wood:-1:0":["starter-wood","wood",-2.0,6.0],
+		"wood:-1:1":["survivor-work-pine","wood",-3.6,10.7]}})
 	base = world.lifecycle.snapshot()
 	check(world.lifecycle.restore(base), "initial played-in fixture restores")
 	base = world.lifecycle.snapshot()
