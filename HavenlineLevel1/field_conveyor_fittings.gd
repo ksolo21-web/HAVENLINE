@@ -69,6 +69,13 @@ static func _bake(node:Node,outer:Transform3D,combined:ArrayMesh,entry:Dictionar
 				mat.set_shader_parameter("tint",original.albedo_color)
 				mat.set_shader_parameter("metalness",original.metallic)
 				mat.set_shader_parameter("roughness",original.roughness)
+				var orm:Texture2D=original.roughness_texture if original.roughness_texture else original.metallic_texture
+				if orm:
+					mat.set_shader_parameter("orm_map",orm)
+					mat.set_shader_parameter("has_orm_map",true)
+				if original.normal_enabled and original.normal_texture:
+					mat.set_shader_parameter("normal_map",original.normal_texture)
+					mat.set_shader_parameter("has_normal_map",true)
 			mat.set_shader_parameter("socket_width",Gauge.SOCKET)
 			mat.set_shader_parameter("width_step",Gauge.WIDTH_STEP)
 			mat.set_shader_parameter("foot_piece",support)
