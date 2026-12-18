@@ -372,9 +372,10 @@ func _ready() -> void :
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
 	shore_catch.install(self)
 	add_child(shore_catch)
-	# An inventory-only cloud packet may contain mission receipts before
+	# An inventory-only cloud packet may contain store and mission receipts before
 	# the first lifecycle snapshot exists.
-	var has_lifecycle := inventory.world_state.size() > int(inventory.world_state.has("missions"))
+	var sections := int(inventory.world_state.has("missions")) + int(inventory.world_state.has(Inventory.STORE_KEY))
+	var has_lifecycle := inventory.world_state.size() > sections
 	if not has_lifecycle:
 		encounters.launch(false)
 	elif not lifecycle.restore(inventory.world_state):
@@ -465,6 +466,19 @@ func _ready() -> void :
 	if "--playtest-frame-trace" in OS.get_cmdline_user_args():
 		add_child(preload("res://field_playtest_trace.gd").new())
 	_apply_crowd_ranges.call_deferred()
+	if inventory.settlement.level >= 11: load("res://store/field_jobs.gd").arrive(self)
+	# Scene reloads and level transitions are not a new launch.
+	if not get_tree().has_meta("store_launch_checked"):
+		get_tree().set_meta("store_launch_checked",true)
+		if inventory.settlement.level > 5:
+			_check_launch_offer.call_deferred(field_save.revision)
+
+func _check_launch_offer(opening_revision: String) -> void:
+	# A cold reader must see the exact published checkpoint. Wait until
+	# scene setup completes, and never interrupt a transaction already begun.
+	if closing or is_queued_for_deletion() or not field_ready: return
+	if field_save.revision != opening_revision or save_scheduler.dirty or save_scheduler.busy(): return
+	load("res://store/menu.gd").at_open(self)
 
 func _notification(what: int) -> void :
 	if not field_ready or closing:
@@ -476,6 +490,9 @@ func _notification(what: int) -> void :
 		world_map.close_map.call_deferred()
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		_release_field_gestures()
+	if what == NOTIFICATION_APPLICATION_RESUMED and field_ready and inventory.settlement.level >= 11: load("res://store/field_jobs.gd").arrive(self)
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST]:
+		if field_ready and inventory.settlement.level >= 11: load("res://store/field_jobs.gd").depart(self)
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_persist_world()
 		flush_saves()
@@ -1483,8 +1500,10 @@ func _capture_save() -> Dictionary:
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
 		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
 		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
+		var shop: Dictionary = inventory.world_state.get(Inventory.STORE_KEY,{})
 		var missions: Dictionary = inventory.world_state.get("missions", {})
 		inventory.world_state = lifecycle.snapshot()
+		if not shop.is_empty(): inventory.world_state[Inventory.STORE_KEY] = shop
 		if not missions.is_empty(): inventory.world_state["missions"] = missions
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true

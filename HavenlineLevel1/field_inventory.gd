@@ -13,6 +13,7 @@ var build_order: Array = []
 var legacy_axes: = false
 var legacy_owl_contract := false
 var legacy_level2: = false
+const STORE_KEY := "store_v1"
 var world_state: = {}
 const Missions = preload("res://mission_book.gd")
 signal mission_completed(goal: String)
@@ -760,6 +761,12 @@ func restore(data: Variant) -> bool:
 	if balances.values().any( func(n): return n != 0):
 		return false
 	var removed_vehicles := false
+	if data.has("world") and not data.world is Dictionary: return false
+	var store_state := {}
+	if data.get("world", {}).has(STORE_KEY):
+		var service = load("res://store/store_service.gd").new()
+		if not service.restore(data.world[STORE_KEY]): return false
+		store_state = service.state
 	var gem_plots: Variant = data.get("world", {}).get(GEM_PLOTS, {})
 	if not gem_plots is Dictionary: return false
 	var gem_receipts := {}
@@ -782,6 +789,18 @@ func restore(data: Variant) -> bool:
 				if int(incoming[id][kind]) != int(restored_costs[id][kind]): full = false
 			if full and id in gem_plots: return false
 			if full or id in gem_plots: finished.append(id)
+		# Early v18 preview saves could carry a completed calendar truck
+		# without a full tender. Validate the old vehicle and balances above,
+		# then retire only that truck. Never credit its bill or refund stock.
+		if campaign and version == 18 and not locked_vehicles and Progress.TRUCK in order and Progress.TRUCK not in finished:
+			if order.find(Progress.GARAGE) < 0 or order.find(Progress.GARAGE) >= order.find(Progress.TRUCK): return false
+			order.erase(Progress.TRUCK)
+			var retired: Dictionary = next_settlement.get(Settlement.RETIRED_VEHICLE, {"tender":{}, "cargo":{}}).duplicate(true)
+			for bucket in ["cargo","salvage","lost","spent"]:
+				for kind in next_settlement.vehicle[bucket]:
+					_add_vehicle_cargo(retired.cargo,kind,int(next_settlement.vehicle[bucket][kind]))
+			if not retired.cargo.is_empty(): next_settlement[Settlement.RETIRED_VEHICLE] = retired
+			next_settlement.vehicle = Settlement.VEHICLE.duplicate(true)
 		if old:
 			order = finished.duplicate()
 			old_axes = funded.has(Progress.AXES)
@@ -816,6 +835,7 @@ func restore(data: Variant) -> bool:
 		legacy_axes = old_axes
 		legacy_level2 = old_preview
 		world_state = {} if old else data.world.duplicate(true)
+		if not store_state.is_empty(): world_state[STORE_KEY] = store_state
 		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
 		if campaign and Missions.restore_campaign(world_state, int(settlement.level)): repaired = true

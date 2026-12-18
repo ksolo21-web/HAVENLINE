@@ -178,6 +178,7 @@ func enter_field() -> void:
 	Session._prime_headless_models(game.get_instance_id())
 	game.set_physics_process(false)
 	game.carry.set_physics_process(false)
+	require(game.inventory.world_state.get("store_v1",{}).get("receipts",{}).is_empty(), "campaign needs no store purchases")
 	var sequence = game.settlement_loop.completion
 	require(sequence.backend.get_script() == Grants and not sequence.backend.is_test()
 		and not ProjectSettings.get_setting("havenline/build/allow_local_continue", false), "playthrough uses the default offline transport")
