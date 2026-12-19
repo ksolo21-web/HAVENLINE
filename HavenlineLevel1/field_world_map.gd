@@ -78,6 +78,7 @@ func install(host, owner_hud) -> void :
 	preview.clip_contents = true
 	mini.add_child(preview)
 	mini.add_child(mini_label)
+	mini_label.minimum_size_changed.connect(reflow, CONNECT_DEFERRED)
 	add_child(shade)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -148,8 +149,11 @@ func reflow() -> void :
 	mini.size = Vector2(mini_width, mini_height)
 	mini.position = Vector2(safe.end.x - mini_width, safe.position.y)
 	preview.position = Vector2(4, 4)
-	preview.size = mini.size - Vector2(8, 33)
-	_place(mini_label, 10.0, mini_height - 31.0, mini_width - 20.0, 29.0)
+	# Keep the full enlarged label inside the existing map button.
+	var label_height := maxf(29.0, ceilf(mini_label.get_minimum_size().y))
+	var caption_top := mini_height - label_height - 2.0
+	preview.size = Vector2(mini_width - 8.0, caption_top - preview.position.y - 2.0)
+	_place(mini_label, 10.0, caption_top, mini_width - 20.0, label_height)
 	var changed: = modal.position != safe.position or modal.size != safe.size
 	modal.position = safe.position
 	modal.size = safe.size

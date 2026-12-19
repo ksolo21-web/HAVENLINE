@@ -116,6 +116,7 @@ func configure(host, owner_hud) -> void :
 		caption.add_theme_color_override("font_color", INK)
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		group.add_child(caption)
+		group.minimum_size_changed.connect(reflow, CONNECT_DEFERRED)
 		if key != "Camp":
 			var divider: = ColorRect.new()
 			divider.name = "Divider"
@@ -816,8 +817,10 @@ func reflow() -> void :
 		btn.size = Vector2(w, target)
 		used += w
 		var group: HBoxContainer = btn.get_node("TabLabel")
-		group.position = Vector2(8.0, - btn.position.y)
-		group.size = Vector2(btn.size.x - 16, nav.size.y - 3)
+		# Share the insets evenly when enlarged text needs some of that space.
+		var width := maxf(btn.size.x - 16.0, group.get_combined_minimum_size().x)
+		group.position = Vector2((btn.size.x - width) * 0.5, -btn.position.y)
+		group.size = Vector2(width, nav.size.y - 3)
 		if btn.has_node("Divider"):
 			var divider: ColorRect = btn.get_node("Divider")
 			divider.position = Vector2(0, 12.0 - btn.position.y)

@@ -97,6 +97,7 @@ func exercise(mode:String) -> void:
 	world.access.appearance = mode
 	dock.toggle("Accessibility")
 	await snap(mode+"-access")
+	check_field_labels()
 	dock.choose("sound_settings")
 	var panel = dock.get_child(-1)
 	await snap(mode+"-sound")
@@ -137,6 +138,7 @@ func exercise(mode:String) -> void:
 	panel.cycle("text")
 	panel.cycle("text")
 	await snap(mode+"-contrast")
+	check_field_labels()
 	panel.options.scroll_vertical = 99999
 	await snap(mode+"-options")
 	var live := Prefs.values.duplicate()
@@ -292,3 +294,15 @@ func check_muted_cues() -> void:
 	world._event("world_complete", world.actor.global_position, "victory")
 	check(hud.event_caption.visible and hud.event_caption.text == "World 1 complete", "muted finale caption")
 	world.sound.set_muted(false)
+
+func check_field_labels() -> void:
+	var card: Rect2 = world.world_map.mini.get_global_rect()
+	var text: Rect2 = world.world_map.mini_label.get_global_rect()
+	check(card.encloses(text), "Map caption inside card %s %s" % [text,card])
+	check(not text.intersects(world.world_map.preview.get_global_rect()), "Map caption below preview")
+	for name in dock.tabs:
+		var tab: Button = dock.tabs[name]
+		var group: HBoxContainer = tab.get_node("TabLabel")
+		var bounds := tab.get_global_rect()
+		var actual := group.get_global_rect()
+		check(actual.position.x >= bounds.position.x and actual.end.x <= bounds.end.x, "%s contents inside tab %s %s" % [name, actual, bounds])
