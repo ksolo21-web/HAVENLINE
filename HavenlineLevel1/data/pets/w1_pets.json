@@ -1,0 +1,161 @@
+{
+  "power": {
+    "hp": 12,
+    "damage": 1,
+    "contacts": 2,
+    "capacity": 1,
+    "reload": 2.3,
+    "recover": 12
+  },
+  "movement": {
+    "run": 5.0,
+    "trail": 32,
+    "walk": 0.75,
+    "escort": 1.45,
+    "walk_distance": 2.25,
+    "leash": 10,
+    "radius": 0.22,
+    "search": 0.25,
+    "pickup_range": 5,
+    "pickup_distance": 0.74,
+    "rest": 0.3,
+    "step": 0.1
+  },
+  "bite": {
+    "reach": 1.13,
+    "contact": 0.52,
+    "clip": 1.333,
+    "pivot": 0.22,
+    "recover": 0.6,
+    "depth": 0.32,
+    "radius": 0.24,
+    "retaliation": 1.8
+  },
+  "pets": {
+    "pet_dog": {
+      "name": "Guardian dog",
+      "species": "dog",
+      "world1": true,
+      "free": true,
+      "model": "res://assets/pets/guardian_dog.glb",
+      "job": "Escort and protect allies; suitable light retrieval.",
+      "attack": "lunge/bite/intercept",
+      "combo": [
+        "Intercepting lunge",
+        "bite",
+        "grounded pivot",
+        "second bite",
+        "return to guard"
+      ],
+      "sounds": []
+    },
+    "pet_wolf": {
+      "name": "Gray wolf",
+      "species": "wolf",
+      "world1": false,
+      "free": false,
+      "model": null,
+      "job": "Track and pursue eligible prey/targets within its safe leash.",
+      "attack": "pursuit/pounce/bite",
+      "combo": [
+        "Pursuit",
+        "forward pounce",
+        "bite",
+        "lateral reposition",
+        "follow-up bite",
+        "recover"
+      ],
+      "sounds": []
+    },
+    "pet_fox": {
+      "name": "Fox",
+      "species": "fox",
+      "world1": false,
+      "free": false,
+      "model": null,
+      "job": "Agile ground scouting and suitable light retrieval.",
+      "attack": "dart/pounce/bite",
+      "combo": [
+        "Side dart",
+        "quick bite",
+        "springing reposition",
+        "pounce-and-nip",
+        "quick disengage"
+      ],
+      "sounds": []
+    },
+    "pet_owl": {
+      "name": "Owl",
+      "species": "owl",
+      "world1": true,
+      "free": true,
+      "model": "res://assets/settlement_people/expedition_owl_authored.glb",
+      "job": "Aerial scouting, warnings and suitable retrieval.",
+      "attack": "aerial dive/talon strike",
+      "combo": [
+        "Take off when grounded",
+        "bank",
+        "diving talon strike",
+        "clear-air turn",
+        "second talon pass",
+        "climb and recover"
+      ],
+      "sounds": [
+        "owl_dive",
+        "owl_equip",
+        "owl_hit"
+      ]
+    },
+    "pet_lion": {
+      "name": "Male lion",
+      "species": "lion",
+      "world1": false,
+      "free": false,
+      "model": null,
+      "job": "Hold an exposed approach and protect working allies.",
+      "attack": "charge/pounce/claw/bite",
+      "combo": [
+        "Short charge",
+        "heavy pounce",
+        "forepaw strike",
+        "bite-and-release",
+        "weighted recovery"
+      ],
+      "sounds": []
+    },
+    "pet_tiger": {
+      "name": "White tiger",
+      "species": "tiger",
+      "world1": false,
+      "free": false,
+      "model": null,
+      "job": "Reachable flanking, ambush and interception.",
+      "attack": "low ambush/pounce/claw/bite",
+      "combo": [
+        "Low approach",
+        "lateral pounce",
+        "alternating claw strikes",
+        "bite-and-release",
+        "low reset"
+      ],
+      "sounds": []
+    },
+    "pet_bear": {
+      "name": "Brown bear",
+      "species": "bear",
+      "world1": false,
+      "free": false,
+      "model": null,
+      "job": "Suitable heavy hauling and registered obstacle work.",
+      "attack": "heavy charge/swipe/bite",
+      "combo": [
+        "Heavy rush",
+        "broad forepaw swipe",
+        "opposite forepaw strike",
+        "short bite",
+        "full weighted reset"
+      ],
+      "sounds": []
+    }
+  }
+}

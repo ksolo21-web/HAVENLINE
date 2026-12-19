@@ -256,6 +256,16 @@ func refresh() -> void :
 	var description: = ""
 	var list: Array = []
 	match tab:
+		"Pets":
+			title.text = "Pets"
+			description = "Choose one companion."
+			for id in ["pet_dog","pet_owl"]:
+				var label: String = world.Pets.catalog.pets[id].name
+				if world.pets.is_owned(id):
+					var active: bool = id==world.pets.active_pet()
+					list.append(_entry(("Unequip " if active else "Equip ")+label,"pet_none" if active else id))
+				else:
+					description += "\n%s  ·  Level %d Cache"%[label,3 if id=="pet_dog" else 7]
 		"Pack":
 			title.text = "Carried resources"
 			var available_width: = minf(465.0, hud._safe_rect().size.x - 8.0) - 40.0
@@ -442,6 +452,7 @@ func refresh() -> void :
 
 	var safe: Rect2 = hud._safe_rect()
 	var target: = touch_height(safe)
+	if tab == "Pack": list.append(_entry("Pets","pets"))
 	var description_height: = 0.0 if description.is_empty() else 30.0 * description.split("\n").size() + 7.0
 	if description.length() > 45 and not description.contains("\n"): description_height += 24.0
 	var usable: float = hud.dock_pane(safe).size.y - target - 30.0 - maxf(63.0, target) - description_height
@@ -622,6 +633,14 @@ func choose(id: String) -> void :
 		return
 	if id in ["tutorial_previous", "tutorial_next"] and tab == "Tutorial replay":
 		replay_tip += 1 if id == "tutorial_next" else -1
+		refresh()
+		return
+	if id == "pets":
+		toggle("Pets")
+		return
+	if tab=="Pets" and id in ["pet_none","pet_dog","pet_owl"]:
+		if id=="pet_none": world.pets.unequip()
+		else: world.pets.equip(id)
 		refresh()
 		return
 	if id == "appearance":

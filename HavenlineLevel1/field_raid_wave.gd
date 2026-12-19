@@ -491,6 +491,10 @@ func _choose_target(wolf: Wolf) -> void:
 	if exposed and world.player_hp > 0 and _near_attack(wolf, actor.global_position, 9.0):
 		wolf.retarget(actor, "player")
 		return
+	if is_instance_valid(world.get("pets")) and is_instance_valid(world.pets.dog) and world.pets.dog.can_be_targeted() and _near_attack(wolf,world.pets.dog.global_position,world.Pets.catalog.movement.leash):
+		if is_in_camp or not world.field_env.is_inside_camp(world.pets.dog.global_position):
+			wolf.retarget(world.pets.dog,"dog")
+			return
 	var owl = world.owl
 	if is_instance_valid(owl) and owl.has_method("can_be_targeted") and owl.can_be_targeted() and _near_attack(wolf, owl.global_position, 7.2):
 		if is_in_camp or not world.field_env.is_inside_camp(owl.global_position):
@@ -647,6 +651,8 @@ func _can_contact(wolf: Wolf, committed: bool) -> bool:
 		"player":
 			if world.player_hp <= 0 or (world.field_env.is_inside_camp(world.actor.global_position) and not allows_inside_contact(wolf, world.actor.global_position)):
 				return false
+		"dog":
+			if not wolf.target.can_be_targeted(): return false
 		"owl":
 			if not is_instance_valid(world.owl) or not world.owl.can_be_targeted():
 				return false
@@ -678,6 +684,8 @@ func contact(amount: int, wolf: Wolf) -> void:
 	match wolf.aim_role:
 		"player":
 			world._player_hit(amount, wolf)
+		"dog":
+			wolf.target.apply_enemy_contact(wolf,amount)
 		"owl":
 			world.owl.apply_enemy_contact(wolf, amount)
 		"survivor":
