@@ -213,6 +213,8 @@ func toggle(key: String) -> void :
 	active_tab = key
 	list_page = 0
 	tab = key
+	# Keep the paged Camp menu above the Storehouse compass on short covers.
+	sheet.z_index = 1 if key == "Camp" else 0
 	sheet_key = ""
 	sheet.show()
 	refresh()
@@ -330,6 +332,7 @@ func refresh() -> void :
 					if book.offer_open(id): list.append(_entry(offer_copy(id), id))
 			if not world.player_wardrobe.CHARACTERS.is_empty():
 				list.append(_entry("Choose character", "character_open"))
+			list.append(_entry("Camp overview", "overview"))
 		"Gems":
 			title.text = world.plot_purchase.Plots.title(world.plot_purchase.selected_offer)
 			description = world.CampCatalog.LOCKED_COPY + "\n" + world.plot_purchase.message
@@ -557,6 +560,10 @@ func _account_reply(reply: Dictionary) -> void:
 	if reply.result == "linked": _sync_progress()
 
 func choose(id: String) -> void :
+	if id == "overview":
+		dismiss(false)
+		load("res://camp_overview/panel.gd").new().open(self)
+		return
 	if id == "store":
 		dismiss(false)
 		load("res://store/menu.gd").open_store(world)
