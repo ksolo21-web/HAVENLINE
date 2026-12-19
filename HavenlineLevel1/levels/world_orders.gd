@@ -82,6 +82,12 @@ static func initial(level: int) -> Dictionary:
 	state.done = _offsets[level]
 	return state
 
+# Read-only projections may inspect parked campaigns before their first
+# payment. Opening a report must never initialize or advance a saved ledger.
+static func inspect(book) -> Dictionary:
+	if book.world_state.has(KEY): return book.world_state[KEY]
+	return initial(int(book.settlement.level))
+
 static func ledger(book) -> Dictionary:
 	if not book.world_state.has(KEY):
 		book.world_state[KEY] = initial(int(book.settlement.level))
@@ -200,7 +206,7 @@ static func _available(book, carry, kind: String, shelf: bool) -> int:
 	return int(_bin(book,kind,shelf).get(kind,0))
 
 static func stock(book, carry, kind: String) -> int:
-	if kind in ["steel","frame"]: return _stock(ledger(book),kind)
+	if kind in ["steel","frame"]: return _stock(inspect(book),kind)
 	return _available(book,carry,kind,true) + _available(book,carry,kind,false)
 
 static func _take(book, carry, kind: String, count: int) -> void:
@@ -274,16 +280,20 @@ static func produce(book, carry, delta: float) -> bool:
 			book.mission_book().discover(kind)
 	return true
 
-static func objective(book) -> String:
+static func objective(book, show_count := true) -> String:
 	var level := int(book.settlement.level)
-	var state: Dictionary = book.world_state[KEY] if book.world_state.has(KEY) else initial(level)
+	var state := inspect(book)
 	if state.finished: return "World 1 complete"
 	var item := current(level,state)
 	if not item.is_empty(): return "Build · " + item.title
 	for id in _native[level]:
 		if id not in book.build_order: return definition(level).titles()[id]
 	var delivered := deliveries(book.settlement,book.world_state)
-	return "Orders served   %d / %d" % [definition(level).orders_filled(delivered),definition(level).customer_demands()]
+	var filled := definition(level).orders_filled(delivered)
+	var goal := definition(level).customer_demands()
+	# The Camp overview already shows the count in the subtitle.
+	if not show_count: return "Serve customers" if filled < goal else "All orders served"
+	return "Orders served   %d / %d" % [filled, goal]
 
 # The first two workers already have live jobs. Further recruits make the
 # additional passive deliveries from T85, without duplicating those two jobs.
@@ -298,7 +308,7 @@ static func recruits(state: Dictionary) -> int:
 	return crew
 
 static func rates(book, encounters = null) -> Dictionary:
-	var state := ledger(book)
+	var state := inspect(book)
 	var result := {}
 	var base: Dictionary = _production.base_stations_bundles_per_min
 	if book.settlement.rescued and book.settlement.survivor_hp > 0: result.wood = base.forester.wood

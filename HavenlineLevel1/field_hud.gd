@@ -267,6 +267,7 @@ func _process(delta: float) -> void:
 		if is_instance_valid(camp_dock) and camp_dock.world:
 			camp_dock.world._release_field_gestures()
 			if camp_dock.sound_settings_open(): camp_dock.sound_panel.draw_page.call_deferred()
+			if camp_dock.planning_open(): camp_dock.planning_panel.layout.call_deferred()
 		reflow()
 
 func min_touch_canvas() -> float:

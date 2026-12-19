@@ -5,6 +5,10 @@ const Account = preload("res://account/account_session.gd")
 const Replica = preload("res://account/account_replica.gd")
 var camp_tips
 var sound_panel: PopupPanel
+var planning_panel: PopupPanel
+
+func planning_open() -> bool:
+	return is_instance_valid(planning_panel) and planning_panel.visible
 
 func sound_settings_open() -> bool:
 	return is_instance_valid(sound_panel) and sound_panel.visible
@@ -223,6 +227,8 @@ func toggle(key: String) -> void :
 	active_tab = key
 	list_page = 0
 	tab = key
+	# The paged Camp sheet must cover the Storehouse compass on short covers.
+	sheet.z_index = 1 if key == "Camp" else 0
 	sheet_key = ""
 	sheet.show()
 	refresh()
@@ -361,6 +367,7 @@ func refresh() -> void :
 					if book.offer_open(id): list.append(_entry(offer_copy(id), id))
 			if not world.player_wardrobe.CHARACTERS.is_empty():
 				list.append(_entry("Choose character", "character_open"))
+			list.append(_entry("Camp overview", "overview"))
 		"Gems":
 			title.text = world.plot_purchase.Plots.title(world.plot_purchase.selected_offer)
 			description = world.CampCatalog.LOCKED_COPY + "\n" + world.plot_purchase.message
@@ -591,9 +598,13 @@ func _account_reply(reply: Dictionary) -> void:
 	if reply.result == "linked": _sync_progress()
 
 func choose(id: String) -> void :
-	if id == "world_01_works" and world.inventory.campaign and world.inventory.settlement.level >= 11:
+	if id == "overview" or (id == "world_01_works" and world.inventory.campaign and world.inventory.settlement.level >= 11):
+		if planning_open(): return
 		dismiss(false)
-		load("res://levels/world_orders_panel.gd").new().open(self)
+		world._release_field_gestures()
+		var scene = load("res://camp_overview/panel.gd") if id == "overview" else load("res://levels/world_orders_panel.gd")
+		planning_panel = scene.new()
+		planning_panel.open(self)
 		return
 	if id == "store":
 		dismiss(false)
