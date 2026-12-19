@@ -112,7 +112,7 @@ func configure(player:Node3D) -> void:
 
 ## Each external connection is bought separately. A machine-to-counter belt
 ## alone does not replace the unconnected architecture on the house.
-func configure_connections(lanes:Array) -> void:
+func configure_connections(lanes:Array, east_utility:bool=false) -> void:
 	var paid:=false
 	for lane in lanes:
 		if lane in ["wood","stone","meat","planks","blocks","stored_meal","meal_to_store"]:
@@ -123,6 +123,8 @@ func configure_connections(lanes:Array) -> void:
 	hatch_material.set_shader_parameter("food_receiving","meal_to_store" in lanes)
 	hatch_material.set_shader_parameter("food_dispatch","stored_meal" in lanes)
 	hatch_material.set_shader_parameter("cold_dispatch","meat" in lanes)
+	hatch_material.set_shader_parameter("east_utility_wood",east_utility and ("wood" in lanes or "planks" in lanes))
+	hatch_material.set_shader_parameter("east_utility_stone",east_utility and ("stone" in lanes or "blocks" in lanes))
 	if paid==connections_paid:return
 	for key in HATCH_WALLS:
 		parts[key].material_override=hatch_material if paid else null
