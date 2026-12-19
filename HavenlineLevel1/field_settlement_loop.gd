@@ -32,12 +32,16 @@ var completion: Completion
 var press_origin := Vector2.ZERO
 var tap_eligible := false
 var offline_press := false
+var recruits: Array = []
+var tracked_works: Dictionary
+var unclaimed_goals := 0
 var visible_since := INF
 
 func install(host: Node3D) -> void:
 	world = host
 	if world.has_signal("pet_assist"):
 		world.connect("pet_assist", _on_pet_assist)
+	if world.inventory.settlement.level >= 11: _observe_goals()
 	completion = Completion.new()
 	add_child(completion)
 	completion.install(self)
@@ -78,7 +82,31 @@ func install(host: Node3D) -> void:
 func make_customer(choice: String) -> Node3D:
 	return world.survivor.make_customer(choice)
 
+# Every committed order, defence, work payment and goal redemption passes
+# through inventory_changed. Rebind on restore so old banked goals never replay.
+func _observe_goals() -> void:
+	var works_state = world.inventory.world_state.get("world_01_works")
+	if not works_state is Dictionary: return
+	var bank := int(works_state.get("earned_goals",0))
+	if is_same(tracked_works,works_state):
+		for i in maxi(0,bank-unclaimed_goals):
+			load("res://campaign/milestones.gd").progress(world.inventory,"regular")
+	tracked_works = works_state
+	unclaimed_goals = bank
+
 func sync_second_survivor() -> void:
+	var level: int = world.inventory.settlement.level
+	if level >= 11: _observe_goals()
+	if level >= 12 or (world.processors and world.processors.mills): world.processors.sync_mills()
+	if level >= 14 or not recruits.is_empty():
+		var orders = load("res://levels/world_orders.gd")
+		var count: int = orders.recruits(world.inventory.world_state.get(orders.KEY,{})) if level >= 14 else 0
+		while recruits.size() > count: recruits.pop_back().queue_free()
+		while recruits.size() < count:
+			var worker = load("res://campaign/crew_shift.gd").new()
+			add_child(worker)
+			worker.assign(world,recruits.size())
+			recruits.append(worker)
 	var journal: Dictionary = world.inventory.settlement
 	if not world.inventory.complete(Rules.Levels.SECOND_SURVIVOR_KEY) or not journal.has("campaign"): return
 	if journal.campaign.crew2.is_empty(): journal.campaign.crew2 = Rules.SECOND_CREW.duplicate(true)
@@ -109,6 +137,8 @@ func advance(dt: float, present_on_display := false) -> void:
 	world.survivor.advance(dt)
 	if is_instance_valid(second_survivor): second_survivor.advance_hauler(dt)
 	world.context.dispatching = false
+	if not recruits.is_empty() and can_transact():
+		for worker in recruits: worker.work(dt)
 	world.owl.advance(dt)
 	# Existing jobs advance even when nobody is on an apron. A new handoff enters
 	# the hopper after this step, so a late delivery cannot earn a head start.
@@ -143,6 +173,8 @@ func check_completion() -> void:
 		completion.begin()
 
 func _on_pet_assist(_pet_id: String, action: String) -> void:
+	if action == "fight" and world.encounters.raids.clock.phase == "attack":
+		load("res://campaign/records.gd").add(world.inventory,"assists",_pet_id.trim_prefix("pet_"))
 	if action in ["fight","work"]: world.inventory.mission_event("pet_assist")
 
 func mission_conditions() -> Dictionary:
@@ -154,6 +186,8 @@ func mission_conditions() -> Dictionary:
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
 	if world.inventory.has_method("mission_event"):
 		match cue:
+			"conveyor_delivery","worker_delivery":
+				if world.inventory.settlement.level >= 7: load("res://campaign/milestones.gd").progress(world.inventory,"hands_and_belts")
 			"meal_served": world.inventory.mission_event("order", mission_conditions())
 			"survivor_rescued": world.inventory.mission_event("crew")
 			"meal_ready","process_done":
@@ -512,7 +546,14 @@ func serve(order: int) -> bool:
 		var definition := Rules.Levels.current(journal)
 		if definition != null:
 			if journal.level >= 11:
-				load("res://levels/world_orders.gd").finish_trade(world.inventory)
+				var orders = load("res://levels/world_orders.gd")
+				var state: Dictionary = orders.ledger(world.inventory)
+				var trade: String = state.trade
+				orders.finish_trade(world.inventory)
+				if state.trade.is_empty() and trade in ["jerky","contract","caravan"]:
+					var late = load("res://campaign/milestones.gd")
+					late.first(world.inventory.mission_book(),trade)
+					if trade != "jerky": late.progress(world.inventory,"open_road")
 			else:
 				journal.campaign.next_order_in = definition.demand_arrival_s()
 	return commit_receipt("meal_served",world.counter.payment_rest.global_position)
@@ -536,6 +577,7 @@ func next_journal(ordinal: int) -> Dictionary:
 func publish_next_level(ordinal: int, prepared) -> void:
 	var journal: Dictionary = world.last_good.settlement.duplicate(true) if world.persist_requested else next_journal(ordinal)
 	world.inventory.settlement = journal
+	if ordinal >= 11: _observe_goals()
 	world.counter.set_active(false, int(journal.served))
 	world.counter.set_active(true, int(journal.served))
 	announced_finish = false

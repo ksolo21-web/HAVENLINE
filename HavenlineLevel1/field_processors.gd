@@ -31,6 +31,13 @@ const DUST_FAN := [Vector3(-.49,.32,.54),Vector3(.08,.46,.68),Vector3(.49,.26,.3
 const CHIP_FAN := [Vector3(-.38,0,.52),Vector3(-.05,0,.64),Vector3(.34,0,.53),Vector3(.47,0,.20)]
 const HEAD_HOME := Vector3(-.70,1.32,-.14)
 var available := false
+var mills
+
+func sync_mills() -> void:
+	if not mills:
+		mills = load("res://campaign/mills.gd").new()
+		add_child(mills)
+	mills.sync(world.inventory,self)
 
 func setup(host:Node3D) -> void:
 	world=host
@@ -241,6 +248,7 @@ func reservation_bounds() -> Rect2:
 	return bounds
 
 func reserves(at:Vector3) -> bool:
+	if mills and mills.occupied(Vector2(at.x,at.z),.35): return true
 	if not available: return false
 	var p:=Vector2(at.x,at.z)
 	for kind:String in APRONS:
@@ -253,22 +261,30 @@ func constrain_motion(from:Vector3,to:Vector3,radius:float) -> Vector3:
 	var start:=Vector2(from.x,from.z)
 	var end:=Vector2(to.x,to.z)
 	var path:=Rect2(start,Vector2.ZERO).expand(end).grow(.01)
+	# Keep the two ordinary machines first. Reading the current site map
+	# directly avoids constructing three arrays per step on later floors.
 	for kind:String in CENTERS:
 		if not world.inventory.is_machine_owned(kind): continue
 		var box:=_rect(kind,radius)
-		if not path.intersects(box):continue
-		var steps:=maxi(1,ceili(start.distance_to(end)/.15))
-		var delta:=(end-start)/steps
-		var point:=start
-		if box.has_point(point):
-			# Restore an old pose directly into the open aisle in front of the machine.
-			point.y = box.end.y+.004
-		for i in steps:
-			point+=delta
-			if not box.has_point(point):continue
-			var c:=point-box.get_center()
-			var overlap:=box.size*.5-c.abs()
-			if overlap.x<overlap.y:point.x=box.end.x+.001 if c.x>=0 else box.position.x-.001
-			else:point.y=box.end.y+.001 if c.y>=0 else box.position.y-.001
-		end=point
+		if path.intersects(box): end = _slide_past(start,end,box)
+	if mills:
+		for id: String in mills.footprints:
+			var box: Rect2 = mills.footprints[id].grow(radius)
+			if path.intersects(box): end = _slide_past(start,end,box)
 	return Vector3(end.x,to.y,end.y)
+
+func _slide_past(start: Vector2, end: Vector2, box: Rect2) -> Vector2:
+	var steps:=maxi(1,ceili(start.distance_to(end)/.15))
+	var delta:=(end-start)/steps
+	var point:=start
+	if box.has_point(point):
+		# Restore an old pose directly into the open aisle in front of the machine.
+		point.y = box.end.y+.004
+	for i in steps:
+		point+=delta
+		if not box.has_point(point):continue
+		var c:=point-box.get_center()
+		var overlap:=box.size*.5-c.abs()
+		if overlap.x<overlap.y:point.x=box.end.x+.001 if c.x>=0 else box.position.x-.001
+		else:point.y=box.end.y+.001 if c.y>=0 else box.position.y-.001
+	return point
