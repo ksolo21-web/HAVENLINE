@@ -43,7 +43,9 @@ func layout() -> void:
 	if not visible: return
 	var hud = dock.hud
 	var area: Rect2 = hud.dock_pane(hud.hud_pane(hud._safe_rect(), false))
-	size = Vector2i(hud.get_viewport_rect().size.ceil())
+	# Fractional stretch can truncate the embedded window by a physical pixel.
+	# Extend only the backing surface. All controls still use the safe pane.
+	size = Vector2i(hud.get_viewport_rect().size.ceil()) + Vector2i.ONE
 	position = Vector2i.ZERO
 	colors = dock.colors
 	touch = ceilf(hud.min_touch_canvas())
@@ -262,7 +264,7 @@ func build_plan() -> void:
 		"Each plan checks the same pack and storehouse. Nothing is reserved.")
 	for project: Dictionary in current.projects:
 		var group := card()
-		heading(group, project.title, "%d%% paid" % floori(snappedf(project.paid * 100.0, 0.0001)))
+		heading(group, project.title.replace("level-up pad", "level-up\u00a0pad"), "%d%% paid" % floori(snappedf(project.paid * 100.0, 0.0001)))
 		meter(group, project.paid)
 		label(group, "Remaining   ·   " + price(project.due), colors.ink)
 		if project.missing.is_empty():

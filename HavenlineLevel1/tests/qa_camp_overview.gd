@@ -80,6 +80,9 @@ func run() -> void:
 		for mode in ["Light", "Dark"]:
 			hud.apply_aurora(mode)
 			world.access.values.large_ui = mode == "Dark"
+			world._apply_hud_scale()
+			await process_frame
+			hud.reflow()
 			await exercise(mode)
 			await process_frame
 	check(before == world.inventory.snapshot(), "opening and inspecting never spends or changes progress")
@@ -149,7 +152,12 @@ func snap(label: String) -> void:
 	if shots:
 		RenderingServer.force_draw(false)
 		var path := OS.get_environment("CAPTURE_DIR").path_join(label + ".png")
-		check(root.get_texture().get_image().save_png(path) == OK, "captured " + label)
+		var image := root.get_texture().get_image()
+		if not label.ends_with("-Camp"):
+			var x := image.get_width() - 1
+			var y := image.get_height() / 2
+			check(image.get_pixel(x, y) == image.get_pixel(x - 2, y), "right edge covers the field")
+		check(image.save_png(path) == OK, "captured " + label)
 
 func tap_dock(control: Control) -> void:
 	var event := InputEventScreenTouch.new()
@@ -182,7 +190,8 @@ func exercise(mode: String) -> void:
 		tab.pressed.emit()
 		await snap(mode + "-" + tab.text)
 		check(panel.selected == i and panel.body.get_child_count() > 0, "selected " + tab.text)
-		check(panel.scroll.size.y > 0 and panel.page.get_rect().end.x <= panel.size.x + 1, "page fits " + tab.text)
+		var pane: Rect2 = hud.dock_pane(hud.hud_pane(hud._safe_rect(), false))
+		check(panel.scroll.size.y > 0 and pane.encloses(panel.page.get_rect()), "page fits " + tab.text)
 		for button: Button in panel.tabs + [panel.close]:
 			var pixels := button.size * Vector2(root.size) / root.get_visible_rect().size
 			check(minf(pixels.x, pixels.y) + 0.01 >= 48 * hud.display_metrics.physical_density, "48 dp " + button.text)
