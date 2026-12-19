@@ -1,5 +1,5 @@
 extends RefCounted
-## A read model of events already settled by the raid clock and the storehouse.
+## A read model of events already settled by the raid clock.
 ## Never pay, repair, spawn, attribute an unobserved kill, or replay away time.
 const KEY := "camp_journal_v1"
 const LIMIT := 5
@@ -37,12 +37,3 @@ static func finish(inventory, clock, outcome: String) -> void:
 	if not journal.get("raids") is Array: journal.raids = []
 	journal.raids.push_front(raid)
 	if journal.raids.size() > LIMIT: journal.raids.resize(LIMIT)
-
-static func away(inventory, elapsed: int, credited: int, cap: int, delivery: Dictionary) -> void:
-	edit(inventory).away = {"elapsed":elapsed,"credited":credited,"cap":cap,
-		"level":int(inventory.settlement.level),"delivery":delivery.duplicate()}
-
-static func duration(seconds: int) -> String:
-	if seconds < 60: return "%d s" % seconds
-	if seconds < 3600: return "%d min" % (seconds / 60)
-	return "%d h %02d min" % [seconds / 3600,(seconds / 60)%60]

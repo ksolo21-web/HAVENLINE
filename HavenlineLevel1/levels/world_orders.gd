@@ -274,8 +274,6 @@ static func produce(book, carry, delta: float) -> bool:
 		if stock(book,carry,input) < bill[input]: return false
 	for input in bill: _take(book,carry,input,int(bill[input]))
 	state.made[kind] += 1
-	book.mission_event("craft")
-	load("res://campaign/milestones.gd").first(book.mission_book(),kind)
 	if kind == "rubber":
 		book.stored.rubber = int(book.stored.get("rubber",0)) + 1
 		if kind not in book.world_state.get("missions",{}).get("local",{}).get("discoveries",{}):
@@ -386,7 +384,6 @@ static func goal(book, action: String) -> void:
 	if state.goals.get(action,0) > 0:
 		state.goals[action] -= 1
 		state.earned_goals += 1
-		load("res://campaign/milestones.gd").progress(book,"regular")
 
 static func claim_goal(book, carry) -> bool:
 	var state := ledger(book)
@@ -471,14 +468,8 @@ static func finish_trade(book) -> void:
 		state.extra += 1
 		journal.campaign.next_order_in = 0.0
 		return
-	var completed: String = state.trade
 	state.trade = ""
 	var def := definition(int(journal.level))
 	var batches := deliveries(journal,book.world_state)
 	journal.campaign.next_order_in = def.after_delivery(batches,owns(state,"customer_lane_2"))
-	if def.orders_filled(batches) > def.orders_filled(batches-1):
-		goal(book,"order")
-		if completed in ["jerky","caravan","contract"]:
-			load("res://campaign/milestones.gd").first(book.mission_book(),completed)
-		if completed in ["caravan","contract"]:
-			load("res://campaign/milestones.gd").progress(book,"open_road")
+	if def.orders_filled(batches) > def.orders_filled(batches-1): goal(book,"order")
