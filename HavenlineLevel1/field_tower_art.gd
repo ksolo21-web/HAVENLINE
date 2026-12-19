@@ -72,20 +72,24 @@ func fit_cabin(paid: int) -> void:
 	# leaving the firing point, crew and projectile transforms alone.
 	stages[1].add_child(fittings)
 	var tower: Node3D = load("res://assets/field_world/eastern_watchtower.glb").instantiate()
-	_mount(tower,"Trestle",Vector3(1.20,0.82,1.20),0.12)
+	# Recess the front cross brace behind the door. The side uprights
+	# remain outside the cabin, on the two stone footings.
+	_mount(tower,"Trestle",Vector3(1.20,0.82,1.05),Vector3(0,0.12,-0.09))
 	tower.free()
 	if paid == 2:
 		var kit: Node3D = load("res://assets/storage_house/camp_storehouse.glb").instantiate()
-		for plate in ["LeftArmor","RightArmor","BackArmor","FacadeArmor"]:
-			_mount(kit,plate,Vector3(0.57,0.68,0.74),0.10)
+		# Only reinforce the sill below the side and rear openings.
+		for plate in ["LeftArmor","RightArmor","BackArmor"]:
+			_mount(kit,plate,Vector3(0.55,0.28,0.68),Vector3.UP * 0.34)
+		_mount(kit,"FacadeArmor",Vector3(0.56,0.49,0.68),Vector3.UP * 0.29)
 		kit.free()
 
-func _mount(kit: Node3D, part: String, size: Vector3, lift: float) -> void:
+func _mount(kit: Node3D, part: String, size: Vector3, at: Vector3) -> void:
 	var piece: MeshInstance3D = kit.get_node(part)
 	piece.owner = null
 	piece.reparent(fittings,false)
 	piece.scale = size
-	piece.position.y = lift
+	piece.position = at
 	occluders.append(piece)
 	faces.append(piece.mesh.generate_triangle_mesh())
 

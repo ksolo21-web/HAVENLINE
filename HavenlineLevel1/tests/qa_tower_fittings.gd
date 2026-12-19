@@ -40,6 +40,18 @@ func _tower(world, base: Dictionary) -> void:
 			var floor_box := Rect2(box.position.x,box.position.z,box.size.x,box.size.z)
 			check(Tower.FOOTPRINT.encloses(floor_box) and box.position.y>0 and box.end.y<1.42,"inside original cabin and clear of swivel")
 			check(piece.is_visible_in_tree() and piece.get_active_material(0)!=null,"visible finished mesh")
+			if piece.name == &"Trestle":
+				check(box.end.z < 0.70,"front brace stays behind the door")
+			elif piece.name == &"FacadeArmor":
+				# Check actual triangles because the plate mesh straddles the doorway.
+				var face := piece.mesh.generate_triangle_mesh()
+				for x in [-0.32,0.0,0.32]:
+					for y in [0.5,0.8,1.1]:
+						var a := piece.transform.affine_inverse() * Vector3(x,y,1.0)
+						var b := piece.transform.affine_inverse() * Vector3(x,y,0.7)
+						check(face.intersect_segment(a,b).is_empty(),"door clear of plates")
+			else:
+				check(box.end.y < 0.85,"side and back plates end below the windows")
 		var at: Vector3 = tower.position
 		var anchor: Vector3 = art.fittings.global_position
 		tower.position += Vector3.RIGHT
