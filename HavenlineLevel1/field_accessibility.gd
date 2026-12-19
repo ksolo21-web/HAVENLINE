@@ -22,6 +22,7 @@ const CAPTIONED := {
 	"truck_repair": "The truck is repaired",
 	"truck_rebuy": "A replacement truck is ready",
 	"stag_harvest": "The stag falls",
+	"world_complete": "World 1 complete",
 }
 const CAPTIONS := CAPTIONED
 

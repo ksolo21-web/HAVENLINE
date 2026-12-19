@@ -28,6 +28,7 @@ func render(panel, page:int) -> void:
 		var tab:Button = panel.action(CATEGORIES[i],panel.show_page.bind(8+i),category==i)
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tab.set_meta(&"owns_font_scale", true)
 		tab.add_theme_font_size_override("font_size",roundi(panel.font*scale*0.91))
 		tabs.add_child(tab)
 	var scroll := ScrollContainer.new()
@@ -41,11 +42,13 @@ func render(panel, page:int) -> void:
 	scroll.add_child(body)
 	if not item.is_empty() and known.has(item.key):
 		var caption:Label = panel.label_for(item.name+"   ·   From L"+str(int(item.first_level)),true)
+		caption.set_meta(&"owns_font_scale", true)
 		caption.add_theme_font_size_override("font_size",roundi(panel.font*scale*1.2))
 		body.add_child(caption)
 		if item.model and ResourceLoader.exists(item.model):
 			_preview(panel,body,item.model)
 		var copy:Label = panel.label_for(item.description)
+		copy.set_meta(&"owns_font_scale", true)
 		copy.add_theme_font_size_override("font_size",roundi(panel.font*scale))
 		body.add_child(copy)
 		return
@@ -59,6 +62,7 @@ func render(panel, page:int) -> void:
 		button.disabled = not found
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.set_meta(&"owns_font_scale", true)
 		button.add_theme_font_size_override("font_size",roundi(panel.font*scale))
 		body.add_child(button)
 

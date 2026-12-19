@@ -159,6 +159,7 @@ func set_map_focus(active: bool) -> void :
 
 func apply_aurora(mode: String) -> void :
 	aurora = Aurora.palette(mode)
+	health_cue.add_theme_color_override("font_color", aurora.ink if DevicePrefs.values.get("contrast") == "On" else Color("#8c222a"))
 	for panel in [plate, objective] + rail_backs:
 		panel.add_theme_stylebox_override("panel", _skin(aurora.panel, aurora.edge, 14))
 	for label in [chapter, health_text, prompt, overflow] + numbers.values() + outputs.values():
@@ -212,16 +213,17 @@ func set_reduced_motion(enabled: bool) -> void :
 		pulses.clear()
 
 var display_metrics = preload("res://field_hud_display.gd").new()
+const DevicePrefs = preload("res://settings/field_settings.gd")
 var applied_font_scale := 1.0
 var metrics_elapsed := 0.0
 
 func _refresh_display() -> void:
 	display_metrics.read(get_window())
-	if not is_equal_approx(applied_font_scale, display_metrics.font_scale):
+	if not is_equal_approx(applied_font_scale, maxf(display_metrics.font_scale, DevicePrefs.text_factor())):
 		apply_display_fonts()
 
 func apply_display_fonts() -> void:
-	applied_font_scale = display_metrics.font_scale
+	applied_font_scale = maxf(display_metrics.font_scale, DevicePrefs.text_factor())
 	var tree := get_tree()
 	if not tree.node_added.is_connected(_watch_display_font):
 		tree.node_added.connect(_watch_display_font)
@@ -233,6 +235,8 @@ func apply_display_fonts() -> void:
 
 func _watch_display_font(node: Node) -> void:
 	if not (node is Label or node is Button) or not is_ancestor_of(node): return
+	# Controls which lay out their own scaled type must not be enlarged twice.
+	if node.has_meta(&"owns_font_scale"): return
 	var control := node as Control
 	var apply := _scale_display_font.bind(control)
 	if not control.theme_changed.is_connected(apply):
@@ -240,7 +244,7 @@ func _watch_display_font(node: Node) -> void:
 	apply.call_deferred()
 
 func _scale_display_font(control: Control) -> void:
-	if not is_instance_valid(control): return
+	if not is_instance_valid(control) or control.has_meta(&"owns_font_scale"): return
 	var current := control.get_theme_font_size("font_size")
 	var nominal := current
 	if current == int(control.get_meta(&"display_scaled_points", -1)):
@@ -257,11 +261,12 @@ func _process(delta: float) -> void:
 	metrics_elapsed += delta
 	if metrics_elapsed < 0.25: return
 	metrics_elapsed = 0
-	var before := [_safe_rect(), _fold_band(), min_touch_canvas()]
+	var before := [_safe_rect(), _fold_band(), min_touch_canvas(), applied_font_scale]
 	_refresh_display()
-	if before != [_safe_rect(), _fold_band(), min_touch_canvas()]:
+	if before != [_safe_rect(), _fold_band(), min_touch_canvas(), applied_font_scale]:
 		if is_instance_valid(camp_dock) and camp_dock.world:
 			camp_dock.world._release_field_gestures()
+			if camp_dock.sound_settings_open(): camp_dock.sound_panel.draw_page.call_deferred()
 		reflow()
 
 func min_touch_canvas() -> float:
@@ -522,9 +527,8 @@ func _ready() -> void :
 	health_text = _label(15, INK)
 	health_cue = _label(15, Color("#8c222a"))
 	health_cue.name = "HealthCue"
-	health_cue.text = "Return to the hearth to heal"
-	health_cue.accessibility_name = health_cue.text
 	health_cue.hide()
+	refresh_health_cue()
 	threat_text = _label(16, Color("#ffbd9f"))
 	threat_text.text = "Wolves nearby"
 	threat_text.accessibility_name = threat_text.text
@@ -810,11 +814,15 @@ func _place_caption_above_fold(safe: Rect2, touch: float, obstacles: Array) -> b
 	var factor := minf(1.0, (bottom - top) / level_complete_panel.size.y)
 	# At large type, reclaim space from the enlarged caption before hiding it.
 	# The legibility floor is its ordinary 100% size. The controls stay full size.
-	if factor < 1.0 / maxf(1.0, display_metrics.font_scale): return false
+	if factor < 1.0 / maxf(1.0, applied_font_scale): return false
 	level_complete_panel.scale = Vector2.ONE * factor
 	level_complete_panel.position = Vector2(safe.end.x - width * factor, top)
 	return true
 
+
+func refresh_health_cue() -> void:
+	health_cue.text = "Low HP · Heal at hearth" if DevicePrefs.cues() else "Return to the hearth to heal"
+	health_cue.accessibility_name = "Health %d of %d. %s" % [shown_hp, hp_capacity, health_cue.text] if health_cue.visible else ""
 
 func set_health(amount: int, maximum: int) -> void :
 	if not health_text or (amount == shown_hp and maximum == hp_capacity): return
@@ -828,7 +836,7 @@ func set_health(amount: int, maximum: int) -> void :
 	if health_cue:
 		var cue_changed: = health_cue.visible != low
 		health_cue.visible = low
-		health_cue.accessibility_name = "Health %d of %d. Return to the hearth to heal" % [amount, maximum] if low else ""
+		refresh_health_cue()
 		if cue_changed: reflow()
 	for bar in [health_bar, health_trail]: bar.max_value = maximum
 	if health_tween: health_tween.kill()
@@ -843,7 +851,7 @@ func set_health(amount: int, maximum: int) -> void :
 			health_tween.tween_interval(0.18)
 			health_tween.tween_property(health_trail, "value", float(amount), 0.43)
 		if hit_tween: hit_tween.kill()
-		damage_text.text = "−%d" % (before - amount)
+		damage_text.text = ("Hit −%d" if DevicePrefs.cues() else "−%d") % (before - amount)
 		damage_text.accessibility_name = "%d damage received" % (before - amount)
 		damage_text.size = damage_text.get_minimum_size()
 		damage_text.modulate.a = 1.0
@@ -871,6 +879,7 @@ func set_camp_entry(active: bool) -> void :
 
 func set_threat(nearby: bool, attacking: = false) -> void :
 	var warning: = "Wolf attacking" if attacking else "Wolves nearby"
+	if DevicePrefs.cues(): warning = "Attack!" if attacking else "Threat nearby"
 	var changed: = nearby_threat != nearby or (threat_text and threat_text.text != warning)
 	nearby_threat = nearby
 	if threat_text:

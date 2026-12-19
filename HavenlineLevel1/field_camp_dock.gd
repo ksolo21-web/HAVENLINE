@@ -4,6 +4,11 @@ extends Control
 const Account = preload("res://account/account_session.gd")
 const Replica = preload("res://account/account_replica.gd")
 var camp_tips
+var sound_panel: PopupPanel
+
+func sound_settings_open() -> bool:
+	return is_instance_valid(sound_panel) and sound_panel.visible
+
 var account_notice := ""
 var replica
 const P = preload("res://field_progression.gd")
@@ -300,6 +305,7 @@ func refresh() -> void :
 			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
 			var date := str(ProjectSettings.get_setting("havenline/build/date", ""))
 			description = "build %s · %s" % [commit,date] if commit.length() == 7 and date.length() == 10 else "build dev"
+			list.append(_entry("Sound & accessibility","sound_settings"))
 			list.append(_entry("HUD size  ·  " + ("Large" if world.access.values.large_ui else "Standard"), "access:large_ui"))
 			list.append(_entry("Reduced motion  ·  " + ("On" if world.access.values.reduced_motion else "Off"), "access:reduced_motion"))
 			list.append(_entry("Gameplay captions  ·  " + ("On" if world.access.values.captions else "Off"), "access:captions"))
@@ -591,6 +597,13 @@ func choose(id: String) -> void :
 	if id == "store":
 		dismiss(false)
 		load("res://store/menu.gd").open_store(world)
+		return
+	if id == "sound_settings":
+		if sound_settings_open(): return
+		dismiss(false)
+		world._release_field_gestures()
+		sound_panel = load("res://settings/settings_panel.gd").new()
+		sound_panel.open(self)
 		return
 	if id == "Missions":
 		dismiss(false)

@@ -122,6 +122,7 @@ func present(tip:Dictionary,phase:String) -> void:
 	card.text = tip.title+"   ·   Tap to dismiss\n"+tip.text
 	card.add_theme_font_override("font",Face)
 	var points := 22 if dock.world.access.values.large_ui else 20
+	card.set_meta(&"owns_font_scale", true)
 	card.add_theme_font_size_override("font_size",roundi(points * dock.hud.applied_font_scale))
 	mode = dock.world.access.appearance
 	Aurora.button(card,dock.colors)

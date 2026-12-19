@@ -31,12 +31,14 @@ func _ready() -> void:
 	add_child(repair)
 	repair.hide()
 	get_viewport().size_changed.connect(_reflow)
+	notice.minimum_size_changed.connect(_reflow, CONNECT_DEFERRED)
 
 func _reflow() -> void:
 	var hud = get_parent()
 	var safe: Rect2 = hud._safe_rect()
-	var banner_width := minf(safe.size.x - 36., 300.)
-	panel.size = Vector2(banner_width, 36.)
+	var minimum := notice.get_minimum_size()
+	var banner_width := minf(safe.size.x - 36., maxf(300., minimum.x + 12.))
+	panel.size = Vector2(banner_width, maxf(36., minimum.y + 4.))
 	var ticket_bottom: float = hud.objective.position.y + hud.objective.size.y
 	panel.position = Vector2(safe.position.x, maxf(ticket_bottom + 61., safe.position.y + 177.))
 	notice.size = panel.size
@@ -63,9 +65,9 @@ func handle_touch(event: InputEvent) -> bool:
 
 func display(text: String, repair_text: String, can_repair: bool) -> void:
 	if notice.text != text or repair.visible == repair_text.is_empty():
-		_reflow()
-	if notice.text != text:
 		notice.text = text
+		notice.accessibility_name = text
+		_reflow()
 	panel.visible = not text.is_empty()
 	repair.text = repair_text
 	repair.accessibility_name = repair_text
