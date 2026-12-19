@@ -14,6 +14,8 @@ var crew: Node3D
 var viewer: Camera3D
 var raised := 0.0
 var stages: Array[Node3D] = []
+var fitting_stage := 0
+var fittings: Node3D
 var occluders: Array[MeshInstance3D] = []
 var guard_occluders: Array[MeshInstance3D] = []
 var faces: Array[TriangleMesh] = []
@@ -53,6 +55,39 @@ func _ready() -> void:
 	player_marker.hide()
 	add_child(player_marker)
 	set_build_progress(raised)
+
+func fit_cabin(paid: int) -> void:
+	if paid == fitting_stage: return
+	if fittings:
+		var count := fittings.get_child_count()
+		occluders.resize(occluders.size() - count)
+		faces.resize(faces.size() - count)
+		fittings.free()
+		fittings = null
+	fitting_stage = paid
+	if paid == 0: return
+	fittings = Node3D.new()
+	fittings.name = "TowerFittings"
+	# The braces sit below the swivel. Inherit cabin raising and visibility,
+	# leaving the firing point, crew and projectile transforms alone.
+	stages[1].add_child(fittings)
+	var tower: Node3D = load("res://assets/field_world/eastern_watchtower.glb").instantiate()
+	_mount(tower,"Trestle",Vector3(1.20,0.82,1.20),0.12)
+	tower.free()
+	if paid == 2:
+		var kit: Node3D = load("res://assets/storage_house/camp_storehouse.glb").instantiate()
+		for plate in ["LeftArmor","RightArmor","BackArmor","FacadeArmor"]:
+			_mount(kit,plate,Vector3(0.57,0.68,0.74),0.10)
+		kit.free()
+
+func _mount(kit: Node3D, part: String, size: Vector3, lift: float) -> void:
+	var piece: MeshInstance3D = kit.get_node(part)
+	piece.owner = null
+	piece.reparent(fittings,false)
+	piece.scale = size
+	piece.position.y = lift
+	occluders.append(piece)
+	faces.append(piece.mesh.generate_triangle_mesh())
 
 func set_build_progress(value: float) -> void:
 	raised = clampf(value,0.,1.)

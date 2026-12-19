@@ -36,6 +36,17 @@ func setup(host: Node3D) -> void:
 		art.viewer=world.camera
 		add_child(art)
 		art.hide()
+		if last_campaign_level >= 15: sync_fittings()
+
+func sync_fittings() -> void:
+	if not art: return
+	# These two physical work receipts do not buy the separate tower_L2 rank.
+	var paid := 0
+	if world.inventory.settlement.level >= 15:
+		if world.inventory.work_owned("tower_tier_2_fittings"): paid = 2
+		elif world.inventory.work_owned("tower_tier_2_fittings_step1"): paid = 1
+	art.fit_cabin(paid)
+
 
 ## Built watchtower tier. 0 in the ledger means the paid tower is tier 1 (spec §1 R4).
 ## L10's +0.5 m is applied in tower_stats, not by bumping the tier (spec §1 A7 / Q3).
