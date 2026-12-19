@@ -235,6 +235,7 @@ static func planner(world) -> Dictionary:
 		var level := int(j.level)
 		var definition := Orders.definition(level)
 		summary = {"objective": Orders.objective(book, false), "finished": book.works_finished(),
+			"fuel_paused": Orders.inspect(book).recipe == "rubber",
 			"served": definition.orders_filled(Orders.deliveries(j, book.world_state)),
 			"goal": definition.customer_demands()}
 	for id: String in book.costs:

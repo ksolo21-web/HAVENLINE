@@ -250,7 +250,10 @@ func production() -> void:
 		summary("Build cooker", "No workshops yet", "Open Build to see your next projects.")
 	else:
 		var blocked := "1 blocked belt" if current.blocked == 1 else "%d blocked belts" % current.blocked
-		summary("Build saw bench", "%d of %d workshops running" % [current.running, n],
+		var caption := "%d of %d workshops running" % [current.running, n]
+		if not current.get("recipes", []).is_empty():
+			caption = "%d of %d base workshops running" % [current.running, n]
+		summary("Build saw bench", caption,
 			"%d low on supplies   ·   %s" % [current.low, blocked])
 	for station: Dictionary in current.stations:
 		var group := card()
@@ -346,4 +349,7 @@ func build_plan() -> void:
 		for kind: String in project.missing:
 			var shortfall := {kind: project.missing[kind]}
 			var amount := bundles(shortfall) if work else price(shortfall)
-			label(group, "Need %s   ·   %s" % [amount, Report.SOURCES[kind]], colors.muted, 0.94)
+			var hint: String = Report.SOURCES[kind]
+			if kind == "fuel" and late.get("fuel_paused", false):
+				hint = "Stop Rubber in Work orders to resume fuel production."
+			label(group, "Need %s   ·   %s" % [amount, hint], colors.muted, 0.94)

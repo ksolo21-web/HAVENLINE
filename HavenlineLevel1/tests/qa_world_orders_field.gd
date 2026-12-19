@@ -7,6 +7,9 @@ const OrdersPanel = preload("res://levels/world_orders_panel.gd")
 const Report = preload("res://camp_overview/report.gd")
 const Grants = preload("res://field_level_complete_grants.gd")
 
+class Display extends "res://field_hud_display.gd":
+	func read(_window: Window) -> void: pass
+
 func reload_book() -> void:
 	check(book.restore(book.snapshot()),"restore in place")
 
@@ -157,6 +160,21 @@ func verify_report(world, level: int) -> void:
 
 func open_report(world, level: int) -> void:
 	var dock = world.opening_hud.camp_dock
+	var hud = world.opening_hud
+	var metrics := Display.new()
+	hud.display_metrics = metrics
+	metrics.mobile = true
+	# Exercise each late milestone with a different phone pane.
+	var spec: Array = {11:[948,1048,342], 27:[1080,2520,422], 41:[1968,2184,368], 50:[1080,2520,400]}[level]
+	root.size = Vector2i(spec[0], spec[1])
+	metrics.font_scale = 1.30 if level == 41 else 1.0
+	metrics.safe = Rect2(Vector2.ZERO, Vector2(root.size))
+	metrics.density = float(spec[2]) / 160.0
+	metrics.physical_density = metrics.density
+	metrics.foldable = level in [27,41]
+	await process_frame
+	hud._refresh_display()
+	hud.reflow()
 	var before := book.snapshot().duplicate(true)
 	dock.choose("overview")
 	var view = dock.planning_panel
@@ -168,9 +186,11 @@ func open_report(world, level: int) -> void:
 		check(Orders.select(book,"rubber"), "start rubber")
 		view.refresh()
 		check(view.current.refinery.has("hint") and view.current.recipes[0].selected, "rubber pauses fuel")
+		check(Report.planner(world).campaign.fuel_paused, "fuel shortage guidance respects rubber selection")
 		Orders.select(book,previous)
 		view.refresh()
 		check(not view.current.refinery.has("hint"), "fuel resumes when rubber stops")
+		check(not Report.planner(world).campaign.fuel_paused, "automatic fuel guidance restored")
 	tap(view,view.tabs[2])
 	for i in 4: await process_frame
 	check(view.selected == 2 and view.current.campaign.has("goal"), "touch selects Build")
@@ -186,5 +206,15 @@ func open_report(world, level: int) -> void:
 	tap(view, link)
 	for i in 3: await process_frame
 	check(dock.planning_panel is OrdersPanel and dock.planning_panel.visible and not is_instance_valid(view), "overview opens real Work orders")
+	var columns := 0
+	var area: Rect2 = dock.planning_panel.scroll.get_global_rect()
+	check(area.size.x >= dock.planning_panel.rows.size.x, "table fits work order pane")
+	for label: Label in dock.planning_panel.rows.find_children("*", "Label", true, false):
+		if label.text in ["Material","Due","Have","Stored","Per min"]:
+			columns += 1
+			var cell := label.get_global_rect()
+			check(cell.position.x >= area.position.x and cell.end.x <= area.end.x, "column within pane " + label.text)
+			check(label.get_line_count() == 1, "order column fits " + label.text)
+	check(columns == 6, "payment and income columns present")
 	dock.planning_panel.hide()
 	await process_frame

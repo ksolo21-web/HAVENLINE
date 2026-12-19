@@ -65,21 +65,29 @@ func _text(copy: String, heading := false, parent: Control = rows) -> Label:
 	return line
 
 func _columns(parent: Control, kind: String, due: String, stock: String, heading := false) -> void:
-	var row := HBoxContainer.new()
-	parent.add_child(row)
-	_text(kind,heading,row).size_flags_stretch_ratio = 1.4
-	for value in [due,stock]:
-		var line := _text(value,heading,row)
+	# Measure numeric columns across the whole table, leaving spare width
+	# for material names. Neither a number nor its unit should split.
+	var values := [kind, due, stock]
+	for column in values.size():
+		# Column labels follow the player's text scale. Reserve the extra
+		# section-title emphasis for the headings above each table.
+		var line := _text(values[column],false,parent)
+		if heading: line.add_theme_color_override("font_color", colors.accent)
+		if column == 0: continue
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.size_flags_horizontal = Control.SIZE_FILL
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-func _table() -> VBoxContainer:
+func _table() -> GridContainer:
 	var card := PanelContainer.new()
 	var face := Aurora.face(colors.surface,colors.edge)
 	face.set_content_margin_all(point_size*0.5)
 	card.add_theme_stylebox_override("panel",face)
 	rows.add_child(card)
-	var table := VBoxContainer.new()
-	table.add_theme_constant_override("separation",roundi(point_size*0.32))
+	var table := GridContainer.new()
+	table.columns = 3
+	table.add_theme_constant_override("h_separation",roundi(point_size*0.45))
+	table.add_theme_constant_override("v_separation",roundi(point_size*0.32))
 	card.add_child(table)
 	return table
 
@@ -127,7 +135,7 @@ func _refresh() -> void:
 		_text(item.title,true)
 		_text("Pay in bundles from your pack and storehouse.")
 		var table := _table()
-		_columns(table,"Material","Left to pay","Available",true)
+		_columns(table,"Material","Due","Have",true)
 		var remaining := Orders.due(level,state)
 		var payable := false
 		for kind in remaining:
