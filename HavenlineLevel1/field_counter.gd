@@ -539,7 +539,7 @@ func _prepare_sale(order: Dictionary) -> void :
 	if jerky: world._sync_smokehouse()
 	for kind: String in Market.PRODUCTS:
 		for slot in int(order.goods.get(kind, 0)):
-			var staged: Dictionary = feed.runs[sold + slot] if kind == "meal" and feed else {}
+			var staged: Dictionary = feed.runs[sold + slot] if kind == "meal" and feed and not feed.receiver else {}
 			var item: Node3D = world.smokehouse.portion() if jerky and kind == "meal" else Art.make(kind)
 			item.set_meta("buyer_stack", stack_height)
 			stack_height += Art.unit_extents(kind).y
@@ -548,6 +548,8 @@ func _prepare_sale(order: Dictionary) -> void :
 			item.global_position = stock_position(kind, slot) if staged.is_empty() else staged.position
 			if not staged.is_empty():
 				item.global_rotation.y = staged.yaw
+			elif kind == "meal" and feed and feed.receiver:
+				item.rotation.y = -PI * 0.5
 			sale_goods.append({"source": item.global_position, "item": item, "staged": not staged.is_empty()})
 			if kind == "meal" and meal == null: meal = item
 
@@ -653,7 +655,7 @@ func show_goods(journal: Dictionary) -> void :
 			var rank: = posmod(index - sold, capacity) if belt_stock else index
 			var visible_piece: = rank < count and index < capacity
 			if visible_piece:
-				var staged: Dictionary = feed.runs.get(sold + rank, {}) if belt_stock else {}
+				var staged: Dictionary = feed.runs.get(sold + rank, {}) if belt_stock and not wide else {}
 				if not staged.is_empty():
 					piece.global_position = staged.position
 					piece.global_rotation.y = staged.yaw
@@ -682,7 +684,7 @@ func advance(dt: float) -> void :
 	_walk_queue(dt)
 	var feed = _serving_feed()
 	var journal: Dictionary = world.inventory.settlement
-	if feed:
+	if feed and not feed.receiver:
 		var belts = world.settlement_loop.conveyors
 		feed.step(journal.market.sold.meal, journal.counter_stock, dt, belts.SPEED, not queue.is_empty())
 	if sale_order != 0:
