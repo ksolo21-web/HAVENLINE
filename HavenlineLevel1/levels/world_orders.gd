@@ -82,6 +82,13 @@ static func initial(level: int) -> Dictionary:
 	state.done = _offsets[level]
 	return state
 
+# Start the bank on admission, even when the player closes the game before
+# opening Build or collecting a receipt.
+static func admission() -> Dictionary:
+	var state := initial(FIRST)
+	roll_day(state)
+	return state
+
 # Read-only projections may inspect parked campaigns before their first
 # payment. Opening a report must never initialize or advance a saved ledger.
 static func inspect(book) -> Dictionary:
@@ -340,13 +347,18 @@ static func _issue(book, state: Dictionary, kind: String, amount: int) -> int:
 	book.stored[kind] = int(book.stored.get(kind,0)) + amount
 	return amount
 
+static func offline_hours(book) -> int:
+	_load()
+	var upgrade: Dictionary = _production.cap_upgrade
+	if book.settlement.level >= upgrade.level and book.work_owned(upgrade.item_id):
+		return int(upgrade.cap_h)
+	return int(_production.base_cap_h)
+
 static func station_output(book, seconds: float, offline: bool, encounters = null) -> bool:
 	if seconds <= 0 or not book.campaign or book.settlement.level < FIRST: return false
 	var state := ledger(book)
 	if offline:
-		var upgrade: Dictionary = _production.cap_upgrade
-		var hours := int(upgrade.cap_h if owns(state,upgrade.item_id) else _production.base_cap_h)
-		seconds = minf(seconds,3600.0 * hours) * float(_production.active_rate_multiplier)
+		seconds = minf(seconds,3600.0 * offline_hours(book)) * float(_production.active_rate_multiplier)
 	var produced := 0
 	var output := rates(book,encounters)
 	for kind in output:
@@ -365,9 +377,10 @@ static func truck_yield(book, kind: String, base: int) -> int:
 	return count
 
 # UTC day numbers make time-zone changes and backward device clocks harmless.
-static func roll_day(state: Dictionary, unix := Time.get_unix_time_from_system()) -> void:
+static func roll_day(state: Dictionary, unix := Time.get_unix_time_from_system()) -> bool:
+	_load()
 	var today := floori(unix/86400.0)
-	if today <= state.day: return
+	if today <= state.day: return false
 	var days := int(today - state.day) if state.day > 0 else 1
 	var room := int(_daily.bank_goals) - int(state.earned_goals)
 	for count in state.goals.values(): room -= int(count)
@@ -377,6 +390,7 @@ static func roll_day(state: Dictionary, unix := Time.get_unix_time_from_system()
 				state.goals[action] += 1
 				room -= 1
 	state.day = today
+	return true
 
 static func goal(book, action: String) -> void:
 	var state := ledger(book)

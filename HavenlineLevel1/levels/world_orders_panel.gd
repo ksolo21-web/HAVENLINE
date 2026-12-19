@@ -13,6 +13,13 @@ var scroll := ScrollContainer.new()
 var touch: float
 var point_size: int
 var feedback := ""
+var page := Orders.KEY
+var last_bank: Array = []
+const GOALS := {
+	"work":["Build", "Finish a work order."],
+	"order":["Serve", "Fill a complete customer order."],
+	"raid":["Defend", "Repel a raid without a breach."],
+}
 
 func open(host) -> void:
 	dock = host
@@ -38,6 +45,11 @@ func open(host) -> void:
 	rows.add_theme_constant_override("separation",10)
 	popup(Rect2i(host.hud.dock_pane(host.hud._safe_rect())))
 	host.hud.get_viewport().size_changed.connect(layout,CONNECT_DEFERRED)
+	# A delivery, a defence or UTC rollover can happen with the page open.
+	var clock := Timer.new()
+	add_child(clock)
+	clock.timeout.connect(_update_bank)
+	clock.start(1.0)
 	layout()
 
 func layout() -> void:
@@ -121,15 +133,23 @@ func _refresh() -> void:
 		child.queue_free()
 	var title := Orders.Cards.goal(level)
 	if title.is_empty(): title = definition.goal().replace("_"," ")
-	_text("Level %d   ·   %s" % [level,title],true,header)
+	var heading: String = {"daily_goals":"Daily goals", "away_report":"While you were away"}.get(page,"Level %d   ·   %s" % [level,title])
+	_text(heading,true,header)
 	_action("Camp",hide,false,header).custom_minimum_size.x = maxf(touch*1.5,point_size*4.0)
+	if Orders.roll_day(state): world._checkpoint_lifecycle()
+	if page == "daily_goals":
+		_daily(state)
+		_fit_report.call_deferred()
+		return
+	var away: Dictionary = world.get_meta("away_report",{})
+	if page == "away_report" and not away.is_empty():
+		_return_report(away)
+		_fit_report.call_deferred()
+		return
 	_text("%d / %d orders served" % [definition.orders_filled(served),definition.customer_demands()])
 	if not feedback.is_empty(): _text(feedback)
-	var away: Dictionary = world.get_meta("work_order_output",{})
-	if not away.is_empty():
-		var supplies := PackedStringArray()
-		for kind in away: supplies.append("%d %s" % [away[kind],String(kind).replace("_"," ")])
-		_text("Last time away · " + ", ".join(supplies))
+	_action("Daily goals   ·   %d ready" % state.earned_goals,_switch.bind("daily_goals"))
+	if not away.is_empty(): _action("While you were away",_switch.bind("away_report"))
 	var item := Orders.current(level,state)
 	if not item.is_empty():
 		_text(item.title,true)
@@ -169,13 +189,11 @@ func _refresh() -> void:
 			_text("%s   ·   %d in stock   ·   %s" % [kind.capitalize(),Orders.stock(book,world.carry,kind)," + ".join(inputs)])
 			var active: bool = state.recipe == kind
 			_action(("Stop " if active else "Make ") + kind,_select.bind("" if active else kind),active)
-	Orders.roll_day(state)
-	_text("Daily goals",true)
-	_text("Finish a work order, serve a full order or repel a raid without a breach. Up to three days carry over.")
-	_text("Work orders  %d     Sales  %d     Defences  %d" % [state.goals.work,state.goals.order,state.goals.raid])
-	if state.earned_goals > 0:
-		_text("Each claim supplies up to five minutes of timber and stone toward an open bill.")
-		_action("Claim materials  ·  %d" % state.earned_goals, _claim,true)
+	if book.work_owned("smokehouse"):
+		_text("Smokehouse   ·   Jerky",true)
+		_text("Beyond the east gate. Cooked meat becomes jerky for customers who order it.")
+	elif level == 11:
+		_text("Pay here for all three stages. The smokehouse beyond the east gate prepares jerky.")
 	_text("Storehouse income",true)
 	var crew := Orders.recruits(state)
 	if crew > 0: _text("Gathering crew   ·   %d recruits delivering wood, stone and meat" % crew if crew > 1 else "One recruit delivering wood, stone and meat")
@@ -184,13 +202,103 @@ func _refresh() -> void:
 	_columns(income,"Material","Stored","Per min",true)
 	for kind in rates:
 		_columns(income,String(kind).capitalize(),str(book.stored[kind]),"%.2f" % rates[kind])
-	_text("Half rate while away · %d hours maximum" % (12 if book.work_owned("storehouse_upgrade") else 8))
+	_text("Half rate while away · %d hours maximum" % Orders.offline_hours(book))
 	_action("Refresh balances",_refresh)
+
+func _fit_report() -> void:
+	if not visible or page == Orders.KEY: return
+	var safe: Rect2 = dock.hud.dock_pane(dock.hud.hud_pane(dock.hud._safe_rect(), false))
+	var content := header.get_combined_minimum_size().y + rows.get_combined_minimum_size().y
+	size.y = mini(int(safe.size.y),ceili(content+48))
+	position.y = roundi(safe.get_center().y - size.y*0.5)
+
+func _switch(next: String) -> void:
+	page = next
+	feedback = ""
+	scroll.scroll_vertical = 0
+	layout()
+
+func _card() -> VBoxContainer:
+	var frame := PanelContainer.new()
+	var face := Aurora.face(colors.surface, colors.edge)
+	face.set_content_margin_all(point_size * 0.55)
+	frame.add_theme_stylebox_override("panel",face)
+	rows.add_child(frame)
+	var body := VBoxContainer.new()
+	frame.add_child(body)
+	return body
+
+func _bank_view(state: Dictionary) -> Array:
+	return [state.day, state.earned_goals, state.goals.work, state.goals.order, state.goals.raid, state.done, state.trade]
+
+func _update_bank() -> void:
+	if page != "daily_goals" or not visible or gestures.pointer >= 0: return
+	var state := Orders.inspect(world.inventory)
+	if _bank_view(state) == last_bank and floori(Time.get_unix_time_from_system()/86400.0) <= state.day: return
+	var offset := scroll.scroll_vertical
+	_refresh()
+	scroll.set_deferred("scroll_vertical",offset)
+
+func _daily(state: Dictionary) -> void:
+	last_bank = _bank_view(state)
+	var work := Orders.current(world.inventory.settlement.level,state)
+	var total := int(state.earned_goals)
+	for kind in GOALS: total += int(state.goals[kind])
+	_text("3-day bank   ·   %d / 9 goals" % total,true)
+	_text("One of each goal arrives daily at midnight UTC. Completed goals stay banked until claimed.")
+	for kind in GOALS:
+		var card := _card()
+		var available := int(state.goals[kind])
+		if not available:
+			_text(GOALS[kind][0] + "   ·   No open goal", true, card)
+			continue
+		_text("%s   ·   %d available" % [GOALS[kind][0], available], true, card)
+		var line: String = GOALS[kind][1]
+		if kind == "work" and not work.is_empty():
+			line = "Complete " + work.title + "."
+		if kind == "order" and state.trade == "jerky":
+			line = "Serve the full jerky order at the counter."
+		_text(line, false, card)
+	_text("%d rewards ready" % state.earned_goals if state.earned_goals != 1 else "1 reward ready",true)
+	_text("Each reward covers up to 5 minutes of gathering wood and stone for the current work order.")
+	if not feedback.is_empty(): _text(feedback)
+	if state.earned_goals > 0:
+		_action("Claim one reward",_claim,true).disabled = not world.settlement_loop.can_transact()
+	_action("Work orders",_switch.bind(Orders.KEY))
+
+static func _duration(seconds: int) -> String:
+	if seconds >= 86400 and seconds % 86400 == 0: return "%d days" % (seconds / 86400) if seconds > 86400 else "1 day"
+	if seconds >= 86400: return "%d d %d h" % [seconds / 86400, (seconds / 3600) % 24]
+	if seconds < 60: return "%d s" % seconds
+	if seconds % 3600 == 0: return "%d h" % (seconds / 3600)
+	if seconds < 3600: return "%d min" % (seconds / 60)
+	return "%d h %02d min" % [seconds / 3600, (seconds / 60) % 60]
+
+func _return_report(report: Dictionary) -> void:
+	_text("Away for " + _duration(report.elapsed),true)
+	_text("Stations worked at half speed for %s." % _duration(report.credited))
+	if report.elapsed >= report.limit:
+		_text("Reached the %d-hour production cap." % (report.limit / 3600))
+	var card := _card()
+	_text("Added to your storehouse",true,card)
+	for kind in report.delivery:
+		var row := HBoxContainer.new()
+		card.add_child(row)
+		_text(String(kind).capitalize(),false,row)
+		_text("+%d" % report.delivery[kind],true,row).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_text("Raids and construction paused while you were away.")
+	_action("Daily goals",_switch.bind("daily_goals"),true)
+	_action("Work orders",_switch.bind(Orders.KEY))
 
 func _claim() -> void:
 	if not world.settlement_loop.can_transact(): return
+	var before: Dictionary = world.inventory.stored.duplicate()
 	if Orders.claim_goal(world.inventory, world.carry):
-		feedback = "Materials added to the storehouse."
+		var added := PackedStringArray()
+		for kind in ["wood","stone"]:
+			var amount := int(world.inventory.stored[kind]) - int(before[kind])
+			if amount > 0: added.append("%d %s" % [amount, kind])
+		feedback = "Stored " + " and ".join(added) + "."
 		_commit()
 	else:
 		feedback = "Your current timber and stone needs are covered."
@@ -200,6 +308,8 @@ func _fund(id: String) -> void:
 	if world.settlement_loop.can_transact() and Orders.fund(world.inventory,world.carry,id):
 		var item := Orders.current(int(world.inventory.settlement.level),Orders.ledger(world.inventory))
 		feedback = "Partial payment saved." if item.get("id") == id else "Work order complete."
+		if item.get("id") != id and id.begins_with("smokehouse"):
+			feedback = "Smokehouse ready." if id == "smokehouse" else "Smokehouse stage %s of 3 paid." % id.right(1)
 		scroll.scroll_vertical = 0
 		_commit()
 	else:

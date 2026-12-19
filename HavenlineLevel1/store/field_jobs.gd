@@ -7,7 +7,7 @@ const STATIONS := {"wood":"saw_bench", "stone":"quarry_drill", "meat":"camp_cook
 
 static func away_cap(book) -> int:
 	if book.settlement.level < 11: return 0
-	return 3600 * (12 if "storehouse_upgrade" in book.build_order or (book.settlement.level >= 21 and book.work_owned("storehouse_upgrade")) else 8)
+	return 3600 * load("res://levels/world_orders.gd").offline_hours(book)
 
 static func depart(world) -> void:
 	if not world.field_ready or world.persist_blocked or away_cap(world.inventory) == 0: return
@@ -15,29 +15,45 @@ static func depart(world) -> void:
 	if data.away_since == 0: data.away_since = int(Time.get_unix_time_from_system())
 	world.inventory.world_state[Service.KEY] = data
 
-static func arrive(world) -> void:
+# Settle the interval once, before presenting the receipt. Closing a report
+# or reopening Build never issues stock. A non-positive interval is consumed too.
+static func arrive(world, now := int(Time.get_unix_time_from_system())) -> void:
+	if world.inventory.settlement.level < 11 or world.persist_blocked: return
+	var works = load("res://levels/world_orders.gd")
 	var data: Dictionary = world.inventory.world_state.get(Service.KEY,{})
-	if data.get("away_since",0) <= 0: return
-	var seconds := clampi(int(Time.get_unix_time_from_system()) - int(data.away_since),0,away_cap(world.inventory))
+	var departed := int(data.get("away_since",0))
+	# New L11 admissions already have a goal bank. Parked preview saves do
+	# not. Opening one must not commit it to a new work-order sequence.
+	if departed <= 0:
+		if world.inventory.world_state.has(works.KEY) and works.roll_day(works.ledger(world.inventory), now):
+			world._checkpoint_lifecycle()
+		return
+	var elapsed := now - departed
+	var limit := away_cap(world.inventory)
+	var seconds := clampi(elapsed,0,limit)
 	data.away_since = 0
+	world.set_meta("away_report",{})
+	world.set_meta("offline_work",{})
 	if seconds > 0:
+		works.roll_day(works.ledger(world.inventory), now)
 		var pending := {}
 		for kind in STATIONS:
 			var book = world.inventory
 			if book.settlement.hoppers[kind] > 0 and world.settlement_loop._running(kind):
 				pending[kind] = {"seconds":seconds, "funded":book.settlement.hoppers[kind], "output":output(book.settlement,kind)}
 		world.set_meta("offline_work",pending)
-		if world.inventory.settlement.level >= 11:
-			var works = load("res://levels/world_orders.gd")
-			var before: Dictionary = world.inventory.stored.duplicate()
-			works.station_output(world.inventory,seconds,true,world.encounters)
-			var delivery := {}
-			for kind in before:
-				var increase := int(world.inventory.stored[kind]) - int(before[kind])
-				if increase > 0: delivery[kind] = increase
-			world.set_meta("work_order_output",delivery)
+		var before: Dictionary = world.inventory.stored.duplicate()
+		works.station_output(world.inventory,seconds,true,world.encounters)
+		var delivery := {}
+		for kind in before:
+			var increase := int(world.inventory.stored[kind]) - int(before[kind])
+			if increase > 0: delivery[kind] = increase
+		if not delivery.is_empty():
+			var report := {"elapsed":elapsed,"credited":seconds,"limit":limit,"delivery":delivery}
+			world.set_meta("away_report",report)
 			world.carry.sync()
-			world._checkpoint_lifecycle()
+			world.opening_hud.camp_dock.show_return.call_deferred(report)
+	world._checkpoint_lifecycle()
 
 static func output(journal: Dictionary, kind: String) -> int:
 	return int(journal.cooked if kind == "meat" else journal["processed_"+kind])

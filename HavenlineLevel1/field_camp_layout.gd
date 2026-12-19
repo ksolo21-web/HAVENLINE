@@ -798,8 +798,13 @@ func restore(data: Variant, saved_kitchen_site: Variant = null) -> bool:
 	layout_changed.emit()
 	return true
 
+func set_smokehouse(site: Rect2) -> void:
+	world.field_env.smokehouse_site = site
+	_invalidate_routes()
+
 func obstacles() -> Array[Rect2]:
 	var bodies:Array[Rect2] = []
+	if world.field_env.smokehouse_site.has_area(): bodies.append(world.field_env.smokehouse_site)
 	for id:String in NAMES:
 		if owned(id): bodies.append(footprint(id,center(id)))
 	return bodies

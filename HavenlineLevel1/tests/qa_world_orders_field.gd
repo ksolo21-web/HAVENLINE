@@ -17,7 +17,7 @@ func _initialize() -> void:
 	Session.prepare_headless_fields(self)
 	play.call_deferred()
 
-func play() -> void:
+func chapter_end():
 	root.gui_embed_subwindows = true
 	root.size = Vector2i(948,1048)
 	var world = Scene.instantiate()
@@ -47,6 +47,10 @@ func play() -> void:
 		var order := int(journal.served)+1
 		journal.market.order = Market.new_order(order,portions)
 		check(Market.sell(journal,order),"L10 sale")
+	return world
+
+func play() -> void:
+	var world = chapter_end()
 	var sequence = world.settlement_loop.completion
 	check(sequence.backend.get_script() == Grants,"real offline adapter")
 	for level in range(10,51):
@@ -100,6 +104,9 @@ func play() -> void:
 			if sequence.can_admit(): break
 			if i%60==0: await process_frame
 		check(sequence.can_admit() and sequence.grants.is_empty(),"admission without unconfirmed rewards")
+		if level == 10:
+			var intro: String = world.opening_hud.complete_reward_copy
+			check(intro.contains("daily goals") and intro.contains("half speed"), "offline L10 read beat explains goals and away time")
 		check(world.enter_next_level(),"Continue")
 		check(book.settlement.level == mini(level+1,50),"destination")
 		check(book.world_state.get(sequence.PENDING_REWARDS,{}).has(str(level)),"pending offline reward")
