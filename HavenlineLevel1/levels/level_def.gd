@@ -74,3 +74,38 @@ func axe_ladder_costs() -> Dictionary: return _axe_costs
 
 func offer_definition(id: String) -> Dictionary: return _rows.get(id, {})
 func demand_arrival_s() -> float: return float(_data.demand_arrival_s)
+
+# A rack can hold two meals. An order larger than the rack ships in consecutive
+# batches with no second arrival delay. Only its last batch completes the order.
+var _deliveries := []
+var _filled := [0]
+
+func _pack_orders() -> void:
+	if not _deliveries.is_empty(): return
+	for size in order_sizes_frozen():
+		var left := int(size)
+		while left > 0:
+			_deliveries.append(mini(2,left))
+			left -= 2
+			_filled.append(int(_filled.back()) + int(left <= 0))
+
+func delivery_count() -> int:
+	if ordinal() < 11: return customer_demands()
+	_pack_orders()
+	return _deliveries.size()
+
+func portions(index: int) -> int:
+	if ordinal() < 11: return int(order_sizes_frozen()[index])
+	_pack_orders()
+	return int(_deliveries[index % _deliveries.size()])
+
+func orders_filled(batches: int) -> int:
+	if ordinal() < 11: return batches
+	_pack_orders()
+	return int(_filled[clampi(batches,0,_deliveries.size())])
+
+func after_delivery(batches: int, lane: bool) -> float:
+	if ordinal() < 11: return demand_arrival_s()
+	var end := (batches - 1) % delivery_count() + 1
+	if orders_filled(end) == orders_filled(end-1): return 0.0
+	return demand_arrival_s() * (0.6 if lane else 1.0)

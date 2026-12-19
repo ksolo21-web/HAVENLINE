@@ -140,6 +140,8 @@ func _initialize() -> void:
 	for id: String in Registry.VEHICLE_BILLS:
 		for ordinal in range(1,27): check(not Registry.offer_available(id,ordinal), "%s open at %d" % [id,ordinal])
 		check(Registry.offer_available(id,27), id + " missing at 27")
-	check(Registry.by_ordinal(11) == null, "L11 is pending")
+	for ordinal in range(11,51):
+		check(Registry.by_ordinal(ordinal).ordinal() == ordinal,"L%d is playable" % ordinal)
+	check(Registry.by_ordinal(51) == null, "World 1 ends at L50")
 	print("World 1 definitions: ", total, " bundles, ", minutes, " model minutes, ", failures, " failures")
 	quit(int(failures != 0))

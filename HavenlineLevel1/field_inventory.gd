@@ -15,6 +15,14 @@ var legacy_owl_contract := false
 var legacy_level2: = false
 const STORE_KEY := "store_v1"
 var world_state: = {}
+
+func works_finished() -> bool:
+	return world_state.get("world_01_works",{}).get("finished",false)
+
+func work_owned(id: String) -> bool:
+	if settlement.level < 11: return false
+	return load("res://levels/world_orders.gd").owns(world_state.get("world_01_works",{}),id)
+
 const Missions = preload("res://mission_book.gd")
 signal mission_completed(goal: String)
 
@@ -739,6 +747,8 @@ func restore(data: Variant) -> bool:
 		next_settlement.market = next_settlement.market.duplicate()
 		next_settlement.market.order = {}
 	var retired_tender: Dictionary = next_settlement.get(Settlement.RETIRED_VEHICLE, {}).get("tender", {})
+	if data.get("world") is Dictionary and data.world.has("world_01_works"):
+		if not campaign or not load("res://levels/world_orders.gd").valid(data.world,next_settlement,order,balances,product_bills): return false
 	for product: String in product_bills:
 		if product_bills[product] + int(retired_tender.get(product, 0)) != int(next_settlement.market.construction_products[product]): return false
 	if old_preview and next_settlement.level < 2: return false

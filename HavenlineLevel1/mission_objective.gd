@@ -9,6 +9,9 @@ static func current(inv) -> Dictionary:
 	var level := int(state.level)
 	var definition := Progress.Levels.current(state)
 	if not definition: return task("Continue the campaign")
+	if level >= 11:
+		if Settlement.current_exit_met(state, inv.build_order, inv.world_state): return task("Level complete")
+		return task(load("res://levels/world_orders.gd").objective(inv))
 	var pending: Array[String] = []
 	for base in definition.exit_conditions().paid:
 		var id := definition.purchase_key(base)

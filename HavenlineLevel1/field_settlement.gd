@@ -314,7 +314,9 @@ static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
 		if previous == null or not previous.exit_conditions().paid.all(func(id): return previous.purchase_key(id) in paid_order): return false
 	return true
 
-static func current_exit_met(state: Dictionary, paid_order: Array) -> bool:
+static func current_exit_met(state: Dictionary, paid_order: Array, world := {}) -> bool:
+	if state.level >= 11 and state.level <= Levels.LAST_LEVEL:
+		return load("res://levels/world_orders.gd").exit_met(state,paid_order,world)
 	if state.level == 1:
 		return l1_exit(state, paid_order)
 	var definition := Levels.current(state)

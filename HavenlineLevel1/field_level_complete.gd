@@ -81,7 +81,7 @@ func begin() -> void:
 		effects.warm(Effects.CRATE)
 		if level == 3: effects.warm_guardian()
 		if level == 7: effects.warm(Effects.OWL)
-	prepare = Prepare.new(world, level + 1)
+	prepare = Prepare.new(world, mini(50,level + 1))
 	world._event("level_complete", world.actor.global_position)
 	if world.access.values.get("haptics", true): Haptics.tick(0.65)
 	_start_request("level_complete")
@@ -98,7 +98,7 @@ func _presentable_completion() -> bool:
 	return confirmed or local_continue
 
 func _save_next_level() -> void:
-	save_level = int(request.level) + 1
+	save_level = mini(50,int(request.level) + 1)
 	if world.persist_requested:
 		world.save_scheduler.request()
 		if not world.is_physics_processing(): world.flush_saves()
@@ -106,6 +106,9 @@ func _save_next_level() -> void:
 		published(save_level)
 
 func _request_admission() -> void:
+	if confirmed and int(request.level) == 50:
+		_save_next_level()
+		return
 	if not local_continue:
 		_start_request("admit_next_level")
 		return
@@ -314,7 +317,14 @@ func _present() -> void:
 func published(ordinal: int) -> void:
 	if ordinal != save_level or ordinal == 0: return
 	save_level = 0
-	loop.publish_next_level(ordinal, prepare)
+	if int(request.level) == 50:
+		world.inventory.world_state.world_01_works.finished = true
+		world._event("world_complete",world.actor.global_position)
+	elif ordinal == 11:
+		world.inventory.world_state["world_01_works"] = load("res://levels/world_orders.gd").initial(11)
+		loop.publish_next_level(ordinal,prepare)
+	else:
+		loop.publish_next_level(ordinal, prepare)
 	clear()
 
 func clear() -> void:

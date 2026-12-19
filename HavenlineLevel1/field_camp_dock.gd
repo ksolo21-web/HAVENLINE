@@ -420,6 +420,8 @@ func refresh() -> void :
 				if book.offer_open(id):
 					list.append(_entry(offer_copy(id), id))
 			if not list.is_empty(): description = "Stand by the vehicle plot to pay from your pack or storehouse."
+			if book.campaign and journal.level >= 11:
+				list.push_front(_entry("Level %d work orders" % journal.level, "world_01_works"))
 			for id: String in book.costs:
 				if not book.offer_open(id): continue
 				if id in P.STORAGE and id != P.next_storage(book): continue
@@ -557,6 +559,10 @@ func _account_reply(reply: Dictionary) -> void:
 	if reply.result == "linked": _sync_progress()
 
 func choose(id: String) -> void :
+	if id == "world_01_works" and world.inventory.campaign and world.inventory.settlement.level >= 11:
+		dismiss(false)
+		load("res://levels/world_orders_panel.gd").new().open(self)
+		return
 	if id == "store":
 		dismiss(false)
 		load("res://store/menu.gd").open_store(world)

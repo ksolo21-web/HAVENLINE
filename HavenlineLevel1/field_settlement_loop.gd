@@ -87,7 +87,7 @@ func sync_second_survivor() -> void:
 	second_survivor.setup_hauler(world)
 
 func ready() -> bool:
-	return Rules.current_exit_met(world.inventory.settlement, world.inventory.build_order)
+	return Rules.current_exit_met(world.inventory.settlement, world.inventory.build_order, world.inventory.world_state)
 
 func can_transact() -> bool:
 	return _simulation_active() and world.reset_time <= 0 and completion.save_level == 0
@@ -344,7 +344,7 @@ func advance_campaign_demand(dt: float) -> void:
 	# The visitor queue owns movement, approach and payment. Admit the next
 	# guest only when the campaign's demand is due and the prior guest left.
 	var index := int(journal.served) - int(campaign.start_served)
-	if index >= definition.customer_demands() or campaign.next_order_in > 0 or not world.counter.queue.is_empty():
+	if (index >= definition.delivery_count() and not world.inventory.works_finished()) or campaign.next_order_in > 0 or not world.counter.queue.is_empty():
 		world.counter.arrival_clock = INF
 	else:
 		world.counter.arrival_clock = 0.0
@@ -358,8 +358,8 @@ func prepare_order(id: int) -> Dictionary:
 		var level := Rules.Levels.current(journal)
 		if level == null or not journal.has("campaign"): return {}
 		var index := int(journal.served) - int(journal.campaign.start_served)
-		if index < 0 or index >= level.customer_demands(): return {}
-		var portions := int(level.order_sizes_frozen()[index])
+		if index < 0 or (index >= level.delivery_count() and not world.inventory.works_finished()): return {}
+		var portions := level.portions(index)
 		if Market.is_meal_order(existing): return existing
 		if journal.campaign.next_order_in > 0.0 or not _meals_attainable(portions): return {}
 		journal.market.order = Market.new_order(id, portions)
@@ -493,7 +493,8 @@ func serve(order: int) -> bool:
 	Rules.sell_fish_meals(journal)
 	if journal.level > 1 and journal.has("campaign"):
 		var definition := Rules.Levels.current(journal)
-		if definition != null: journal.campaign.next_order_in = definition.demand_arrival_s()
+		if definition != null:
+			journal.campaign.next_order_in = definition.after_delivery(int(journal.served)-int(journal.campaign.start_served),world.inventory.work_owned("customer_lane_2"))
 	return commit_receipt("meal_served",world.counter.payment_rest.global_position)
 
 func enter_next_level() -> bool:
@@ -503,6 +504,7 @@ func enter_next_level() -> bool:
 
 func next_journal(ordinal: int) -> Dictionary:
 	var journal: Dictionary = world.inventory.settlement.duplicate(true)
+	if ordinal == 50 and journal.level == 50: return journal
 	journal.level = ordinal
 	if not journal.has("campaign"): journal.campaign = Rules.CAMPAIGN.duplicate(true)
 	journal.campaign.start_served = int(journal.served)
@@ -605,6 +607,8 @@ func hint(previous: String, danger: bool) -> String:
 		return "Level %d pending · The camp is open." % int(journal.level)
 	if ready():
 		return level_exit_hint(int(journal.level), _wolves_remain(), completion.active() and completion._ready_to_accept())
+	if journal.level >= 11 and world.inventory.campaign:
+		return load("res://levels/world_orders.gd").objective(world.inventory)
 	if works.plot.visible and world.actor.position.distance_to(works.PLOT_AT) < 2.0:
 		return "Rescue survivor  ·  %d wood left" % Progress.units(world.inventory.survivor_cost - int(journal.survivor_wood))
 	if world.depot.apron.visible and (world.depot.at_apron(world.actor.position) or world.depot.at_loading_area(world.actor.position) or (world.depot.upgrade_mark.visible and world.depot.on_upgrade_side(world.actor.position))): return previous
