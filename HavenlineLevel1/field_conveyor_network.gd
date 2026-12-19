@@ -479,14 +479,18 @@ func rebuild(live_lanes: Array) -> Dictionary:
 	_install_fitted_meshes()
 	art.setup()
 	var installed: Dictionary
+	var approved_utility: Dictionary = {}
 	if uses_catalog_tracks():
 		var plan := _catalog_plan(live_lanes)
 		installed = plan.physical
+		# Approved logical utility tracks. The T1 east-wall extension below is
+		# drawn only; live routes keep these approved starts and lengths.
 		var t1_house: bool = not (world.depot.house.tier_two and world.depot.house.tier_two.visible)
 		if t1_house:
 			var east_wall_x: float = world.depot.house.global_position.x + 1.54
 			for lane: String in ["wood", "stone"]:
 				if installed.has(lane) and installed[lane].size() >= 2 and installed[lane][0].x > east_wall_x + 0.05:
+					approved_utility[lane] = installed[lane].duplicate()
 					var extended: PackedVector3Array = installed[lane].duplicate()
 					extended[0].x = east_wall_x
 					installed[lane] = extended
@@ -519,9 +523,24 @@ func rebuild(live_lanes: Array) -> Dictionary:
 	else:
 		_build_legacy_routes(live_lanes)
 		installed = routes
+	var gauge_routes: Dictionary = routes
+	if uses_catalog_tracks() and not approved_utility.is_empty():
+		# Width fitting and aisle checks follow the drawn (extended) belts,
+		# while the live routes returned to gameplay stay at the approved
+		# wood_m / stone_m lengths.
+		gauge_routes = routes.duplicate()
+		for lane: String in approved_utility:
+			if routes.has(lane):
+				routes[lane] = approved_utility[lane].duplicate()
+		for lane: String in RETURN_TRACKS:
+			var physical_lane: String = RETURN_TRACKS[lane]
+			if approved_utility.has(physical_lane) and routes.has(lane):
+				var returning: PackedVector3Array = approved_utility[physical_lane].duplicate()
+				returning.reverse()
+				routes[lane] = returning
 	gauge = preload("res://field_conveyor_gauge.gd").new()
 	gauge.receiver = receiver
-	gauge.setup(world, routes, counter_buffer_position(0))
+	gauge.setup(world, gauge_routes, counter_buffer_position(0))
 	art.gauge = gauge
 	art.fitted.gauge = gauge
 	aisles = Aisles.new()
