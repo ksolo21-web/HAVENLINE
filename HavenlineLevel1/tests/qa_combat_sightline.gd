@@ -36,14 +36,14 @@ func run() -> void:
 			world.camera.global_position = behind + eye * world.camera_follow_offset.length()
 			world.camera.look_at(behind)
 			var observers: PackedVector3Array = sight.observers(world)
-			if not observers.has(wolf.global_position) or not observers.has(alpha.global_position):
+			if not observers.has(sight.combat_sample(wolf)) or not observers.has(sight.combat_sample(alpha)):
 				failures.append("Both live canines require cutaways at angle %.2f, zoom %.1f" % [angle, zoom])
 			forest._scan_sources()
 			sight.update(world)
 			if not is_instance_valid(row.live) or row.proxy_visible or not row.live.visual_parts.any(func(part): return sight.override_modes.get(part, 0) > 0):
 				failures.append("Promote and cut away a real foreground pine at angle %.2f, zoom %.1f" % [angle, zoom])
 	wolf.global_position = world.actor.global_position + Vector3.RIGHT * 8
-	if sight.observers(world).has(wolf.global_position): failures.append("Far wolves do not open extra apertures")
+	if sight.observers(world).has(sight.combat_sample(wolf)): failures.append("Far wolves do not open extra apertures")
 	print("COMBAT_SIGHTLINE ", JSON.stringify(failures))
 	await Session.drain_field_audio(self, world)
 	world.queue_free()

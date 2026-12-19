@@ -54,6 +54,17 @@ func migrate(state: Dictionary, fixture := {}) -> void:
 		check("cold migrated save matches the checked-in v18 fixture",wire_state(book)==fixture)
 	Profile.remove_owned(directory)
 
+# Imported campaigns now include every earlier cache, even on a cold
+# migration. Construct the full expected wire state from normal confirmations,
+# independently of the migration code. No fixture fields are discarded.
+func credited_world(original: Dictionary, level: int) -> Dictionary:
+	const Book = preload("res://mission_book.gd")
+	var expected := original.duplicate(true)
+	var ledger_book := Book.new(expected)
+	for past in range(1,level):
+		ledger_book.confirm(past,Book.catalog.levels[str(past)].grants)
+	return JSON.parse_string(JSON.stringify(expected))
+
 func migrate_locked_vehicles(historical: Dictionary, completed: bool) -> void:
 	var state := historical.duplicate(true)
 	var truck := Store.Progress.TRUCK
@@ -80,7 +91,7 @@ func migrate_locked_vehicles(historical: Dictionary, completed: bool) -> void:
 	if loaded:
 		var wire := wire_state(book)
 		var order: Array = state.build_order.filter(func(id): return id not in [garage, truck])
-		check("v17 %s preserves non-vehicle state" % context, wire.world == state.world and wire.carried == state.carried \
+		check("v17 %s preserves non-vehicle state" % context, wire.world == credited_world(state.world, int(state.settlement.level)) and wire.carried == state.carried \
 			and wire.stored == state.stored and wire.collected == state.collected and wire.build_order == order)
 		check("v17 %s drops vehicle ownership and tender" % context, not book.complete(garage) and not book.complete(truck) \
 			and book.vehicle_state().purchases == 0 and book.paid[garage].values().all(func(n): return n == 0) \
@@ -123,6 +134,7 @@ func _initialize() -> void:
 		# These fixtures predate the canonical vehicle bills and contain empty
 		# entries shaped like their old prices. Expect only those slots to migrate.
 		var expected := earned.duplicate(true)
+		expected.world = credited_world(earned.world,level)
 		for id in Store.Progress.Levels.VEHICLE_BILLS:
 			check("earnings fixture has no vehicle tender for %s at level %d"%[id,level],
 				earned.paid[id].values().all(func(amount): return amount == 0))

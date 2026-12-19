@@ -64,6 +64,7 @@ static func make(kind: String, width: float = 0.0) -> Node3D:
 			return null
 		source_scenes[kind] = scene
 	var model := (source_scenes[kind] as PackedScene).instantiate() as Node3D
+	if FINISHES.has(kind): _finish(model, kind)
 	if not source_bounds.has(kind):
 		var boxes: Array[AABB] = []
 		_bounds(model, Transform3D.IDENTITY, boxes)
@@ -87,11 +88,36 @@ static func make(kind: String, width: float = 0.0) -> Node3D:
 	return anchor
 
 
+# Lit PBR finishes for props whose imported paint reads as a flat block at
+# the gameplay camera. The mesh is unchanged; only its surface is replaced.
+const FINISHES := {"money": "res://assets/customer_counter/banded_notes.gdshader"}
+static var finish_materials := {}
+
+static func _finish(model: Node, kind: String) -> void:
+	if not finish_materials.has(kind):
+		var paint := ShaderMaterial.new()
+		paint.shader = load(String(FINISHES[kind]))
+		finish_materials[kind] = paint
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false) + ([model] if model is MeshInstance3D else []):
+		if part.mesh == null: continue
+		for i in part.mesh.get_surface_count():
+			part.set_surface_override_material(i, finish_materials[kind])
+
+
 # 0.10.8: reuse loose drop and transfer-piece models instead of
 # instantiating a new GLB scene for every resource drop or flight.
 const POOL_LIMIT_PER_KEY := 48
 const POOL_KEY := &"field_art_pool_key"
 static var pool := {}
+static var parking: Node3D
+
+static func mount_pool(host: Node) -> void:
+	parking = Node3D.new()
+	parking.name = "IdleFieldModels"
+	parking.hide()
+	parking.process_mode = Node.PROCESS_MODE_DISABLED
+	host.add_child(parking)
+
 static var pool_made := 0
 static var pool_reused := 0
 
@@ -101,6 +127,7 @@ static func take(kind: String, width: float = 0.0) -> Node3D:
 	while not spare.is_empty():
 		var reused := spare.pop_back() as Node3D
 		if is_instance_valid(reused):
+			if reused.get_parent(): reused.get_parent().remove_child(reused)
 			reused.transform = Transform3D.IDENTITY
 			reused.visible = true
 			pool_reused += 1
@@ -126,6 +153,10 @@ static func give(node: Node3D) -> void:
 		return
 	if node.get_parent(): node.get_parent().remove_child(node)
 	node.visible = false
+	if not is_instance_valid(parking) or not parking.is_inside_tree():
+		node.free()
+		return
+	parking.add_child(node)
 	spare.append(node)
 
 # Crowd culling for loose art (see the Warmup class below); presets untouched.
@@ -141,6 +172,7 @@ static func drain_pool() -> void:
 		for node in pool[key]:
 			if is_instance_valid(node): node.free()
 	pool.clear()
+	parking = null
 
 static var drum_parts: Array[CylinderMesh] = []
 
@@ -199,7 +231,10 @@ class Warmup extends Node3D:
 	const BACKGROUND_WARM_CAMERA_TRAVEL := 0.04
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
-	const POOL_PRIME_PER_KIND := 8
+	# One shader sample and one ready spare. Returning the same spare
+	# inside the old eight-pass loop only checked it out six more times.
+	const POOL_PRIME_PER_KIND := 2
+	const WORK_PINE := preload("res://assets/reference_forest/forester_work_pine_meshy_p2_final.glb")
 
 	var world
 	var queue: Array[String] = []
@@ -213,6 +248,17 @@ class Warmup extends Node3D:
 	var warmed_break := false
 	var cutaway_queue: Array[Array] = []
 	var instance_queue: Array[MultiMesh] = []
+	# Live pine models the forest swaps in beside the player (standing, cut
+	# away and falling). Drawn in the main view at boot so the first harvest
+	# approach does not compile them.
+	var pine_queue: Array[PackedScene] = []
+	var pine_jobs: Array[Array] = []
+	var pine_jobs_seen := {}
+	# Set from install until the deferred pine list exists, so boot cannot
+	# report finished before the pine warms were even queued.
+	var pines_pending := false
+	var main_views_pending := false
+	const PINE_JOBS_PER_FRAME := 6
 	var customer_queue: Array[String] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
@@ -258,6 +304,7 @@ class Warmup extends Node3D:
 	func install(field) -> void:
 		world = field
 		name = "BootWarmup"
+		_art().mount_pool(field)
 		if world.camp_active:
 			start_camp_art()
 		if DisplayServer.get_name() != "headless":
@@ -266,7 +313,16 @@ class Warmup extends Node3D:
 				if world.counter.active:
 					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
 				_queue_instance_samples.call_deferred()
+				pines_pending = true
+				main_views_pending = true
+				# Cover the very first frame, then draw the main views in parallel
+				# with the private probe so both finish inside the boot frames.
+				_raise_cover()
+				_queue_pine_samples.call_deferred()
+				# The probe copies the spawn view, so queue it before the
+				# main-view pass moves the live camera.
 				_warm_field_visibility.call_deferred()
+				_warm_main_views.call_deferred()
 
 	func start_camp_art() -> void:
 		if camp_art_started: return
@@ -315,6 +371,88 @@ class Warmup extends Node3D:
 			await RenderingServer.frame_post_draw
 		probe.queue_free()
 
+	# The private probe still left the first full-size harvest and payment
+	# views compiling on Mesa/llvmpipe (frame 8 of the opening route). Draw
+	# each of those views once through the live camera, one frame each, under
+	# an opaque boot cover raised in install(), then hand the camera back.
+	# MAIN_VIEW_FRAME_CAP bounds the whole pass: past it the cover drops and
+	# the camera returns home even if an await never resumes.
+	const MAIN_VIEW_FRAME_CAP := 12
+	var cover: CanvasLayer
+	var cover_home := Transform3D()
+	var cover_camera: Camera3D
+	var cover_frames := 0
+	var main_views_drawn := false
+	## Loose art primed per frame while the cover hides the screen.
+	const COVERED_INSTANCES_PER_FRAME := 4
+
+	func _raise_cover() -> void:
+		cover = CanvasLayer.new()
+		cover.name = "BootWarmCover"
+		cover.layer = 128
+		var fill := ColorRect.new()
+		fill.color = ProjectSettings.get_setting("application/boot_splash/bg_color", Color.BLACK)
+		fill.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cover.add_child(fill)
+		add_child(cover)
+		cover_frames = 0
+		RenderingServer.frame_post_draw.connect(_count_cover_frame)
+
+	func _count_cover_frame() -> void:
+		cover_frames += 1
+		if cover_frames > MAIN_VIEW_FRAME_CAP: _drop_cover()
+
+	func _drop_cover() -> void:
+		if RenderingServer.frame_post_draw.is_connected(_count_cover_frame):
+			RenderingServer.frame_post_draw.disconnect(_count_cover_frame)
+		if is_instance_valid(cover_camera): cover_camera.global_transform = cover_home
+		cover_camera = null
+		if is_instance_valid(cover): cover.queue_free()
+		cover = null
+		# The return to home is not player motion.
+		previous_camera_origin = Vector3.INF
+		main_views_pending = false
+
+	func _warm_main_views() -> void:
+		var camera: Camera3D = world.camera
+		if not is_instance_valid(camera) or not is_instance_valid(world.actor):
+			_drop_cover()
+			return
+		# Move the camera node itself so the forest render window and the
+		# shadow fit follow it; the follow lerp only eases it back a little.
+		cover_camera = camera
+		cover_home = camera.global_transform
+		for focus: Vector3 in _main_view_focuses():
+			if cover == null or not is_instance_valid(camera) or not is_instance_valid(world.actor): break
+			camera.global_position = cover_home.origin + focus - world.actor.global_position
+			await RenderingServer.frame_post_draw
+		if cover == null: return
+		if is_instance_valid(camera): camera.global_transform = cover_home
+		# One covered frame at home so the reveal never shows the camera settle.
+		await RenderingServer.frame_post_draw
+		if cover == null: return
+		cover_camera = null
+		main_views_drawn = true
+		# _process drops the cover once the loose art is primed as well.
+
+	func _main_view_focuses() -> Array[Vector3]:
+		var focuses: Array[Vector3] = [world.resource_tree.global_position, world.resource_rock.global_position]
+		if world.camp_active:
+			var pad := _first_payment_view()
+			if pad: focuses.append(pad.global_position)
+			# The storehouse apron is the first camp stop after the counter.
+			var depot = world.get("depot")
+			if depot and is_instance_valid(depot.apron) and depot.is_visible_in_tree():
+				focuses.append(depot.apron.global_position)
+			# And the saw outfeed beside the wood belt, the next stop after it.
+			var loop = world.get("settlement_loop")
+			var belts = loop.get("conveyors") if loop else null
+			if belts and belts.paths.has("wood") and belts.lengths.has("wood") and belts.line_live("wood"):
+				var outfeed: Vector3 = belts._sample("wood", 0.24)
+				focuses.append(Vector3(outfeed.x, 0.0, outfeed.z + 1.25))
+		return focuses
+
 	func _visibility_warm_origins(spawn: Vector3) -> Array[Vector3]:
 		var offset: Vector3 = world.camera_follow_offset
 		var views: Array[Vector3] = [spawn, world.resource_tree.global_position + offset,
@@ -355,6 +493,30 @@ class Warmup extends Node3D:
 				if not crown.is_empty():
 					cutaway_queue.append_array(crown)
 					needs_crown_warm = false
+
+	func _queue_pine_samples() -> void:
+		var seen := {}
+		var scenes: Array[PackedScene] = []
+		scenes.assign(world.field_env.pine_scenes)
+		scenes.append(WORK_PINE)
+		for scene: PackedScene in scenes:
+			if scene and not seen.has(scene):
+				seen[scene] = true
+				pine_queue.append(scene)
+		pines_pending = false
+
+	func _warm_live_pine(scene: PackedScene, camera: Camera3D) -> void:
+		var tree := scene.instantiate() as Node3D
+		if not tree: return
+		_show(tree, camera, false, VARIANT_WARM_FRAMES)
+		world.field_env.tint_canopy(tree)
+		for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+			world.graphics.configure_mesh(part)
+			for job: Array in world.field_env.resource_sightline.live_surface_jobs(world, part):
+				var key: Array = [job[0], job[1]]
+				if pine_jobs_seen.has(key): continue
+				pine_jobs_seen[key] = true
+				pine_jobs.append(job)
 
 	func _warm_next(camera: Camera3D) -> bool:
 		if not _art().can_stream_materials():
@@ -448,6 +610,12 @@ class Warmup extends Node3D:
 			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
 			var job: Array = cutaway_queue.pop_front()
 			_warm_material(job[0], camera, warm_for_low, job[1])
+		# One live pine per frame, then its cutaway and falling-crown surfaces.
+		if not pine_queue.is_empty():
+			_warm_live_pine(pine_queue.pop_front(), camera)
+		for i in mini(PINE_JOBS_PER_FRAME, pine_jobs.size()):
+			var pine_job: Array = pine_jobs.pop_front()
+			_warm_material(pine_job[0], camera, world.graphics.preset != world.graphics.Preset.LOW, pine_job[1])
 		# Warm one authored instanced mesh per frame before it comes into view.
 		if not instance_queue.is_empty():
 			var sample := MultiMeshInstance3D.new()
@@ -464,8 +632,12 @@ class Warmup extends Node3D:
 			var moving := previous_camera_origin.is_finite() \
 				and camera_origin.distance_squared_to(previous_camera_origin) > BACKGROUND_WARM_CAMERA_TRAVEL * BACKGROUND_WARM_CAMERA_TRAVEL
 			previous_camera_origin = camera_origin
+			# Under the boot cover the camera jumps are the main-view warm
+			# itself and nothing is visible, so keep the background warm going
+			# instead of pushing it into the first playable frames.
+			if cover != null: moving = false
 			if moving or world.runner_requested_motion: return
-		var budget := MAX_INSTANCES_PER_FRAME
+		var budget := MAX_INSTANCES_PER_FRAME if cover == null else COVERED_INSTANCES_PER_FRAME
 		# Loose art first: prime the pool and compile its materials.
 		for kind: String in PATHS:
 			if budget <= 0: break
@@ -483,21 +655,32 @@ class Warmup extends Node3D:
 			warmed_break = true
 			_warm_break_materials(camera)
 			budget -= 1
+		if cover != null and main_views_drawn and warmed.size() >= PATHS.size():
+			_drop_cover()
 		if budget > 0 and warmed.size() >= PATHS.size() and (not queue.is_empty() or not pending.is_empty()):
 			_warm_next(camera)
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
 			if not camp_art_started:
-				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty():
-					finished = true
-					set_process(false)
+				if _queues_drained(): _finish()
 			elif not variants_started:
-				if showing.is_empty(): _start_variants()
+				if _queues_drained(): _start_variants()
 			elif not variant_queue.is_empty() or not low_queue.is_empty():
 				_show_variants(camera)
-			elif showing.is_empty():
+			elif _queues_drained():
 				_stop_low_view()
-				finished = true
-				set_process(false)
+				_finish()
+
+	## Every boot warm queue is empty and nothing is still on screen. Warm jobs
+	## are finite and the critical ones drain each frame, so this always arrives.
+	func _queues_drained() -> bool:
+		return showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty() \
+			and customer_queue.is_empty() and pine_queue.is_empty() and pine_jobs.is_empty() \
+			and not pines_pending and not main_views_pending
+
+	func _finish() -> void:
+		assert(_queues_drained(), "BootWarmup finished with warm jobs still queued")
+		finished = true
+		set_process(false)
 
 	## Loom issue 4: compile the rock-break dust and chip materials behind the
 	## loading screen on one hidden quad each.
@@ -685,6 +868,8 @@ class Warmup extends Node3D:
 		# Each successful request owns a loader token. Finish those requests
 		# while the renderer is alive, even when the field closes mid-warmup.
 		drain_pending()
+		if RenderingServer.frame_post_draw.is_connected(_count_cover_frame):
+			RenderingServer.frame_post_draw.disconnect(_count_cover_frame)
 		for job: Array in low_queue:
 			if job[0] is Node: job[0].free()
 		low_queue.clear()

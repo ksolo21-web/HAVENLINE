@@ -2,7 +2,7 @@ extends "res://tests/qa_worker_jobs.gd"
 
 const TEST := "res://tests/qa_worker_paid_axe_contacts.gd"
 const Progress := preload("res://field_progression.gd")
-const Harvest := preload("res://forester_harvest_pose.gd")
+const Baked := preload("res://forester_baked_swing.gd")
 const STEP := 1.0 / 60.0
 const STRENGTHS := [1, 1, 2, 2, 3]
 
@@ -23,25 +23,15 @@ func _measure_work_pose(sample: Dictionary) -> void:
 	if planted_boots.is_empty(): planted_boots = boots
 	for side in boots.size():
 		sample.boot_drift_m = maxf(sample.get("boot_drift_m", 0.0), boots[side].distance_to(planted_boots[side]))
-	var beat := Harvest._axe_phase(clampf(worker.swing_time / actor.CHOP_SECONDS, 0.0, 1.0))
-	for side_index in 2:
-		var side := "L" if side_index == 0 else "R"
-		var grip: Vector3 = Harvest.AXE_GRIPS[side_index]
-		var socket: Vector3 = Harvest.AXE_GLOVES[side_index]
-		if side_index == 1:
-			var rear := Harvest._rear_grasp(beat, false)
-			socket = rear[0]
-			grip.y += rear[1].z
-		var glove := rig.to_global(rig.get_bone_global_pose(actor.bones["Palm." + side]) * socket)
-		var target: Vector3 = actor.tool.to_global(grip)
-		sample.grip_gap_m = maxf(sample.get("grip_gap_m", 0.0), glove.distance_to(target))
+	# Both gloved fists stay on their haft points through the baked swing.
+	sample.grip_gap_m = maxf(sample.get("grip_gap_m", 0.0), Baked.grip_error(actor, false))
 
 func _initialize() -> void:
 	if not Session.isolated(self, TEST): run.call_deferred()
 
 func _first_contact(source: Node3D, kind: String, angle: float) -> Dictionary:
 	var mining := kind == "stone"
-	var at := source.global_position + Vector3.BACK.rotated(Vector3.UP, angle) * (0.88 if mining else 0.66)
+	var at := source.global_position + Vector3.BACK.rotated(Vector3.UP, angle) * (0.88 if mining else float(worker.FORESTER_AXE_STANDOFF))
 	worker.actor.global_position = at
 	worker.actor.pose("idle", 0.0)
 	worker.actor.work_strike_point = Vector3.INF
@@ -63,7 +53,7 @@ func _first_contact(source: Node3D, kind: String, angle: float) -> Dictionary:
 			if worker.phase != "chopping": break
 			var before: PackedVector3Array = worker.actor.blade_points() if worker.actor.tool.visible else PackedVector3Array()
 			worker._step_swing(STEP)
-			if worker.swing_time < .53 and worker.actor.tool.visible and not before.is_empty():
+			if worker.swing_time < worker.Human.CHOP_HIT_FROM and worker.actor.tool.visible and not before.is_empty():
 				if not worker._swept_contact(source, before, worker.actor.blade_points()).is_empty():
 					sample.early_blade_contact = true
 			if worker.swing_time >= 0.0: _measure_work_pose(sample)
@@ -109,7 +99,7 @@ func run() -> void:
 			sample["kind"] = kind
 			observations_by_rung.append(sample)
 			check(sample.strength == STRENGTHS[rung], id + " applies the paid strength to real geometry")
-			check(sample.contact_s >= 0.53 and sample.contact_s <= 1.14, id + " hits inside the authored contact window")
+			check(sample.contact_s >= worker.Human.CHOP_HIT_FROM and sample.contact_s <= worker.Human.CHOP_HIT_TO, id + " hits inside the authored contact window")
 			check(sample.root_drift_m <= 0.03, id + " roots stay planted through contact")
 			if kind == "wood" and sample.strength > 0:
 				tree_hits += 1

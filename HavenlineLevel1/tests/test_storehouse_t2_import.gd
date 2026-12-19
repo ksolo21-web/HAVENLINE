@@ -154,14 +154,20 @@ func run() -> void:
 	for id: String in T2.MARKERS:
 		check(house.marker_local(id) != Vector3.INF, "marker %s present" % id)
 	var apron := centre + Vector2(0, 2.45)
-	var lap: Array = plan.lap[2]
-	check(apron.is_equal_approx(Vector2(lap[0], lap[1])), "ApronEntry meets the L10 lap point %s" % apron)
+	# The square lap visits the unload mat, not the door threshold.
+	var mat := Catalog.point(plan.lap[4])
+	check(mat.is_equal_approx(Vector2(-6.6,-4.2)) and (mat-apron).is_equal_approx(Vector2(.4,.35)), "unload mat connects to south apron")
 	var spine: Dictionary = plan.spine
 	var out_wood := centre + Vector2(house.marker_local("port_out_wood_0").x, house.marker_local("port_out_wood_0").z)
 	var out_stone := centre + Vector2(house.marker_local("port_out_stone_0").x, house.marker_local("port_out_stone_0").z)
-	check(out_wood.is_equal_approx(Catalog.point(spine.saw[0])), "wood port is the saw spine start %s" % out_wood)
-	# The drill line should start at the stone mouth. Informational: the base spine starts 2 m inside the house.
-	print("INFO drill spine starts ", Catalog.point(spine.drill[0]), " and the stone mouth is ", out_stone)
+	for item in [["wood",out_wood,spine.saw],["stone",out_stone,spine.drill]]:
+		var endpoint := Catalog.point(item[2][0])
+		var socket := Vector3(endpoint.x,.45,endpoint.y)
+		var guide := house.feed_guide(item[0],socket)
+		check(Vector2(guide[0].x,guide[0].z).is_equal_approx(item[1]),item[0]+" feed starts at authored mouth")
+		check(guide[-1].is_equal_approx(socket),item[0]+" feed terminates at square spine")
+		for point in guide:
+			check(point.x <= centre.x + T2.FOOTPRINT.end.x, "guide stays inside the east wall")
 
 	# Belt clash report: not a pass/fail, Codex owns the reroute.
 	for pair in [["saw", 0.242], ["saw", 0.33], ["drill", 0.242], ["drill", 0.33]]:

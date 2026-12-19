@@ -229,7 +229,15 @@ func _seat_leg(ids: Array, ankle: Vector3, pitch: float, toe_pitch: float) -> vo
 	skeleton.set_bone_global_pose(ids[2],Transform3D(Basis(Vector3.RIGHT,pitch),ankle))
 	skeleton.set_bone_pose_rotation(ids[3],Quaternion(Vector3.RIGHT,toe_pitch))
 
-func update(phase: float, moving: bool, pace := 1.8, stride_weight := 1.) -> void:
+# A planted work stance: lead boot ahead and trailing boot behind, both a little
+# wider than the idle stance. The equip and stow transitions blend the bone poses,
+# so the stance can switch with the pose instead of sliding a planted boot.
+const WORK_SPLIT := .13
+const WORK_WIDEN := .035
+var work_stance := 0.
+
+func update(phase: float, moving: bool, pace := 1.8, stride_weight := 1., stance := 0.) -> void:
+	work_stance=stance
 	move_phase=phase
 	move_pace=pace if moving else 0.
 	var targets := []
@@ -245,7 +253,8 @@ func update(phase: float, moving: bool, pace := 1.8, stride_weight := 1.) -> voi
 		var ids: Array = legs[side]
 		var p := _pitches(fposmod(phase+side*.5,1.),pace)*stride_weight if moving else Vector4.ZERO
 		var ankle := skeleton.get_bone_global_rest(ids[2]).origin
-		ankle.z+=p.x
+		ankle.z+=p.x + work_stance*WORK_SPLIT*(1. if side==0 else -1.)
+		ankle.x+=work_stance*WORK_WIDEN*(1. if side==0 else -1.)
 		ankle.y=_sole_drop(side,p.z,p.w)+p.y
 		var hip := skeleton.get_bone_global_pose(ids[0]).origin+position
 		var upper := skeleton.get_bone_rest(ids[1]).origin.length()

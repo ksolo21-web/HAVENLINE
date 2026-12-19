@@ -146,6 +146,10 @@ func passage_heading(feet: Vector3, wish: Vector3) -> Vector3:
 	# inset south return and a civilian leaf already swung toward this
 	# approach both present a solid corner well ahead of the aperture.
 	var throat_depth := exterior_return_depth if approach_side > 0.0 else 0.0
+	# The west door ends just 14 cm from the square's south return. Align
+	# before reaching the corner even while the leaf is still closed.
+	if gate_id == "gate-west-civilian" and approach_side > 0 and at.x > 0.0:
+		throat_depth = maxf(throat_depth, leaf_length)
 	if approach_side == -swing_direction and angle > .25:
 		throat_depth = maxf(throat_depth, leaf_length * sin(angle))
 	var depth := at.z * approach_side

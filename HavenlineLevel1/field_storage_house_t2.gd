@@ -148,3 +148,17 @@ func _build_stand_in() -> void:
 func marker_local(id: String) -> Vector3:
 	var node := markers.get_node_or_null(id) as Node3D if markers else null
 	return node.position if node else Vector3.INF
+
+# The square uses separate east-wall sockets rather than moving the GLB
+# mouths. Keep the stone transfer above the wood guide inside the shell.
+func feed_guide(kind: String, socket: Vector3) -> PackedVector3Array:
+	var mouth := marker_local("port_out_" + kind + "_0")
+	if not mouth.is_finite(): return PackedVector3Array()
+	var start := to_global(mouth)
+	var y := socket.y + (0.85 if kind == "stone" else 0.0)
+	var inset := 0.85 if kind == "stone" else 0.30
+	var guide := PackedVector3Array([start])
+	for point: Vector3 in [Vector3(start.x - inset, y, start.z),
+			Vector3(socket.x - inset, y, socket.z), socket]:
+		if not guide[-1].is_equal_approx(point): guide.append(point)
+	return guide

@@ -21,6 +21,10 @@ const StationPad: = preload("res://field_station_pad.gd")
 const SNOW: = preload("res://assets/field_camp/field_snow.gdshader")
 const TIMBER: = preload("res://assets/field_camp/t03_boundary_v2.gdshader")
 const GRAIN: = preload("res://assets/field_camp/golden_timber_grain.png")
+const PALISADE_ALBEDO: = preload("res://assets/field_camp/frontier_palisade_albedo.jpg")
+const PALISADE_ORM: = preload("res://assets/field_camp/frontier_palisade_orm.jpg")
+const PALISADE_NORMAL: = preload("res://assets/field_camp/frontier_palisade_normal.jpg")
+const PALISADE_FILL: = preload("res://assets/field_camp/frontier_palisade_emission.jpg")
 var world
 var buy_anchor: = Node3D.new()
 var upgrade_anchor: = Node3D.new()
@@ -44,8 +48,7 @@ var locked_plots: Node3D
 var plot_ink := StandardMaterial3D.new()
 const FENCE_DEPTH: = 0.6
 const PALISADE_HEIGHT := 2.10
-const COUNTER_HATCH_WIDTH := 1.40
-const COUNTER_HATCH_SILL := 0.98
+const COUNTER_HATCH_WIDTH := 3.54
 const GATE_POST_HEIGHT := 2.20
 const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 # Keep full-detail shadows on the yard ring. Background groves retain their
@@ -140,6 +143,7 @@ func _process(delta: float) -> void :
 	if world and world.camera and world.actor:
 		world.forest.update_render_window(world.camera)
 		resource_sightline.update(world, delta)
+		_fit_locked_labels(world.camera)
 
 func _exit_tree() -> void :
 	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
@@ -192,12 +196,12 @@ func donor_mesh(source: Mesh) -> MeshInstance3D:
 		if not palette.has(code):
 			var ink: = ShaderMaterial.new()
 			ink.shader = TIMBER
-			var colors: = {"timber_dark": "af7740", "iron": "343640", "brass": "c69655", "snow": "e8f2f6", "blue": "455966", "rope": "efd0a1", "timber": "ffffff"}
+			var colors: = {"timber_dark": "6e5140", "iron": "343640", "brass": "c69655", "snow": "e8f2f6", "blue": "455966", "rope": "d9bb8a", "timber": "b39a8a"}
 			ink.set_shader_parameter("base_color", Color(colors.get(code, "85614a")))
 			ink.set_shader_parameter("detail_strength", 0.012)
 			if code in ["timber", "timber_dark"]:
-				ink.set_shader_parameter("ground_bounce", 0.43)
-				ink.set_shader_parameter("emission_color", Vector3(0.048, 0.033, 0.017))
+				ink.set_shader_parameter("ground_bounce", 0.26)
+				ink.set_shader_parameter("emission_color", Vector3(0.040, 0.030, 0.022))
 			if code == "snow":
 				ink.set_shader_parameter("emission_color", Vector3(0.16, 0.188, 0.218))
 			elif code == "rope":
@@ -207,6 +211,8 @@ func donor_mesh(source: Mesh) -> MeshInstance3D:
 			if code == "timber":
 				ink.set_shader_parameter("use_reference_grain", true)
 				ink.set_shader_parameter("reference_grain", GRAIN)
+				# Weathered brown to sit with the Meshy palisade (was the golden grain at full strength).
+				ink.set_shader_parameter("grain_mix", 0.45)
 			palette[code] = ink
 		vis.set_surface_override_material(i, palette[code])
 	return vis
@@ -229,7 +235,7 @@ func _batched_panel_mesh() -> ArrayMesh:
 		var arrays := PANEL.surface_get_arrays(i)
 		var imported := PANEL.surface_get_material(i)
 		var material_name := imported.resource_name.to_lower()
-		var color_index := ["timber", "timber_dark", "snow", "rope"].find(material_name)
+		var color_index := ["timber", "timber_dark", "snow", "rope", "iron"].find(material_name)
 		var count: int = arrays[Mesh.ARRAY_VERTEX].size()
 		var vertex_base := vertices.size()
 		vertices.append_array(arrays[Mesh.ARRAY_VERTEX])
@@ -251,13 +257,17 @@ func _batched_panel_mesh() -> ArrayMesh:
 	var material := ShaderMaterial.new()
 	material.shader = TIMBER
 	material.set_shader_parameter("vertex_palette", true)
-	material.set_shader_parameter("dark_timber_tint", Color("#af7740"))
-	material.set_shader_parameter("snow_tint", Color("#e8f2f6"))
-	material.set_shader_parameter("rope_tint", Color("#efd0a1"))
-	material.set_shader_parameter("detail_strength", 0.012)
-	material.set_shader_parameter("ground_bounce", 0.43)
-	material.set_shader_parameter("emission_color", Vector3(0.048, 0.033, 0.017))
-	material.set_shader_parameter("reference_grain", GRAIN)
+	# Meshy frontier palisade: one textured PBR surface (albedo, ORM, normal, ambient fill).
+	material.set_shader_parameter("use_maps", true)
+	material.set_shader_parameter("albedo_map", PALISADE_ALBEDO)
+	material.set_shader_parameter("orm_map", PALISADE_ORM)
+	material.set_shader_parameter("normal_map", PALISADE_NORMAL)
+	material.set_shader_parameter("emission_map", PALISADE_FILL)
+	# The shader's normal map needs tangents; the OBJ arrays carry none.
+	var tangent_tool := SurfaceTool.new()
+	tangent_tool.create_from_arrays(out)
+	tangent_tool.generate_tangents()
+	out = tangent_tool.commit_to_arrays()
 	# Use the same authored positions, normals, UVs, palette and material.
 	# Keep the full mesh when close; a distant panel can use fewer triangles.
 	var imported := ImporterMesh.new()
@@ -479,6 +489,7 @@ func _intersects_box(a: Vector2, b: Vector2, low: Vector2, high: Vector2) -> boo
 func occupies_camp_ground(pos: Vector3, crown_radius: = 0.17) -> bool:
 	if perimeter_stage < 1: return false
 	var p := Vector2(pos.x, pos.z)
+	if Catalog.lane_rect().grow(crown_radius).has_point(p): return true
 	if Catalog.inside(camp_fence, p) or p.distance_to(Catalog.nearest_edge(camp_fence, p)) <= crown_radius + 0.19:
 		return true
 	for outline: Array in camp_plan().apron:
@@ -574,6 +585,10 @@ func _wall_runs(gaps: Array[Vector2], garage_exit: Vector2) -> Array:
 		if Catalog.inside(camp_fence, midpoint + outward * 0.1): outward = -outward
 		var length := a.distance_to(b)
 		var openings: Array[Vector2] = []
+		if counter_hatch.is_finite() and Geometry2D.get_closest_point_to_segment(counter_hatch, a, b).is_equal_approx(counter_hatch):
+			var center := a.distance_to(counter_hatch)
+			var half_span := COUNTER_HATCH_WIDTH * 0.5
+			openings.append(Vector2(center - half_span, center + half_span))
 		for gap in gaps:
 			var nearest := Geometry2D.get_closest_point_to_segment(gap, a, b)
 			if not nearest.is_equal_approx(gap): continue
@@ -600,7 +615,7 @@ func set_counter_hatch(at: Vector2) -> void:
 	if counter_hatch == at: return
 	counter_hatch = at
 	if not polygon_walls.is_empty():
-		_rebuild_walls(world.layout.walls_xz)
+		set_perimeter(perimeter_stage, false, true)
 
 func _append_wall_art(transforms: Array[Transform3D], along: Basis, center: Vector3,
 		span: float, height: float) -> void:
@@ -633,17 +648,7 @@ func _rebuild_walls(rows: Array) -> void:
 		var first := transforms.size()
 		var along := Basis(Vector3.UP, row[4])
 		var center := Vector3(row[0], 0.0, row[1])
-		var local := along.inverse() * (Vector3(counter_hatch.x, 0.0, counter_hatch.y) - center) if counter_hatch.is_finite() else Vector3.INF
-		var half_hatch := COUNTER_HATCH_WIDTH * 0.5
-		var half_wall := float(row[2]) * 0.5
-		if absf(local.z) < 0.005 and absf(local.x) + half_hatch <= half_wall:
-			var left := local.x - half_hatch + half_wall
-			var right := half_wall - local.x - half_hatch
-			_append_wall_art(transforms, along, center + along.x * (left * 0.5 - half_wall), left, PALISADE_HEIGHT)
-			_append_wall_art(transforms, along, center + along.x * local.x, COUNTER_HATCH_WIDTH, COUNTER_HATCH_SILL)
-			_append_wall_art(transforms, along, center + along.x * (half_wall - right * 0.5), right, PALISADE_HEIGHT)
-		else:
-			_append_wall_art(transforms, along, center, float(row[2]), PALISADE_HEIGHT)
+		_append_wall_art(transforms, along, center, float(row[2]), PALISADE_HEIGHT)
 		panel_ranges.append(Vector2i(transforms.size() - first, first))
 	for i in range(rows.size(), polygon_walls.size()):
 		polygon_walls[i].collision_layer = 0
@@ -717,22 +722,95 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 				lines.surface_add_vertex(Vector3(a.x, 0.023, a.y))
 				lines.surface_add_vertex(Vector3(b.x, 0.023, b.y))
 		var plot_center := Catalog.bounds(outside[0]).get_center()
+		var spot := locked_label_spot(plot_center, Catalog.bounds(outline), _pad_points(plan))
 		var label := Label3D.new()
 		label.name = plot.id
 		label.text = "🔒 %s\n%s" % [plot.title, Catalog.LOCKED_COPY]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.font_size = 28
-		label.pixel_size = 0.008
-		label.outline_size = 5
+		label.font_size = 22
+		label.pixel_size = 0.0075
+		label.outline_size = 8
+		label.outline_modulate = Color(0.05, 0.08, 0.1, 0.9)
 		label.modulate = Color("#f8e6c4")
 		locked_plots.add_child(label)
-		label.position = Vector3(plot_center.x, 1.05 if plot.id == "crew_alcove" else 0.38, plot_center.y)
+		label.position = Vector3(spot.x, 1.35 if plot.id == "crew_alcove" else 1.15, spot.y)
 	if drawn:
 		lines.surface_end()
 		var overlay := MeshInstance3D.new()
 		overlay.mesh = lines
 		overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		locked_plots.add_child(overlay)
+
+## A locked-area caption shows only while all of it fits on screen. One that
+## runs past a screen edge hides until the camera brings it fully back.
+func _fit_locked_labels(camera: Camera3D) -> void:
+	if locked_plots.get_child_count() == 0: return
+	var view := camera.get_viewport().get_visible_rect()
+	for child in locked_plots.get_children():
+		var label := child as Label3D
+		if label: label.visible = label_fits_view(label, camera, view)
+
+## True when every corner of a billboard caption projects inside the view.
+static func label_fits_view(label: Label3D, camera: Camera3D, view: Rect2) -> bool:
+	var box := label.get_aabb()
+	var scale := label.global_basis.get_scale()
+	var right := camera.global_basis.x.normalized() * scale.x
+	var up := camera.global_basis.y.normalized() * scale.y
+	for x: float in [box.position.x, box.end.x]:
+		for y: float in [box.position.y, box.end.y]:
+			var corner := label.global_position + right * x + up * y
+			if camera.is_position_behind(corner): return false
+			var at := camera.unproject_position(corner)
+			if at.x < view.position.x or at.y < view.position.y or at.x > view.end.x or at.y > view.end.y:
+				return false
+	return true
+
+## Keep a locked-plot caption inside the fence, clear of the trees, and clear
+## of every payment pad. A short inward step handles the screen edge; nearby
+## pads then push the caption along the inset.
+static func locked_label_spot(plot_center: Vector2, camp: Rect2, pads: PackedVector2Array = PackedVector2Array()) -> Vector2:
+	var inner := camp.grow(-1.15)
+	var spot := plot_center
+	var inward := camp.get_center() - plot_center
+	if inward.length() > 0.2:
+		spot += inward.normalized() * minf(0.8, inward.length() * 0.25)
+	if _inset_open(inner):
+		spot = _clamp_to_inset(spot, inner)
+	const CLEARANCE := 3.2
+	for _step in 8:
+		var push := Vector2.ZERO
+		for pad in pads:
+			var away := spot - pad
+			var distance := away.length()
+			if distance < 0.05:
+				away = Vector2.RIGHT
+				distance = 0.05
+			if distance < CLEARANCE:
+				push += away.normalized() * (CLEARANCE - distance)
+		if push.length() < 0.04:
+			break
+		spot += push
+		if _inset_open(inner):
+			spot = _clamp_to_inset(spot, inner)
+	return spot
+
+static func _inset_open(inner: Rect2) -> bool:
+	return inner.has_area() and inner.size.x > 0.4 and inner.size.y > 0.4
+
+static func _clamp_to_inset(spot: Vector2, inner: Rect2) -> Vector2:
+	var margin := Vector2(0.05, 0.05)
+	return spot.clamp(inner.position + margin, inner.end - margin)
+
+func _pad_points(plan: Dictionary) -> PackedVector2Array:
+	var pads := PackedVector2Array()
+	for id in plan.get("projects", {}):
+		var project: Dictionary = plan.projects[id]
+		if project.has("xz"):
+			pads.append(Catalog.point(project.xz))
+	for row: Dictionary in plan.get("slots", []):
+		if row.has("xz"):
+			pads.append(Catalog.point(row.xz))
+	return pads
 
 func _move_harvest(plan: Dictionary) -> void:
 	var wood := Catalog.point(plan.wood_a)

@@ -31,18 +31,42 @@ uniform float relief_depth = 1.0;
 uniform bool has_relief;
 uniform bool vertex_paint;
 uniform bool ultra_filter;
+// Object-space triplanar mapping, mirrored from BaseMaterial3D (pine bark).
+uniform bool triplanar;
+uniform vec3 triplanar_scale = vec3(1.0);
+uniform vec3 triplanar_offset;
+uniform float triplanar_sharpness = 1.0;
+// Pine boughs are single cards. Their underside otherwise shows the mirrored
+// snow cap as a flat pale slab through the aperture; shade it as needles.
+uniform bool needle_underside;
 varying vec3 world_position;
+varying vec3 triplanar_pos;
+varying vec3 triplanar_weights;
 
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (triplanar) {
+		TANGENT = vec3(0.0, 0.0, -1.0) * abs(NORMAL.x) + vec3(1.0, 0.0, 0.0) * abs(NORMAL.y) + vec3(1.0, 0.0, 0.0) * abs(NORMAL.z);
+		TANGENT = normalize(TANGENT);
+		BINORMAL = vec3(0.0, 1.0, 0.0) * abs(NORMAL.x) + vec3(0.0, 0.0, -1.0) * abs(NORMAL.y) + vec3(0.0, 1.0, 0.0) * abs(NORMAL.z);
+		BINORMAL = normalize(BINORMAL);
+		triplanar_weights = pow(abs(NORMAL), vec3(triplanar_sharpness));
+		triplanar_weights /= max(dot(triplanar_weights, vec3(1.0)), 0.0001);
+		triplanar_pos = (VERTEX * triplanar_scale + triplanar_offset) * vec3(1.0, -1.0, 1.0);
+	}
 }
+
+// A macro, not a function: each sampler keeps its own filter/repeat/hint.
+#define surface_sample(map, uv) (triplanar ? (texture(map, triplanar_pos.xy) * triplanar_weights.z + texture(map, triplanar_pos.xz) * triplanar_weights.y + texture(map, triplanar_pos.zy * vec2(-1.0, 1.0)) * triplanar_weights.x) : texture(map, uv))
 
 float combat_clearance(vec4 observer, vec3 eye, float rim) {
 	if (observer.w <= 0.0) return 0.0;
-	float clear_radius = rim - 0.14;
+	// Feather over the outer 40% of the aperture in linear distance, so the
+	// opening reads as a soft vignette rather than a hard milky disc.
+	float clear_radius = rim * 0.60;
 	float rim_sq = rim * rim;
 	float extent = field_sightline_offset_sq(world_position, observer.xyz, eye, rim_sq);
-	return (1.0 - smoothstep(clear_radius * clear_radius, rim_sq, extent)) * observer.w;
+	return (1.0 - field_sightline_feather(clear_radius, rim, extent)) * observer.w;
 }
 
 bool covers_resource_sightline(vec3 pass_direction, vec2 pixel) {
@@ -51,7 +75,7 @@ bool covers_resource_sightline(vec3 pass_direction, vec2 pixel) {
 	float radius_squared = field_sightline_offset_sq(world_position, field_player_feet, eye);
 	if (field_survivor_a.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_a.xyz, eye));
 	if (field_survivor_b.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_b.xyz, eye));
-	float clear = 1.0 - smoothstep(0.60 * 0.60, 0.66 * 0.66, radius_squared);
+	float clear = 1.0 - field_sightline_feather(FIELD_SIGHTLINE_CLEAR, FIELD_SIGHTLINE_RIM, radius_squared);
 	// A fully open aperture already discards this fragment at every dither
 	// value. Avoid testing the rest of the observers for the same pixel.
 	if (clear >= 1.0) return true;
@@ -63,27 +87,30 @@ bool covers_resource_sightline(vec3 pass_direction, vec2 pixel) {
 	if (clear >= 1.0) return true;
 	clear = max(clear, combat_clearance(field_combat_d, eye, field_combat_rims.w));
 	if (clear <= 0.0) return false;
-	float dither = fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
-	return dither >= 1.0 - clear;
+	return field_sightline_dither(pixel) >= 1.0 - clear;
 }
 
 void fragment() {
 	if (covers_resource_sightline(INV_VIEW_MATRIX[2].xyz, FRAGCOORD.xy)) {
 		discard;
 	}
-	vec3 albedo = ultra_filter ? texture(paint_ultra, UV).rgb : texture(paint, UV).rgb;
+	vec3 albedo = ultra_filter ? surface_sample(paint_ultra, UV).rgb : surface_sample(paint, UV).rgb;
 	ALBEDO = albedo * tint.rgb * (vertex_paint ? COLOR.rgb : vec3(1.0));
+	if (needle_underside && !FRONT_FACING) {
+		float shade = dot(ALBEDO, vec3(0.299, 0.587, 0.114));
+		ALBEDO = mix(vec3(0.085, 0.13, 0.085), vec3(0.17, 0.24, 0.15), clamp(shade * 0.6, 0.0, 1.0));
+	}
 	ROUGHNESS = roughness;
 	METALLIC = metalness;
 	if (has_roughness_map) {
-		vec4 surface_map = texture(roughness_map, UV);
+		vec4 surface_map = surface_sample(roughness_map, UV);
 		ROUGHNESS *= dot(surface_map, roughness_channel);
 		if (packed_surface_map) {
 			METALLIC *= dot(surface_map, metalness_channel);
 		}
 	}
 	if (has_metalness_map && !packed_surface_map) {
-		METALLIC *= dot(texture(metalness_map, UV), metalness_channel);
+		METALLIC *= dot(surface_sample(metalness_map, UV), metalness_channel);
 	}
 	SPECULAR = specular;
 	vec3 fill = emission.rgb;
@@ -93,7 +120,7 @@ void fragment() {
 	}
 	EMISSION = fill * emission_energy;
 	if (has_relief) {
-		NORMAL_MAP = ultra_filter ? texture(relief_ultra, UV).rgb : texture(relief, UV).rgb;
+		NORMAL_MAP = ultra_filter ? surface_sample(relief_ultra, UV).rgb : surface_sample(relief, UV).rgb;
 		NORMAL_MAP_DEPTH = relief_depth;
 	}
 }

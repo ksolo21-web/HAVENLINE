@@ -1,5 +1,35 @@
 {
   "entries": {
+    "tests/qa_store_field.gd": {
+      "status": "required",
+      "reason": "Check the live Pack entry, touch confirmation, checkpoint and return to play on an isolated profile.",
+      "owner_pr": 198,
+      "added_date": "2026-12-16"
+    },
+    "tests/qa_store_screen.gd": {
+      "status": "required",
+      "reason": "Exercise store navigation, layout and confirmation before granting items.",
+      "owner_pr": 198,
+      "added_date": "2026-12-16"
+    },
+    "tests/qa_store_service.gd": {
+      "status": "required",
+      "reason": "Verify local receipts, spending, guest and cloud restores, skips, calendar, membership and authorized owner claims.",
+      "owner_pr": 198,
+      "added_date": "2026-12-16"
+    },
+    "tests/qa_payment_flight_orphans.gd": {
+      "status": "required",
+      "reason": "The L2, L4 and L10 opening payment routes keep detached nodes at or below the reviewed base counts after the frame deletion queue flushes.",
+      "owner_pr": 185,
+      "added_date": "2026-12-11"
+    },
+    "tests/qa_objective_caption_fit.gd": {
+      "status": "required",
+      "reason": "The full objective caption and the 22 px base Skip tutorial control fit together in the phone matrix at standard and enlarged type.",
+      "owner_pr": 185,
+      "added_date": "2026-12-11"
+    },
     "tests/qa_l7_meal_tender.gd": {
       "status": "required",
       "reason": "The first L7 works receipt offers the clear meal tender inside extent 6, with connected player and survivor payment stances.",
@@ -23,6 +53,18 @@
       "reason": "The tutorial stays legible and clears its projected objectives, safe areas and hinge at four screen sizes and two font scales.",
       "owner_pr": 180,
       "added_date": "2026-12-11"
+    },
+    "tests/qa_equip_axes_title_bounds.gd": {
+      "status": "required",
+      "reason": "The live Equip extra axes title footprint stays clear of the storehouse and on its 90-degree rotated deck.",
+      "owner_pr": 191,
+      "added_date": "2026-12-14"
+    },
+    "tests/qa_hidden_conveyor_pads.gd": {
+      "status": "required",
+      "reason": "Hidden, unoffered conveyor tenders no longer block the authored L2/L5/L9 cooker and L5 drill slots, while visible or offered tenders still reserve their site.",
+      "owner_pr": 191,
+      "added_date": "2026-12-14"
     },
     "tests/qa_approved_conveyor_tenders.gd": {
       "status": "required",

@@ -48,6 +48,7 @@ var count := 1
 var reach_scale := 1.0
 var active := false
 var equipped := ""
+var display_tool := ""
 var elapsed := 0.0
 var duration := PERIOD
 var turn_id := 0
@@ -127,10 +128,11 @@ func _measure_contacts(tool: Node3D, anchors: Array, distal: Vector3, edge: Vect
 	return {"edge":actual_edge, "outer":actual_outer, "head":measured}
 
 func show_tools() -> void:
+	var visual := display_tool if display_tool == "axe" or display_tool == "pickaxe" else equipped
 	for i in slots.size():
 		var show_slot: bool = active and i<count and slots[i].clear
-		slots[i].axe.visible = show_slot and equipped=="axe"
-		slots[i].pickaxe.visible = show_slot and equipped=="pickaxe"
+		slots[i].axe.visible = show_slot and visual=="axe"
+		slots[i].pickaxe.visible = show_slot and visual=="pickaxe"
 		slots[i].trail.visible = show_slot
 
 func rest() -> void:
@@ -219,6 +221,15 @@ func _clear_pose(center: Vector3, radial: Vector3) -> Transform3D:
 		if not corrected: break
 	return pose_at
 
+func _lift_clear_of_snow(node: Node3D) -> void:
+	if not model_boxes.has(equipped) or not is_instance_valid(actor): return
+	var box: AABB = model_boxes[equipped]
+	if not box.has_volume(): return
+	var world_box := node.global_transform * box
+	var floor_y := actor.global_position.y + 0.12
+	if world_box.position.y < floor_y:
+		node.global_position.y += floor_y - world_box.position.y
+
 func _exposed(point: Vector3) -> bool:
 	return not perimeter or safe_planes.is_empty() or perimeter.travel_clear(actor.global_position,point,0.)
 
@@ -259,6 +270,7 @@ func pose(origin := Vector3.INF) -> void:
 		var radial := offset(phase)
 		var node: Node3D = s[equipped]
 		node.global_transform = _orbit_pose(center,radial,i)
+		_lift_clear_of_snow(node)
 		s.after = node.global_transform
 		if i == 0:
 			current_tip = node.to_global(distal)

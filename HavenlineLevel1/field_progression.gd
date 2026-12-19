@@ -79,6 +79,14 @@ const SECOND := "expansion_2"
 const TOWER := "watchtower"
 const AXES := "orbit_upgrade"
 const ADDITIONAL_AXES := ["orbit_upgrade_5", "orbit_upgrade_7", "orbit_upgrade_9"]
+## Full receipts issued before the 2026-12-11 Level 1 demand shift.
+## A save that paid one of these exactly still owns that plot.
+const PREVIOUS_L1_BILLS := {
+	"expansion_1": {"wood": 12, "stone": 6},
+	"storage_stone": {"wood": 8, "stone": 6},
+	"storage_meat": {"wood": 7, "meat": 5},
+	"expansion_2": {"wood": 15, "stone": 10},
+}
 static var MACHINES: Dictionary = _l1.legacy_progression().machines
 const FOOD_LINE := "meal_conveyor"
 const SUPPLY_LINE := "supply_conveyors"

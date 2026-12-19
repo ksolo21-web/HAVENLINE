@@ -19,7 +19,14 @@ Deno.serve(gateway(
     if (response.status === 401 || response.status === 403) return null;
     if (!response.ok) throw new Error("Auth unavailable");
     const user = await response.json();
-    return typeof user.id === "string" ? { id: user.id } : null;
+    return typeof user.id === "string"
+      ? {
+        id: user.id,
+        linked: user.is_anonymous === false &&
+          Array.isArray(user.app_metadata?.providers) &&
+          user.app_metadata.providers.includes("google"),
+      }
+      : null;
   },
   async (action, userId, request) => {
     const response = await fetch(base + "/rest/v1/rpc/" + action, {
@@ -35,5 +42,20 @@ Deno.serve(gateway(
     });
     if (!response.ok) throw new Error("RPC unavailable");
     return await response.json();
+  },
+  async (id) => {
+    const response = await fetch(base + "/auth/v1/admin/users/" + id, {
+      method: "DELETE",
+      headers: {
+        apikey: serviceKey!,
+        authorization: "Bearer " + serviceKey!,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ should_soft_delete: false }),
+      redirect: "error",
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) return false;
+    return response.status === 204 || (await response.json()).id === id;
   },
 ));

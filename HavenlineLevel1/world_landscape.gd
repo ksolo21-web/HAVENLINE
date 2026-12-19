@@ -11,6 +11,14 @@ const FIRST_MINERAL_RADIUS := 128.0
 const BANK_CLEARANCE := 3.6
 const PINE_SCALE := 0.69
 const QUARRY_SCALE := preload("res://resource_rock.gd").BANK_SCALE
+# The snow-chunk pine stand-ins used a fixed factor sized for the old pines'
+# native heights. Scale each stand-in by its own native height so a replaced
+# pine keeps the stand-in size (and shadow footprint) of the pine it replaces.
+const PROXY_REFERENCE_NATIVE_TOP := {
+	"res://assets/reference_forest/pine_1.glb": 3.06,
+	"res://assets/reference_forest/pine_2.glb": 2.856,
+	"res://assets/reference_forest/pine_3.glb": 3.264,
+}
 
 var host
 var chunks: Dictionary = {}
@@ -112,6 +120,10 @@ func _template(scene: PackedScene, stone: bool) -> Array:
 				material = host.field_env.canopy_ink(material)
 			mesh.surface_set_material(i, material)
 		var scale_factor := QUARRY_SCALE if stone else PINE_SCALE
+		if not stone and PROXY_REFERENCE_NATIVE_TOP.has(scene.resource_path):
+			var native_top: float = preload("res://resource_tree.gd").native_shape(scene, source).y
+			if native_top > 0.0:
+				scale_factor *= float(PROXY_REFERENCE_NATIVE_TOP[scene.resource_path]) / native_top
 		parts.append({"mesh": mesh, "local": Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale_factor), Vector3.ZERO) * transform_from_root})
 	source.free()
 	return parts
