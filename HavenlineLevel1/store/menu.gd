@@ -95,6 +95,7 @@ func start(game) -> void:
 		if not shop.restore(world.inventory.world_state.get(Service.KEY,{})):
 			queue_free()
 			return
+		if world.get("pets"): world.pets.project_store(shop.state)
 		if not promo:
 			paused_here = true
 			get_tree().paused = true
@@ -500,7 +501,14 @@ func draw_item(id: String, item: Dictionary) -> void:
 	var titles = box(heading)
 	label(titles,info,19,SEA)
 	label(titles,item.name,29)
-	label(panel,item.earn,22,MIST)
+	if item.type == "pet" and world and world.get("pets"):
+		if id in [world.Pets.DOG,world.Pets.OWL]:
+			var level := 3 if id == world.Pets.DOG else 7
+			label(panel,"Free in the Level %d Cache  ·  Equip in Pack under Pets" % level,22,MIST)
+		else:
+			label(panel,"Collection only in World 1. Equipping replaces your active companion.",22,MIST)
+	else:
+		label(panel,item.earn,22,MIST)
 	if owned:
 		if item.type not in ["bundle","vehicle"]: action(panel,"Unequip" if equipped else "Equip",wear.bind(id))
 		return
@@ -599,6 +607,7 @@ func reload_saved() -> void:
 	var ok: bool = not world.persist_blocked and next.configure(world.inventory.configured_costs)
 	if ok:
 		ok = world.field_save.load_into(next) == OK and shop.restore(next.world_state.get(Service.KEY,{}))
+	if ok and world.get("pets"): world.pets.project_store(shop.state)
 	# A read must never overwrite a newer cloud or disk snapshot.
 	notice = "Restored local inventory" if ok else "Save unavailable"
 	draw_page()
@@ -634,6 +643,9 @@ func finish(success: bool, yes := "Saved", no := "Unavailable") -> void:
 		close()
 		return
 	if success and world:
+		var pets = world.get("pets")
+		var previous: String = pets.active_pet() if pets else ""
+		if pets: pets.accept_store_selection(shop.state)
 		world.inventory.world_state[Service.KEY] = shop.state.duplicate(true)
 		world._persist_world()
 		world.flush_saves()
@@ -642,5 +654,6 @@ func finish(success: bool, yes := "Saved", no := "Unavailable") -> void:
 			notice = "Save unavailable. Reopen the store."
 			draw_page()
 			return
+		if pets and previous != pets.active_pet(): pets.sync()
 	notice = yes if success else no
 	draw_page()

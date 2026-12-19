@@ -34,6 +34,9 @@ var lakeshore
 var river: = preload("res://field_river.gd").new()
 var processors
 var owl
+signal pet_assist(pet_id:String, action:String)
+const Pets := preload("res://pets/pet_service.gd")
+var pets
 var survivor
 var counter
 var settlement_loop
@@ -372,9 +375,9 @@ func _ready() -> void :
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
 	shore_catch.install(self)
 	add_child(shore_catch)
-	# An inventory-only cloud packet may contain store and mission receipts before
+	# An inventory-only cloud packet may contain store, pet and mission receipts before
 	# the first lifecycle snapshot exists.
-	var sections := int(inventory.world_state.has("missions")) + int(inventory.world_state.has(Inventory.STORE_KEY))
+	var sections := int(inventory.world_state.has("missions")) + int(inventory.world_state.has(Inventory.STORE_KEY)) + int(inventory.world_state.has(Pets.KEY))
 	var has_lifecycle := inventory.world_state.size() > sections
 	if not has_lifecycle:
 		encounters.launch(false)
@@ -418,6 +421,8 @@ func _ready() -> void :
 			depot.pause_purchase(actor.position, depot.apron)
 	previous_dry_position = actor.position
 	field_ready = true
+	pets = Pets.new(inventory,self)
+	pets.sync()
 	opening_hud.set_reduced_motion(access.values.reduced_motion)
 	preload("res://mining_break.gd").dust_enabled = not access.values.reduced_motion
 	add_child(snow_truck)
@@ -494,6 +499,7 @@ func _notification(what: int) -> void :
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST]:
 		if field_ready and inventory.settlement.level >= 11: load("res://store/field_jobs.gd").depart(self)
 	if what == NOTIFICATION_APPLICATION_PAUSED:
+		pets.interrupt()
 		_persist_world()
 		flush_saves()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -1495,6 +1501,7 @@ func _apply_crowd_ranges() -> void :
 
 func _capture_save() -> Dictionary:
 	if field_ready:
+		var companions = inventory.world_state.get(Pets.KEY)
 		var tutorial_finished: bool = inventory.world_state.get(FieldTutorial.FINISHED_KEY, false) == true
 		var seen: Dictionary = inventory.world_state.get("level_complete_seen", {})
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
@@ -1509,6 +1516,7 @@ func _capture_save() -> Dictionary:
 		if not missions.is_empty(): inventory.world_state["missions"] = missions
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
+		if companions is Dictionary: inventory.world_state[Pets.KEY] = companions
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
 		if pending_rewards is Dictionary and not pending_rewards.is_empty(): inventory.world_state[pending_key] = pending_rewards
 	# snapshot() already owns its dictionaries and arrays. Copying the
@@ -2088,15 +2096,19 @@ func enter_next_level() -> bool:
 	return settlement_loop.enter_next_level()
 
 func owl_contact(wolf, at: Vector3) -> bool:
-	if not settlement_loop.can_transact() or not owl.Crew.owns_owl(inventory.settlement) or not enemies.has(wolf): return false
+	if not settlement_loop.can_transact() or not owl.eligible_owner() or not enemies.has(wolf): return false
 	if not is_instance_valid(wolf) or not wolf.can_receive_swirl() or field_env.is_inside_camp(wolf.global_position) or not at.is_finite(): return false
 	if not owl.permits_contact(wolf, at): return false
 
-	inventory.settlement.owl_hits += 1
-	if not wolf.receive_hit(1, at, true):
-		inventory.settlement.owl_hits -= 1
+	# Legacy hit counts require historical meat ownership in v18.
+	var legacy: bool = owl.Crew.ever_owned_owl(inventory.settlement)
+	if legacy: inventory.settlement.owl_hits += 1
+	if not wolf.receive_hit(Pets.catalog.power.damage, at, true):
+		if legacy: inventory.settlement.owl_hits -= 1
 		return false
-	return settlement_loop.commit_receipt("owl_hit", at)
+	if not settlement_loop.commit_receipt("owl_hit",at): return false
+	pet_assist.emit("pet_owl","fight")
+	return true
 
 # Positions come from the authored reservations. Pending outlying pads stay
 # at the perimeter until their paid extent exists.

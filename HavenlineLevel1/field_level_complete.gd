@@ -148,6 +148,8 @@ func _poll() -> void:
 				confirmed = true
 				confirmed_age = 0.0
 				grants = result.get("grants", []).duplicate(true)
+				if world.get("pets") != null and int(request.level) in [3,7]:
+					world.pets.confirmed(int(request.level),grants,request.exit_receipt_hash)
 				skip = bool(result.get("previously_seen", false))
 				if world.inventory.has_method("mission_book"):
 					world.inventory.mission_book().confirm(int(request.level),grants)

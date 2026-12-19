@@ -185,6 +185,12 @@ func verify_economy(level: int) -> void:
 		var restored := preload("res://field_raid_director.gd").new()
 		restored.set_level(50)
 		check(restored.restore(gate.snapshot()) and restored.hp("gate-south")==103,"L50 damaged gate survives restart")
+	if level == 27:
+		check(book.mission_book().state.discoveries.has("rubber"),"first crafted rubber discovers it")
+	if level == 50:
+		for station in book.Missions.catalog.guide_stations:
+			if station in ["quarry_drill","watchtower","meal_conveyor","supply_conveyors"]: continue
+			check(book.mission_book().state.discoveries.has(station),"discovered station " + station)
 	if level in [28,33]:
 		var amount := 0
 		for count in 100: amount += Orders.truck_yield(book,"slate",1)
