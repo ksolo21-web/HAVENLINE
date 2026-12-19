@@ -264,7 +264,8 @@ func press() -> bool:
 	return true
 
 func _summary() -> String:
-	if grants.is_empty() and int(request.level) == 50: return "World 1 complete."
+	if int(request.level) == 50 and grants.is_empty(): return "World 1 complete. Your camp stays open."
+	if int(request.level) == 10 and grants.is_empty(): return "Level 11 · Open Build for work orders, daily goals and offline production."
 	if grants.is_empty(): return "The camp is ready for Level %d." % (int(request.level) + 1)
 	var lines := PackedStringArray()
 	for row: Dictionary in grants:

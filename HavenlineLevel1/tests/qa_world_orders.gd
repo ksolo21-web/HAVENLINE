@@ -76,19 +76,25 @@ func run_level(level: int) -> void:
 	var state := Orders.ledger(book)
 	check(not ready(),"cannot skip work")
 	for id in definition.exit_conditions().paid:
+		if level == 11 and id == "L11_project_1":
+			var earned := int(state.earned_goals)
+			check(earned > 0 and Orders.claim_goal(book,null) and state.earned_goals == earned-1, "daily materials claimed")
+			check(not Orders.claim_goal(book,null) and not book.work_owned(id), "cannot double claim or skip payment")
 		if id in Orders.NATIVE:
 			native(id)
 			continue
 		check(Orders.current(level,state).get("id") == id,"published order " + id)
 		if failed: return
 		if id == "smokehouse_step1":
-			supply("wood",1)
-			check(Orders.fund(book,null,id) and not book.work_owned("smokehouse"),"partial tender")
+			if state.partial.is_empty():
+				supply("wood",1)
+				check(Orders.fund(book,null,id),"partial tender")
+			check(not book.work_owned("smokehouse"),"partial tender does not unlock station")
 			reload_book()
 			state = Orders.ledger(book)
 			check(state.partial.wood > 0,"saved payment")
 			var invalid := book.snapshot()
-			invalid.world[Orders.KEY].partial.wood += 1
+			invalid.world[Orders.KEY].partial.wood -= 1
 			check(read(invalid)==null,"cannot mint work")
 		var cost := Orders.due(level,state)
 		for kind in cost: supply(kind,cost[kind])
@@ -139,6 +145,7 @@ func run_level(level: int) -> void:
 
 func verify_economy(level: int) -> void:
 	var state := Orders.ledger(book)
+	check(Orders.recruits(state)+2 == int(Levels.by_ordinal(level).end_state().survivors),"earned crew only")
 	if level == 11:
 		var daily := Orders.initial(11)
 		Orders.roll_day(daily,86400*10)
@@ -149,11 +156,17 @@ func verify_economy(level: int) -> void:
 		check(daily.goals == {"work":3,"order":3,"raid":3},"three-day bank")
 	if level in [11,21,32]:
 		var before := int(book.stored.wood)
+		var receipts := book.collected.size()
 		var rate := float(Orders.rates(book).wood)
 		var hours := 8 if level == 11 else 12
 		var expected := floori(rate*hours*30 + float(state.yield_fraction.get("wood",0)))
 		check(not Orders.station_output(book,-1,true),"negative time produces nothing")
 		check(Orders.station_output(book,86400,true) and book.stored.wood == before+expected,"offline station cap")
+		check(book.collected.size() == receipts and state.issued.size() <= 7,"away output has bounded receipts")
+		if level == 11:
+			var wrong := book.snapshot()
+			wrong.world[Orders.KEY].issued.wood += 1
+			check(read(wrong) == null,"unbalanced station receipt rejected")
 	var pressure := Pressure.new()
 	var row := pressure.pacing_row(level)
 	check(row.max_alive >= 4 and row.max_alive <= 8 and row.interval_s >= 45,"pressure bounds")

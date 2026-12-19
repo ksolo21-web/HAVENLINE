@@ -474,7 +474,7 @@ func _show_order(card: Node3D, order: Dictionary) -> void :
 		return
 	card.show()
 	var trade := ""
-	if world.inventory.settlement.level >= 11:
+	if world.inventory.settlement.get("level",1) >= 11:
 		trade = world.inventory.world_state.get("world_01_works",{}).get("trade","")
 	var single_meal: bool = trade != "jerky" and order.goods.size() == 1 and order.goods.get("meal", 0) == 1
 	for i in 2:

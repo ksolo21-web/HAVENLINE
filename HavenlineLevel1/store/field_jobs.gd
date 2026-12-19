@@ -29,7 +29,13 @@ static func arrive(world) -> void:
 		world.set_meta("offline_work",pending)
 		if world.inventory.settlement.level >= 11:
 			var works = load("res://levels/world_orders.gd")
+			var before: Dictionary = world.inventory.stored.duplicate()
 			works.station_output(world.inventory,seconds,true,world.encounters)
+			var delivery := {}
+			for kind in before:
+				var increase := int(world.inventory.stored[kind]) - int(before[kind])
+				if increase > 0: delivery[kind] = increase
+			world.set_meta("work_order_output",delivery)
 			world.carry.sync()
 			world._checkpoint_lifecycle()
 

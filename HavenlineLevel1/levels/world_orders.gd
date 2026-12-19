@@ -13,7 +13,7 @@ const NATIVE := ["orbit_upgrade_9", "snow_garage", "snow_truck"]
 const RECIPES := ["rubber", "steel", "frame"]
 const EMPTY := {"first":11, "done":0, "partial":{}, "made":{"rubber":0,"steel":0,"frame":0},
 	"recipe":"", "seconds":0.0, "finished":false,
-	"yield_fraction":{}, "truck_fraction":{}, "issued":0, "day":0,
+	"yield_fraction":{}, "truck_fraction":{}, "issued":{}, "day":0,
 	"goals":{"work":0,"order":0,"raid":0}, "earned_goals":0, "trade":"", "extra":0, "trade_level":0}
 
 static var _definitions := {}
@@ -106,12 +106,14 @@ static func due(level: int, state: Dictionary) -> Dictionary:
 	return result
 
 static func _spent(state: Dictionary, kind: String) -> int:
-	return int(_subtotals[int(state.done)].get(kind,0)) - int(_subtotals[int(_offsets[int(state.first)])].get(kind,0)) + int(state.partial.get(kind,0))
+	var start: Dictionary = _subtotals[int(_offsets[int(state.first)])]
+	var end: Dictionary = _subtotals[int(state.done)]
+	return int(end.get(kind,0)) - int(start.get(kind,0)) + int(state.partial.get(kind,0))
 
 static func _count(value: Variant) -> bool:
 	return (value is float or value is int) and is_finite(value) and value >= 0 and value <= 2147483647 and value == int(value)
 
-static func _unlocked(level: int, state: Dictionary, kind: String) -> bool:
+static func unlocked(level: int, state: Dictionary, kind: String) -> bool:
 	match kind:
 		"rubber": return level >= 27
 		"steel": return int(state.first) > 31 or owns(state, "smelter")
@@ -123,6 +125,7 @@ static func _stock(state: Dictionary, kind: String) -> int:
 
 static func valid(world: Dictionary, journal: Dictionary, paid: Array, balances: Dictionary, products: Dictionary) -> bool:
 	if not world.has(KEY): return true
+	if not journal.has("campaign"): return false
 	_load()
 	var state: Variant = world[KEY]
 	var level := int(journal.level)
@@ -133,7 +136,15 @@ static func valid(world: Dictionary, journal: Dictionary, paid: Array, balances:
 		for id in _native[prior]:
 			if id not in paid: return false
 	if not state.finished is bool or (state.finished and (level!=LAST or not exit_met(journal, paid, world, true))): return false
-	if not _count(state.issued) or not _count(state.day) or not _count(state.earned_goals): return false
+	if not _count(state.day) or not _count(state.earned_goals): return false
+	# First-preview saves used individual w1-station-* collection receipts.
+	# Those are already in balances and must never be credited a second time.
+	if state.issued is Dictionary:
+		for kind in state.issued:
+			if kind not in balances or not _count(state.issued[kind]): return false
+			if ("crude" if kind == "crude_oil" else kind) not in _production.kinds: return false
+			balances[kind] += int(state.issued[kind])
+	elif not _count(state.issued): return false
 	if not state.goals is Dictionary or state.goals.size()!=3 or not state.goals.has_all(EMPTY.goals.keys()): return false
 	for count in state.goals.values():
 		if not _count(count) or count > _daily.bank_days: return false
@@ -156,9 +167,9 @@ static func valid(world: Dictionary, journal: Dictionary, paid: Array, balances:
 	if not state.recipe is String or not (state.seconds is int or state.seconds is float) or not is_finite(state.seconds) or state.seconds < 0: return false
 	if state.recipe == "":
 		if state.seconds != 0: return false
-	elif not _unlocked(level,state,state.recipe) or state.seconds >= _recipes[state.recipe].craft_s: return false
+	elif not unlocked(level,state,state.recipe) or state.seconds >= _recipes[state.recipe].craft_s: return false
 	for kind in RECIPES:
-		if not _count(state.made[kind]) or (state.made[kind] > 0 and not _unlocked(level,state,kind)): return false
+		if not _count(state.made[kind]) or (state.made[kind] > 0 and not unlocked(level,state,kind)): return false
 	if _stock(state,"steel") < 0 or _stock(state,"frame") < 0: return false
 	# Reconcile every unit against the original inventory's source receipts.
 	for kind in balances: balances[kind] -= _spent(state,kind)
@@ -202,7 +213,7 @@ static func _take(book, carry, kind: String, count: int) -> void:
 
 static func fund(book, carry, id: String) -> bool:
 	var level := int(book.settlement.level)
-	if level < FIRST or not book.campaign: return false
+	if level < FIRST or level > LAST or not book.campaign: return false
 	var state := ledger(book)
 	if id.is_empty() or current(level,state).get("id") != id: return false
 	var cost := due(level,state)
@@ -233,7 +244,7 @@ static func ingredients(kind: String) -> Dictionary:
 
 static func select(book, kind: String) -> bool:
 	var state := ledger(book)
-	if kind != "" and not _unlocked(int(book.settlement.level),state,kind): return false
+	if kind != "" and not unlocked(int(book.settlement.level),state,kind): return false
 	if state.recipe == kind: return false
 	state.recipe = kind
 	state.seconds = 0.0
@@ -242,8 +253,12 @@ static func select(book, kind: String) -> bool:
 static func produce(book, carry, delta: float) -> bool:
 	var state := ledger(book)
 	var kind := String(state.recipe)
-	if kind.is_empty() or delta <= 0: return false
+	if kind.is_empty() or delta <= 0 or not is_finite(delta): return false
 	var seconds := float(_recipes[kind].craft_s)
+	if state.seconds == 0.0:
+		var required := ingredients(kind)
+		for input in required:
+			if stock(book,carry,input) < required[input]: return false
 	if state.seconds + delta < seconds:
 		state.seconds += delta
 		return false
@@ -267,6 +282,18 @@ static func objective(book) -> String:
 	var delivered := deliveries(book.settlement,book.world_state)
 	return "Orders served   %d / %d" % [definition(level).orders_filled(delivered),definition(level).customer_demands()]
 
+# The first two workers already have live jobs. Further recruits make the
+# additional passive deliveries from T85, without duplicating those two jobs.
+const RECRUIT_AT := [14,22,30,38]
+const CREW_SPLIT := {"wood":0.45,"stone":0.35,"meat":0.20}
+const CREW_PER_MIN := 2.2
+
+static func recruits(state: Dictionary) -> int:
+	var crew := 0
+	for level in RECRUIT_AT:
+		if owns(state,"world_01/%d/survivor_recruit" % level): crew += 1
+	return crew
+
 static func rates(book, encounters = null) -> Dictionary:
 	var state := ledger(book)
 	var result := {}
@@ -282,17 +309,23 @@ static func rates(book, encounters = null) -> Dictionary:
 		for kind in _stations[id]:
 			result[kind] = float(result.get(kind,0)) + float(_stations[id][kind])
 	for kind in result: result[kind] *= _production.station_rate_multiplier
+	var crew := recruits(state)
+	if crew > 0:
+		for kind in CREW_SPLIT:
+			result[kind] = float(result.get(kind,0)) + CREW_PER_MIN * crew * float(CREW_SPLIT[kind])
 	return result
 
 static func _issue(book, state: Dictionary, kind: String, amount: int) -> int:
-	if not book.storage_open(kind): return 0
-	var delivered := 0
-	for i in amount:
-		state.issued += 1
-		if book.collect("w1-station-%d" % state.issued,kind):
-			delivered += 1
-	if delivered > 0: book.deposit(kind,delivered)
-	return delivered
+	# Passive production has no world pickup to de-duplicate. Keep a cumulative
+	# source receipt per material instead of growing every save by one string
+	# per bundle. Regular pickups keep their original unique source tokens.
+	if amount <= 0 or not book.storage_open(kind): return 0
+	if not state.issued is Dictionary: state.issued = {}
+	if kind not in book.world_state.get("missions",{}).get("local",{}).get("discoveries",{}):
+		book.mission_book().discover(kind)
+	state.issued[kind] = int(state.issued.get(kind,0)) + amount
+	book.stored[kind] = int(book.stored.get(kind,0)) + amount
+	return amount
 
 static func station_output(book, seconds: float, offline: bool, encounters = null) -> bool:
 	if seconds <= 0 or not book.campaign or book.settlement.level < FIRST: return false
@@ -305,8 +338,9 @@ static func station_output(book, seconds: float, offline: bool, encounters = nul
 	var output := rates(book,encounters)
 	for kind in output:
 		var amount := float(state.yield_fraction.get(kind,0)) + seconds*float(output[kind])/60.0
-		state.yield_fraction[kind] = amount - floor(amount)
-		produced += _issue(book,state,kind,floori(amount))
+		var units := floori(amount + 0.0000001)
+		state.yield_fraction[kind] = maxf(0.0,amount - units)
+		produced += _issue(book,state,kind,units)
 	return produced > 0
 
 static func truck_yield(book, kind: String, base: int) -> int:

@@ -110,6 +110,11 @@ func _refresh() -> void:
 	_action("Camp",hide,false,header).custom_minimum_size.x = maxf(touch*1.5,point_size*4.0)
 	_text("%d / %d orders served" % [definition.orders_filled(served),definition.customer_demands()])
 	if not feedback.is_empty(): _text(feedback)
+	var away: Dictionary = world.get_meta("work_order_output",{})
+	if not away.is_empty():
+		var supplies := PackedStringArray()
+		for kind in away: supplies.append("%d %s" % [away[kind],String(kind).replace("_"," ")])
+		_text("Last time away · " + ", ".join(supplies))
 	var item := Orders.current(level,state)
 	if not item.is_empty():
 		_text(item.title,true)
@@ -136,9 +141,10 @@ func _refresh() -> void:
 			_text("Also required at the camp pad · " + definition.titles()[id])
 	if level >= 27:
 		_text("Workshop recipes",true)
+		_text("Fuel refinery · " + ("Paused for rubber" if state.recipe == "rubber" else "Automatic"))
 		_text("Runs while you play. Rubber uses the fuel refinery. Switching resets the current cycle.")
 		for kind in Orders.RECIPES:
-			if not Orders._unlocked(level,state,kind): continue
+			if not Orders.unlocked(level,state,kind): continue
 			var inputs := PackedStringArray()
 			var bill := Orders.ingredients(kind)
 			for material in bill:
@@ -156,6 +162,8 @@ func _refresh() -> void:
 		_text("Each claim supplies up to five minutes of timber and stone toward an open bill.")
 		_action("Claim materials  ·  %d" % state.earned_goals, _claim,true)
 	_text("Storehouse income",true)
+	var crew := Orders.recruits(state)
+	if crew > 0: _text("Gathering crew   ·   %d recruits delivering wood, stone and meat" % crew if crew > 1 else "One recruit delivering wood, stone and meat")
 	var rates := Orders.rates(book,world.encounters)
 	var income := _table()
 	_columns(income,"Material","Stored","Per min",true)

@@ -22,6 +22,9 @@ func play() -> void:
 	world.persist_requested = false
 	book = world.inventory
 	check(book.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l10_start_v18.json"))),"L10 stage")
+	# The live lifecycle writes repair spending from the raid clock. Seed it
+	# alongside the inventory, exactly as a field restore does.
+	check(world.encounters.raids.clock.restore(book.world_state.pack.raid),"L10 raid receipts")
 	for id in Levels.by_ordinal(10).exit_conditions().paid:
 		if not book.complete(id): native(id)
 	var journal := book.settlement
@@ -45,9 +48,21 @@ func play() -> void:
 				await process_frame
 				var panel = dock.get_child(-1)
 				check(panel is OrdersPanel and panel.visible and panel.rows.get_child_count() > 5,"open work orders from dock")
-				if panel is OrdersPanel: panel.hide()
+				if panel is OrdersPanel:
+					if level == 11:
+						supply("wood",1)
+						var before := int(book.stored.wood + book.carried.wood)
+						panel._fund("smokehouse_step1")
+						var paid := int(Orders.ledger(book).partial.get("wood",0))
+						check(paid > 0 and before-paid == int(book.stored.wood+book.carried.wood),"live Build payment debits stock")
+						check(read(world._capture_save().state) != null,"field snapshot with partial order")
+					panel.hide()
 				await process_frame
+			if level in [15,25,35,45]:
+				check(world.defense_tower.tier() == floori(level / 10.0),"tower tier needs payment")
 			run_level(level)
+			if level in [15,25,35,45]:
+				check(world.defense_tower.tier() == 1 + floori(level / 10.0),"paid tower tier active")
 		if failed: break
 		check(world.settlement_loop.ready(),"eligible for offline Continue")
 		world.settlement_loop.check_completion()
@@ -63,6 +78,7 @@ func play() -> void:
 	if not failed:
 		check(book.works_finished() and not world.settlement_loop.ready(),"final receipt suppresses repeat completion")
 		var saved: Dictionary = world._capture_save().state
+		check(read(saved) != null,"reload the final field snapshot")
 		check(saved.settlement.level == 50 and saved.world[Orders.KEY].finished,"final snapshot")
 	await Session.drain_field_audio(self,world)
 	world.queue_free()
