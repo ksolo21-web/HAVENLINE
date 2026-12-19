@@ -195,9 +195,15 @@ func pages(mode: String) -> void:
 			var views = panel.body.find_children("*","Button",true,false).filter(func(b): return b.text.ends_with("View"))
 			check(views.size()==1,"recorded opponent available")
 			if views.size()==1:
-				views[0].pressed.emit()
+				panel.scroll.ensure_control_visible(views[0])
+				await process_frame
+				press(panel,views[0])
 				await snap(mode+"-Recorded-Wolf")
-				check(panel.body.find_children("*","SubViewport",true,false).size()==1,"one active report model")
+				var models = panel.body.find_children("*","SubViewportContainer",true,false)
+				check(models.size()==1,"one active report model")
+				if models.size()==1:
+					var area: Rect2 = models[0].get_global_rect()
+					check(area.has_area() and panel.scroll.get_global_rect().grow(1).encloses(area),"expanded model entirely in view")
 				journal.go(panel,"Raid reports")
 				await process_frame
 				check(panel.body.find_children("*","SubViewport",true,false).is_empty(),"release report model")

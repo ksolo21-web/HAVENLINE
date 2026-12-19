@@ -61,6 +61,16 @@ func inspect(p, key: String) -> void:
 	draw(p)
 	p.scroll.set_deferred("scroll_vertical",offset)
 
+func _reveal(scroll: ScrollContainer, preview: Control) -> void:
+	# The new card's minimum height propagates through two nested containers.
+	# Revealing before layout can leave the whole animal below a cover screen.
+	var tree := scroll.get_tree()
+	if not preview: return
+	await tree.process_frame
+	await tree.process_frame
+	if is_instance_valid(scroll) and is_instance_valid(preview) and scroll.is_ancestor_of(preview):
+		scroll.ensure_control_visible(preview)
+
 func raids(p, journal: Dictionary) -> void:
 	p.summary("Build watchtower",page,"Your last five raids   ·   Repairs at the end of each fight")
 	var history = journal.get("raids",[])
@@ -84,7 +94,9 @@ func raids(p, journal: Dictionary) -> void:
 						continue
 					var target := "%s/%s" % [raid.serial,kind]
 					p.button(card,label+("   ·   Hide" if target == inspected else "   ·   View"),inspect.bind(p,target))
-					if target == inspected: opponents.show(p,card,kind,"strike",2.2)
+					if target == inspected:
+						opponents.show(p,card,kind,"strike",2.2)
+						_reveal(p.scroll,card.get_child(-1) as SubViewportContainer)
 				continue
 			var heading: String = headings[key]
 			p.label(card,heading+"   ·   "+list_text(raid.get(key,{}),"None"),p.colors.muted)
