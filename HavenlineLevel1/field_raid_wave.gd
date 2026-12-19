@@ -209,6 +209,7 @@ func _apply_phase(step: Dictionary) -> void:
 		clock.phase = "attack"
 		clock.entrance = String(pressure.group.get("target", spawned.get("target", clock.entrance)))
 		clock.raids_started += 1
+		if world.inventory.get("campaign"): load("res://campaign/records.gd").begin(world.inventory,clock)
 		clock.seconds_left = 0.0
 		world._event("raid_started", world.actor.position, "enemy_attack")
 		world._checkpoint_lifecycle()
@@ -222,6 +223,8 @@ func _apply_phase(step: Dictionary) -> void:
 				"broken": ["tower","furnace"].filter(func(site): return clock.is_down(site))})
 		if int(world.inventory.settlement.level) >= 11 and not clock.breaches_during_attack:
 			load("res://levels/world_orders.gd").goal(world.inventory,"raid")
+		if world.inventory.get("campaign"):
+			load("res://campaign/records.gd").finish(world.inventory,clock,"Breach" if clock.breaches_during_attack else "Held")
 		clock.breaches_during_attack = false
 		world._event("raid_repelled", world.actor.position, "victory")
 		world._checkpoint_lifecycle()
@@ -292,6 +295,9 @@ func _refund_pilfer(wolf: Wolf) -> void:
 	stored[kind] = int(stored.get(kind, 0)) + amount
 	wolf.loot_kind = ""
 	wolf.loot_amount = 0
+	if wolf.hp <= 0 and world.inventory.get("campaign"):
+		load("res://campaign/milestones.gd").first(world.inventory.mission_book(),"danger")
+		load("res://campaign/milestones.gd").progress(world.inventory,"frontier")
 	if world.has_method("_combat_number"):
 		world._combat_number(wolf.global_position + Vector3.UP * 2.0, "+%d %s recovered" % [amount, kind], Color("#83f4b1"))
 
@@ -467,6 +473,8 @@ func _finish(failed: bool) -> void:
 	for wolf in world.enemies.duplicate():
 		if wolf.raid_member and wolf.hp > 0:
 			encounters._remove(wolf)
+	if world.inventory.get("campaign"):
+		load("res://campaign/records.gd").finish(world.inventory,clock,"Breach" if failed else "Withdrew" if left else "Held")
 	clock.end_attack(failed, encounters.rng.randf_range(Clock.REPEAT_MIN_WAIT, Clock.REPEAT_MAX_WAIT))
 	var message := "Raid ended · repair the camp" if failed else "Raid repelled"
 	if left and not failed:
@@ -698,8 +706,11 @@ func contact(amount: int, wolf: Wolf) -> void:
 			damage_site(wolf.aim_role, gate_damage_for(wolf, amount), from_pressure)
 
 func damage_site(id: String, amount: int, from_pressure := false) -> bool:
+	var loss := mini(amount,clock.hp(id)) if id in clock.MAX_HP else 0
 	if not sites.site_position(id).is_finite() or not clock.damage(id, amount, from_pressure):
 		return false
+	if clock.phase == "attack" and world.inventory.get("campaign"):
+		load("res://campaign/records.gd").add(world.inventory,"damage",id,loss)
 	var at := sites.site_position(id)
 	world._event("raid_site_broken" if clock.is_down(id) else "raid_site_hit", at, "deplete_wood" if clock.is_down(id) else "impact_wood")
 	if world.has_method("_combat_number"):

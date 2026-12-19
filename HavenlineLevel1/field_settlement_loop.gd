@@ -143,6 +143,8 @@ func check_completion() -> void:
 		completion.begin()
 
 func _on_pet_assist(_pet_id: String, action: String) -> void:
+	if action == "fight" and world.encounters.raids.clock.phase == "attack":
+		load("res://campaign/records.gd").add(world.inventory,"assists",_pet_id.trim_prefix("pet_"))
 	if action in ["fight","work"]: world.inventory.mission_event("pet_assist")
 
 func mission_conditions() -> Dictionary:
@@ -154,6 +156,8 @@ func mission_conditions() -> Dictionary:
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
 	if world.inventory.has_method("mission_event"):
 		match cue:
+			"conveyor_delivery","worker_delivery":
+				if world.inventory.settlement.level >= 7: load("res://campaign/milestones.gd").progress(world.inventory,"hands_and_belts")
 			"meal_served": world.inventory.mission_event("order", mission_conditions())
 			"survivor_rescued": world.inventory.mission_event("crew")
 			"meal_ready","process_done":

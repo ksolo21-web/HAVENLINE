@@ -18,7 +18,8 @@ static func depart(world) -> void:
 static func arrive(world) -> void:
 	var data: Dictionary = world.inventory.world_state.get(Service.KEY,{})
 	if data.get("away_since",0) <= 0: return
-	var seconds := clampi(int(Time.get_unix_time_from_system()) - int(data.away_since),0,away_cap(world.inventory))
+	var elapsed := int(Time.get_unix_time_from_system()) - int(data.away_since)
+	var seconds := clampi(elapsed,0,away_cap(world.inventory))
 	data.away_since = 0
 	if seconds > 0:
 		var pending := {}
@@ -36,6 +37,7 @@ static func arrive(world) -> void:
 				var increase := int(world.inventory.stored[kind]) - int(before[kind])
 				if increase > 0: delivery[kind] = increase
 			world.set_meta("work_order_output",delivery)
+			load("res://campaign/records.gd").away(world.inventory,elapsed,seconds,away_cap(world.inventory),delivery)
 			world.carry.sync()
 			world._checkpoint_lifecycle()
 
