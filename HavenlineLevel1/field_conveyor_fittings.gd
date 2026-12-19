@@ -166,7 +166,7 @@ func place_span(a:Vector3,b:Vector3,clear_pier:Callable) -> bool:
 	var nominal:float=float(specs[family].end[2])*WIDTH/float(specs[family].width)
 	# Freight coming out of the paid cooker changes height over a shortened
 	# adapter. The socket width and its roller contact height stay fixed.
-	var minimum_run:=maxf(.46,nominal*.28) if family=="incline" else maxf(.37,nominal*.43)
+	var minimum_run:=maxf(.32,nominal*.25)
 	if length<minimum_run:return false
 	var modules:=maxi(1,roundi(length/nominal))
 	var forward:=_dir(delta/length)
