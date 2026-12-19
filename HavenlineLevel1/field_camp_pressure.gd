@@ -21,6 +21,39 @@ var session_open := true
 func _init(random: RandomNumberGenerator = null) -> void:
 	rng = random if random else RandomNumberGenerator.new()
 
+# Compass camp pressure spec v3, section 2. Interpolate the published
+# pacing points, as for the existing starter rows. Spawn sides still come
+# from the live plan. Never substitute an unshipped enemy model.
+const LATE_INTERVALS := {10:90,15:75,20:80,24:80,25:62,30:55,40:50,50:45}
+const LATE_GROUP_TP := {10:2.6,15:3.4,20:3.6,24:3.8,25:4.4,30:5.0,40:6.0,50:7.0}
+const LATE_ALIVE := {10:4,20:5,30:6,40:7,50:8}
+var late_pacing := 0
+var late_row := {}
+
+static func _curve(points: Dictionary, level: int) -> float:
+	var previous := int(points.keys()[0])
+	for key in points:
+		var ordinal := int(key)
+		if ordinal == level: return float(points[key])
+		if ordinal > level:
+			return lerpf(float(points[previous]),float(points[key]),inverse_lerp(previous,ordinal,level))
+		previous = ordinal
+	return float(points[previous])
+
+static func gate_limit(level: int) -> int:
+	if level <= 10: return int(data.gate_hp["10"])
+	var points := {}
+	for key in data.gate_hp: points[int(key)] = data.gate_hp[key]
+	return roundi(_curve(points,level))
+
+func pacing_row(level: int) -> Dictionary:
+	if level <= int(data.max_level): return data.levels[str(level)]
+	if late_pacing != level:
+		late_pacing = level
+		late_row = {"interval_s":snappedf(_curve(LATE_INTERVALS,level),0.1),
+			"group_tp":snappedf(_curve(LATE_GROUP_TP,level),0.01),"max_alive":roundi(_curve(LATE_ALIVE,level))}
+	return late_row
+
 static func pacing_level(camp_level: int, lowest_tier: int) -> int:
 	var tier: Dictionary = data.towers[clampi(lowest_tier, 1, data.towers.size()) - 1]
 	return mini(camp_level, int(tier.pacing_cap))
@@ -139,10 +172,10 @@ func advance(delta: float, level: int, lowest_tier: int, targets: Array, towers:
 	# Spec §1 R3 / §2: no offline catch-up. A paused session holds the clocks.
 	if not session_open:
 		return result
-	if lowest_tier < 1 or level < 2 or level > int(data.max_level) or targets.is_empty():
+	if lowest_tier < 1 or level < 2 or level > 50 or targets.is_empty():
 		return result
 	var pacing := pacing_level(level, lowest_tier)
-	var row: Dictionary = data.levels[str(pacing)]
+	var row := pacing_row(pacing)
 	if not armed:
 		armed = true
 		group_s = _jitter(row.interval_s, data.group.jitter)

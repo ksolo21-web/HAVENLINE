@@ -50,6 +50,7 @@ static func _freeze(value: Variant) -> void:
 		for child in value: _freeze(child)
 		value.make_read_only()
 
+func goal() -> String: return _data.get("goal","")
 func ordinal() -> int: return int(_data.campaign_ordinal)
 
 func purchase_key(id: String) -> String:

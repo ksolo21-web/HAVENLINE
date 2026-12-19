@@ -319,7 +319,7 @@ func published(ordinal: int) -> void:
 	save_level = 0
 	if int(request.level) == 50:
 		world.inventory.world_state.world_01_works.finished = true
-		world._event("world_complete",world.actor.global_position)
+		world._event("world_complete",world.actor.global_position,"victory")
 	elif ordinal == 11:
 		world.inventory.world_state["world_01_works"] = load("res://levels/world_orders.gd").initial(11)
 		loop.publish_next_level(ordinal,prepare)

@@ -1,5 +1,17 @@
 {
   "entries": {
+    "tests/qa_world_orders.gd": {
+      "status": "required",
+      "reason": "Verify all published L11–50 tenders, production debits, split sales and cold v18 snapshots.",
+      "owner_pr": 210,
+      "added_date": "2026-12-19"
+    },
+    "tests/qa_world_orders_field.gd": {
+      "status": "required",
+      "reason": "Run live offline Continue from L10 through the final World 1 signal and open the work-order panel.",
+      "owner_pr": 210,
+      "added_date": "2026-12-19"
+    },
     "tests/qa_store_field.gd": {
       "status": "required",
       "reason": "Check the live Pack entry, touch confirmation, checkpoint and return to play on an isolated profile.",

@@ -3,6 +3,7 @@ extends RefCounted
 ## sequence. A prefix plus the open tender is sufficient to reconstruct every
 ## receipt, without adding hundreds of empty ledgers to every starter save.
 const Definition = preload("res://levels/level_def.gd")
+const Market = preload("res://field_market.gd")
 const Cards = preload("res://levels/level_completion_cards.gd")
 const PATH := "res://levels/data/world1_l11_l50.json"
 const KEY := "world_01_works"
@@ -11,10 +12,15 @@ const LAST := 50
 const NATIVE := ["orbit_upgrade_9", "snow_garage", "snow_truck"]
 const RECIPES := ["rubber", "steel", "frame"]
 const EMPTY := {"first":11, "done":0, "partial":{}, "made":{"rubber":0,"steel":0,"frame":0},
-	"recipe":"", "seconds":0.0, "finished":false}
+	"recipe":"", "seconds":0.0, "finished":false,
+	"yield_fraction":{}, "truck_fraction":{}, "issued":0, "day":0,
+	"goals":{"work":0,"order":0,"raid":0}, "earned_goals":0, "trade":"", "extra":0, "trade_level":0}
 
 static var _definitions := {}
 static var _recipes := {}
+static var _production := {}
+static var _daily := {}
+static var _stations := {}
 static var _work: Array = []
 static var _offsets := {}
 static var _receipts := {}
@@ -25,6 +31,8 @@ static func _load() -> void:
 	if not _definitions.is_empty(): return
 	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	_recipes = source.recipes
+	_production = source.offline_production
+	_daily = source.daily_goals
 	for row: Dictionary in source.levels:
 		var level := int(row.local_level)
 		_offsets[level] = _work.size()
@@ -35,7 +43,8 @@ static func _load() -> void:
 		for item: Dictionary in row.items:
 			var id := String(item.id)
 			required.append(id)
-			var title := Cards.display_id(level, item.get("content_id", id)).capitalize()
+			var display := Cards.display_id(level, item.get("content_id", id))
+			var title := "Feed Mill" if display == "saw_mk2" else display.capitalize()
 			if item.kind == "project": title = "Works order " + id.get_slice("_", 2)
 			if item.has("step_index"): title += "  %d/%d" % [item.step_index, item.step_count]
 			var offer := {"id":id, "title":title, "bill":Definition._integer_bill(item.bill),
@@ -51,6 +60,8 @@ static func _load() -> void:
 			var totals: Dictionary = _subtotals.back().duplicate()
 			for kind in offer.bill: totals[kind] = int(totals.get(kind,0)) + int(offer.bill[kind])
 			_subtotals.append(totals)
+		for id in row.effects:
+			if row.effects[id].has("station"): _stations[id] = row.effects[id].station
 		row.erase("items")
 		row.offers = offers
 		row.pad_anchors = {}
@@ -103,8 +114,8 @@ static func _count(value: Variant) -> bool:
 static func _unlocked(level: int, state: Dictionary, kind: String) -> bool:
 	match kind:
 		"rubber": return level >= 27
-		"steel": return owns(state, "smelter")
-		"frame": return owns(state, "frame_workbench")
+		"steel": return int(state.first) > 31 or owns(state, "smelter")
+		"frame": return int(state.first) > 41 or owns(state, "frame_workbench")
 	return false
 
 static func _stock(state: Dictionary, kind: String) -> int:
@@ -122,6 +133,19 @@ static func valid(world: Dictionary, journal: Dictionary, paid: Array, balances:
 		for id in _native[prior]:
 			if id not in paid: return false
 	if not state.finished is bool or (state.finished and (level!=LAST or not exit_met(journal, paid, world, true))): return false
+	if not _count(state.issued) or not _count(state.day) or not _count(state.earned_goals): return false
+	if not state.goals is Dictionary or state.goals.size()!=3 or not state.goals.has_all(EMPTY.goals.keys()): return false
+	for count in state.goals.values():
+		if not _count(count) or count > _daily.bank_days: return false
+	if state.earned_goals + state.goals.work + state.goals.order + state.goals.raid > _daily.bank_goals: return false
+	for fractions in [state.yield_fraction,state.truck_fraction]:
+		if not fractions is Dictionary: return false
+		for kind in fractions:
+			var n: Variant = fractions[kind]
+			if kind not in balances or not (n is float or n is int) or not is_finite(n) or n < 0 or n >= 1: return false
+	if not _count(state.extra) or not _count(state.trade_level) or state.trade_level > level: return false
+	if state.trade_level == level and deliveries(journal,world) < 0: return false
+	if not _valid_trade(state,journal): return false
 	var bill: Dictionary = current(level,state).get("bill",{})
 	if not state.partial is Dictionary: return false
 	for kind in state.partial:
@@ -152,7 +176,7 @@ static func exit_met(journal: Dictionary, paid: Array, world: Dictionary, allow_
 	var level := int(journal.level)
 	var state: Dictionary = world.get(KEY,{})
 	if state.is_empty() or (state.finished and not allow_finished) or not journal.has("campaign"): return false
-	return int(state.done) == _offsets[level+1] and _native[level].all(func(id): return id in paid) and int(journal.served)-int(journal.campaign.start_served) >= definition(level).delivery_count()
+	return int(state.done) == _offsets[level+1] and _native[level].all(func(id): return id in paid) and deliveries(journal,world) >= definition(level).delivery_count()
 
 static func _bin(book, kind: String, shelf: bool) -> Dictionary:
 	if kind in book.Settlement.HAND_PRODUCTS:
@@ -194,6 +218,7 @@ static func fund(book, carry, id: String) -> bool:
 	if full:
 		state.done += 1
 		state.partial = {}
+		goal(book,"work")
 		book.mission_event("pad", {"id":definition(level).purchase_key(id)})
 		if id == Definition.RECRUIT_ID: book.mission_event("crew")
 	return changed
@@ -233,11 +258,171 @@ static func produce(book, carry, delta: float) -> bool:
 
 static func objective(book) -> String:
 	var level := int(book.settlement.level)
-	var state := ledger(book)
+	var state: Dictionary = book.world_state[KEY] if book.world_state.has(KEY) else initial(level)
 	if state.finished: return "World 1 complete"
 	var item := current(level,state)
 	if not item.is_empty(): return "Build · " + item.title
 	for id in _native[level]:
 		if id not in book.build_order: return definition(level).titles()[id]
-	var delivered := int(book.settlement.served)-int(book.settlement.campaign.start_served)
+	var delivered := deliveries(book.settlement,book.world_state)
 	return "Orders served   %d / %d" % [definition(level).orders_filled(delivered),definition(level).customer_demands()]
+
+static func rates(book, encounters = null) -> Dictionary:
+	var state := ledger(book)
+	var result := {}
+	var base: Dictionary = _production.base_stations_bundles_per_min
+	if book.settlement.rescued and book.settlement.survivor_hp > 0: result.wood = base.forester.wood
+	if book.complete("quarry_drill") and (encounters == null or not encounters.is_machine_down("stone")):
+		result.stone = base.quarry_drill.stone
+	if book.complete("camp_cooker") and (encounters == null or not encounters.is_machine_down("meat")):
+		result.meat = base.camp_cooker.meat
+	if book.complete("storage_wood"): result.crude_oil = base.oil_extractor.crude
+	for id in _stations:
+		if not owns(state,id): continue
+		for kind in _stations[id]:
+			result[kind] = float(result.get(kind,0)) + float(_stations[id][kind])
+	for kind in result: result[kind] *= _production.station_rate_multiplier
+	return result
+
+static func _issue(book, state: Dictionary, kind: String, amount: int) -> int:
+	if not book.storage_open(kind): return 0
+	var delivered := 0
+	for i in amount:
+		state.issued += 1
+		if book.collect("w1-station-%d" % state.issued,kind):
+			delivered += 1
+	if delivered > 0: book.deposit(kind,delivered)
+	return delivered
+
+static func station_output(book, seconds: float, offline: bool, encounters = null) -> bool:
+	if seconds <= 0 or not book.campaign or book.settlement.level < FIRST: return false
+	var state := ledger(book)
+	if offline:
+		var upgrade: Dictionary = _production.cap_upgrade
+		var hours := int(upgrade.cap_h if owns(state,upgrade.item_id) else _production.base_cap_h)
+		seconds = minf(seconds,3600.0 * hours) * float(_production.active_rate_multiplier)
+	var produced := 0
+	var output := rates(book,encounters)
+	for kind in output:
+		var amount := float(state.yield_fraction.get(kind,0)) + seconds*float(output[kind])/60.0
+		state.yield_fraction[kind] = amount - floor(amount)
+		produced += _issue(book,state,kind,floori(amount))
+	return produced > 0
+
+static func truck_yield(book, kind: String, base: int) -> int:
+	var state := ledger(book)
+	var multiplier := float(definition(int(book.settlement.level))._data.truck_gather_multiplier)
+	var total := float(state.truck_fraction.get(kind,0)) + base*multiplier
+	var count := floori(total + 0.0000001)
+	state.truck_fraction[kind] = maxf(0.0,total-count)
+	return count
+
+# UTC day numbers make time-zone changes and backward device clocks harmless.
+static func roll_day(state: Dictionary, unix := Time.get_unix_time_from_system()) -> void:
+	var today := floori(unix/86400.0)
+	if today <= state.day: return
+	var days := int(today - state.day) if state.day > 0 else 1
+	var room := int(_daily.bank_goals) - int(state.earned_goals)
+	for count in state.goals.values(): room -= int(count)
+	for i in mini(days,int(_daily.bank_days)):
+		for action in state.goals:
+			if room > 0 and state.goals[action] < _daily.bank_days:
+				state.goals[action] += 1
+				room -= 1
+	state.day = today
+
+static func goal(book, action: String) -> void:
+	var state := ledger(book)
+	roll_day(state)
+	if state.goals.get(action,0) > 0:
+		state.goals[action] -= 1
+		state.earned_goals += 1
+
+static func claim_goal(book, carry) -> bool:
+	var state := ledger(book)
+	if state.earned_goals <= 0: return false
+	var level := int(book.settlement.level)
+	var needed := due(level,state)
+	var minutes := float(_daily.reward_hands_on_min)
+	var hand: Dictionary = definition(level)._data.hand_bundles_per_min
+	var delivered := 0
+	for kind in ["wood","stone"]:
+		var shortfall := maxi(0,int(needed.get(kind,0))-stock(book,carry,kind))
+		var count := _issue(book,state,kind,mini(shortfall,floori(minutes*float(hand[kind]))))
+		delivered += count
+		minutes -= float(count)/float(hand[kind])
+	if delivered == 0: return false
+	state.earned_goals -= 1
+	return true
+
+# A caravan or contract may need an extra counter load. It is a paid
+# delivery, not an extra level objective. Keep start_served immutable.
+static func deliveries(journal: Dictionary, world: Dictionary) -> int:
+	var state: Dictionary = world.get(KEY,{})
+	var extra := int(state.extra) if state.get("trade_level",0) == journal.level else 0
+	return int(journal.served) - int(journal.campaign.start_served) - extra
+
+const TRADE_PRODUCTS := {"planks":"planks","blocks":"blocks","caravan":"planks","contract":"blocks"}
+const TRADE_KEYS := {"caravan":"caravan_post","contract":"contract_board","jerky":"smokehouse"}
+
+static func _valid_trade(state: Dictionary, journal: Dictionary) -> bool:
+	var order: Dictionary = journal.market.order
+	var label: Variant = state.trade
+	if not label is String: return false
+	if label == "": return order.is_empty() or Market.is_meal_order(order)
+	if state.trade_level != journal.level: return false
+	if label in TRADE_KEYS and not owns(state,TRADE_KEYS[label]): return false
+	if label == "jerky": return Market.is_meal_order(order)
+	if not label in TRADE_PRODUCTS: return false
+	var kind: String = TRADE_PRODUCTS[label]
+	var held := Market.available(journal,kind)
+	if held < 1 or held > 4: return false
+	if order.is_empty(): return label in ["contract","caravan"] and held <= 2
+	return order.goods == {kind:mini(2,held)}
+
+static func prepare_trade(book, carry, exchange, index: int, can_cook: bool) -> Dictionary:
+	var journal: Dictionary = book.settlement
+	var level := int(journal.level)
+	var def := definition(level)
+	var amount := def.portions(index)
+	var id := int(journal.served)+1
+	var state := ledger(book)
+	if state.trade_level != level:
+		state.trade_level = level
+		state.extra = 0
+	if state.trade == "":
+		var choices: Array = def._data.demand_types
+		var wanted: String = choices[index % choices.size()]
+		if wanted in TRADE_KEYS and not owns(state,TRADE_KEYS[wanted]): wanted = "meal"
+		if wanted in TRADE_PRODUCTS:
+			var product: String = TRADE_PRODUCTS[wanted]
+			var qty := ceili(amount * float({"caravan":1.5,"contract":2}.get(wanted,1)))
+			var available := _available(book,carry,product,true)
+			if exchange != null: available = mini(available,exchange._shelf_amount(product))
+			# Reserve the whole consignment atomically. A down machine or an
+			# empty warehouse cannot leave a customer waiting for missing stock.
+			if available >= qty and Market.available(journal,product) == 0:
+				journal.product_store[product] -= qty
+				Market.add_to_counter(journal,product,qty)
+				state.trade = wanted
+		elif wanted == "jerky" and can_cook:
+			# Smokehouse finishes the same cooked meat on the meal line.
+			state.trade = wanted
+	if state.trade in TRADE_PRODUCTS:
+		var product: String = TRADE_PRODUCTS[state.trade]
+		var goods := {product:mini(2,Market.available(journal,product))}
+		return {"id":id,"goods":goods,"price":Market.price(goods)}
+	return Market.new_order(id,amount) if can_cook else {}
+
+static func finish_trade(book) -> void:
+	var state := ledger(book)
+	var journal: Dictionary = book.settlement
+	if state.trade in TRADE_PRODUCTS and Market.available(journal,TRADE_PRODUCTS[state.trade]) > 0:
+		state.extra += 1
+		journal.campaign.next_order_in = 0.0
+		return
+	state.trade = ""
+	var def := definition(int(journal.level))
+	var batches := deliveries(journal,book.world_state)
+	journal.campaign.next_order_in = def.after_delivery(batches,owns(state,"customer_lane_2"))
+	if def.orders_filled(batches) > def.orders_filled(batches-1): goal(book,"order")

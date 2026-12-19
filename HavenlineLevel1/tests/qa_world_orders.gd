@@ -10,6 +10,7 @@ const Pressure = preload("res://field_camp_pressure.gd")
 var book: Inventory
 var serial := 0
 var checks := 0
+var seen := {}
 var failed := false
 
 func check(ok: bool, label: String) -> void:
@@ -95,25 +96,86 @@ func run_level(level: int) -> void:
 		check(book.work_owned(definition.purchase_key(id)) and not Orders.fund(book,null,id),"one receipt per item")
 		if failed: return
 	check(not ready(),"orders remain")
+	verify_economy(level)
+	if failed: return
 	var supplied := 0
 	var journal := book.settlement
 	for i in definition.delivery_count():
 		var count := definition.portions(i)
 		supplied += count
 		check(count > 0 and count <= Settlement.COUNTER_RACK_CAPACITY,"rack capacity")
-		supply("meat",count)
-		book.carried.meat -= count
-		journal.cooked += count
-		journal.counter_stock += count
-		var id := int(journal.served)+1
-		journal.market.order = Market.new_order(id,count)
-		check(Market.sell(journal,id),"paid delivery")
+		var choices: Array = definition._data.demand_types
+		var wanted: String = choices[i % choices.size()]
+		if wanted in Orders.TRADE_PRODUCTS:
+			var kind: String = Orders.TRADE_PRODUCTS[wanted]
+			supply(kind,count*2)
+			journal.hand_products[kind] -= count*2
+			journal.product_store[kind] += count*2
+		var trips := 0
+		while Orders.deliveries(journal,book.world_state) == i and trips < 2:
+			var id := int(journal.served)+1
+			journal.market.order = Orders.prepare_trade(book,null,null,i,true)
+			var label: String = Orders.ledger(book).trade
+			seen[label] = true
+			if label in ["","jerky"]:
+				supply("meat",count)
+				book.carried.meat -= count
+				journal.cooked += count
+				journal.counter_stock += count
+			elif level == 11 and i == 1:
+				check(read(book.snapshot()) != null,"reserved order survives reload")
+			check(Market.sell(journal,id),"paid delivery")
+			Orders.finish_trade(book)
+			trips += 1
+			if Orders.deliveries(journal,book.world_state) == i:
+				check(not ready() and journal.campaign.next_order_in == 0,"extra goods are still due")
+		check(Orders.deliveries(journal,book.world_state) == i+1,"one ordered batch")
 		check(ready() == (i+1 == definition.delivery_count()),"exit only on last sale")
 	check(supplied == definition.order_sizes_frozen().reduce(func(a,b):return a+b,0),"all goods accounted for")
 	if level in [11,12,14,21,27,31,41,50]:
 		reload_book()
 		check(ready(),"exit survives restart")
 	print("WORLD_ORDERS L%d work=%d orders=%d goods=%d" % [level,definition.offers().size(),definition.customer_demands(),supplied])
+
+func verify_economy(level: int) -> void:
+	var state := Orders.ledger(book)
+	if level == 11:
+		var daily := Orders.initial(11)
+		Orders.roll_day(daily,86400*10)
+		check(daily.goals == {"work":1,"order":1,"raid":1},"three goals")
+		Orders.roll_day(daily,86400*8)
+		check(daily.day == 10 and daily.goals.order == 1,"clock rollback")
+		Orders.roll_day(daily,86400*20)
+		check(daily.goals == {"work":3,"order":3,"raid":3},"three-day bank")
+	if level in [11,21,32]:
+		var before := int(book.stored.wood)
+		var rate := float(Orders.rates(book).wood)
+		var hours := 8 if level == 11 else 12
+		var expected := floori(rate*hours*30 + float(state.yield_fraction.get("wood",0)))
+		check(not Orders.station_output(book,-1,true),"negative time produces nothing")
+		check(Orders.station_output(book,86400,true) and book.stored.wood == before+expected,"offline station cap")
+	var pressure := Pressure.new()
+	var row := pressure.pacing_row(level)
+	check(row.max_alive >= 4 and row.max_alive <= 8 and row.interval_s >= 45,"pressure bounds")
+	var sites := [{"id":"gate-south","position":Vector3.ZERO,"normal":Vector2.DOWN,"side":"south"}]
+	var spawned := false
+	for tick in 600:
+		var step := pressure.advance(.25,level,5,sites,[],func(_at,_target):return true,{"total":0})
+		if not step.spawn.is_empty():
+			spawned = true
+			break
+	check(spawned,"active raid after L10")
+	if level == 50:
+		var gate := preload("res://field_raid_director.gd").new()
+		gate.set_level(50)
+		gate.damage("gate-south",5,true)
+		var restored := preload("res://field_raid_director.gd").new()
+		restored.set_level(50)
+		check(restored.restore(gate.snapshot()) and restored.hp("gate-south")==103,"L50 damaged gate survives restart")
+	if level in [28,33]:
+		var amount := 0
+		for count in 100: amount += Orders.truck_yield(book,"slate",1)
+		check(amount == (108 if level == 28 else 150),"truck ramp")
 
 func _initialize() -> void:
 	book = read(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l10_start_v18.json")))
@@ -127,6 +189,7 @@ func _initialize() -> void:
 		run_level(level)
 		if failed: break
 	if not failed:
+		check(seen.has_all(["","planks","blocks","jerky","caravan","contract"]),"all eligible demand types")
 		Orders.ledger(book).finished = true
 		reload_book()
 		check(book.works_finished() and not ready() and Levels.by_ordinal(51) == null,"one final milestone")

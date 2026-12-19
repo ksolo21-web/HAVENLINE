@@ -25,6 +25,18 @@ var entrance := ""
 var raids_started := 0
 var breaches_during_attack := false
 var condition := {}
+var gate_limit := 26
+var camp_level := 1
+
+func set_level(level: int) -> void:
+	if camp_level == level: return
+	camp_level = level
+	gate_limit = preload("res://field_camp_pressure.gd").gate_limit(level)
+
+func maximum(id: String) -> int:
+	if id in ["gate-south","gate-east"]: return gate_limit
+	return int(MAX_HP.get(id,0))
+
 var spend := {}
 
 func advance(delta: float, enabled: bool, unattended: bool, pick_entrance: Callable) -> String:
@@ -61,7 +73,7 @@ func end_attack(failed: bool, repeat_delay: float) -> void:
 	breaches_during_attack = false
 
 func hp(id: String) -> int:
-	return int(condition.get(id, MAX_HP.get(id, 0)))
+	return int(condition.get(id, maximum(id)))
 
 func is_down(id: String) -> bool:
 	return MAX_HP.has(id) and hp(id) == 0
@@ -81,7 +93,7 @@ func damage(id: String, amount: int, from_pressure := false) -> bool:
 func repair_bill(id: String) -> Dictionary:
 	if not MAX_HP.has(id):
 		return {}
-	var missing: int = int(MAX_HP[id]) - hp(id)
+	var missing: int = maximum(id) - hp(id)
 	if missing == 0:
 		return {}
 	var purchase: String = {"furnace":"center_hearth","cooker":"camp_cooker","saw":"saw_bench","drill":"quarry_drill","tower":"watchtower"}.get(id, "")
@@ -93,7 +105,7 @@ func repair_bill(id: String) -> Dictionary:
 	if hp(id) == 0: return price.duplicate()
 	var bill := {}
 	for kind: String in price:
-		bill[kind] = ceili(0.35 * int(price[kind]) * missing / float(MAX_HP[id]))
+		bill[kind] = ceili(0.35 * int(price[kind]) * missing / float(maximum(id)))
 	return bill
 
 func finish_repair(id: String) -> void:
@@ -148,7 +160,7 @@ func restore(data: Variant) -> bool:
 	if not states is Dictionary or states.size() > MAX_HP.size():
 		return false
 	for id in states:
-		if not MAX_HP.has(id) or not _whole(states[id]) or int(states[id]) >= int(MAX_HP[id]):
+		if not MAX_HP.has(id) or not _whole(states[id]) or int(states[id]) >= maximum(id):
 			return false
 	match data.phase:
 		"quiet":

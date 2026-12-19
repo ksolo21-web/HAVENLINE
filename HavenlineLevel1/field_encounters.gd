@@ -350,6 +350,7 @@ func restore(p: Dictionary) -> bool:
 	var active_raid: Variant = p.get("raid_live", [])
 	if not active_raid is Array or active_raid.size() > maxi(RaidWave.WAVE_LIMIT, RaidWave.PRESSURE_LIVE_CAP): return false
 	var verified := RaidClock.new()
+	verified.set_level(int(world.inventory.settlement.level))
 	if not verified.restore(p.get("raid")) or (not active_raid.is_empty() and verified.phase != "attack"): return false
 	if verified.phase != "quiet" and world.field_env.perimeter_stage < 3: return false
 	var flight: Variant = p.get("pilfer_flight", [])
@@ -375,6 +376,7 @@ func restore(p: Dictionary) -> bool:
 		if ids.has(int(row[0])): return false
 		ids[int(row[0])] = true
 	for wolf in world.enemies.duplicate(): _remove(wolf)
+	raids.clock.set_level(int(world.inventory.settlement.level))
 	raids.clock.restore(p.get("raid"))
 	raids.sync_paid_layout = not raids.clock.condition.is_empty() and not world.camp_layout
 	for row in p.live:

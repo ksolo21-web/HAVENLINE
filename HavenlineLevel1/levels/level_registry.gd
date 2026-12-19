@@ -7,6 +7,8 @@ const VehiclePolicy = preload("res://levels/vehicle_policy.gd")
 const VEHICLE_UNLOCK_LEVEL := VehiclePolicy.UNLOCK_LEVEL
 const VEHICLE_BILLS := VehiclePolicy.BILLS
 const SECOND_SURVIVOR_KEY := "world_01/6/survivor_recruit"
+# Hold the lazy script resource for subsequent physics ticks and restore checks.
+static var _orders: Script
 static var _campaign_offers := {}
 static var _campaign_prerequisites := {}
 static var _unlock_levels := {}
@@ -14,7 +16,9 @@ static var _offer_rows := {}
 
 static func by_ordinal(ordinal: int) -> LevelDef:
 	if ordinal < 1 or ordinal > LAST_LEVEL: return null
-	if ordinal > WORLD_01.size(): return load("res://levels/world_orders.gd").definition(ordinal)
+	if ordinal > WORLD_01.size():
+		if _orders == null: _orders = load("res://levels/world_orders.gd")
+		return _orders.definition(ordinal)
 	var definition := Loader.load_level(WORLD_01[ordinal - 1])
 	if definition != null and definition.ordinal() != ordinal:
 		push_error("Level registry: ordinal mismatch in " + WORLD_01[ordinal - 1])

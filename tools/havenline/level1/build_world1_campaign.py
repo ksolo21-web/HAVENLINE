@@ -12,7 +12,8 @@ def build():
     source = json.loads(SOURCE.read_text())
     levels = source["levels"]
     assert [row["local_level"] for row in levels] == list(range(11, 51))
-    output = {"recipes": source["rules"]["recipes"], "levels": []}
+    output = {key: source["rules"][key] for key in ("recipes", "offline_production", "daily_goals")}
+    output["levels"] = []
     for row in levels:
         required = row["exit_requires"]
         ids = [item["id"] for item in row["items"]]
@@ -27,7 +28,7 @@ def build():
         data = {k: row[k] for k in (
             "world_id", "local_level", "campaign_ordinal", "goal", "customer_demands",
             "order_sizes_frozen", "demand_arrival_s", "demand_types", "start_state",
-            "end_state", "raid", "minutes", "truck_gather_multiplier")}
+            "end_state", "raid", "minutes", "truck_gather_multiplier", "hand_bundles_per_min")}
         data["items"] = [{k: v for k, v in item.items() if k != "source"} for item in row["items"]]
         data["effects"] = {item["id"]: item["effect"] for item in row["new_content"]}
         output["levels"].append(data)

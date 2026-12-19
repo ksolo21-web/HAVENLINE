@@ -742,7 +742,8 @@ func restore(data: Variant) -> bool:
 	if receipts != refined: return false
 	if next_settlement.refinery.seconds > 0.0 and int(data.stored.get("crude_oil", 0)) == 0: return false
 	var active_order: Dictionary = next_settlement.market.order
-	if not active_order.is_empty() and not Settlement.Market.is_meal_order(active_order):
+	if not active_order.is_empty() and not Settlement.Market.is_meal_order(active_order) and not (
+			version == 18 and campaign and level >= 11 and data.get("world") is Dictionary and data.world.has("world_01_works")):
 		if version >= 12: return false
 		next_settlement.market = next_settlement.market.duplicate()
 		next_settlement.market.order = {}

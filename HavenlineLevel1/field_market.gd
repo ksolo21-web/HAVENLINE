@@ -104,7 +104,8 @@ static func can_fill(journal: Dictionary, order: Dictionary) -> bool:
 static func sell(journal: Dictionary, id: int) -> bool:
 	var market: Dictionary = journal.market
 	var order: Dictionary = market.order
-	if not valid_order(order, id) or not is_meal_order(order) or id != int(journal.served) + 1 or not can_fill(journal, order): return false
+	if not valid_order(order, id) or id != int(journal.served) + 1 or not can_fill(journal, order): return false
+	if not is_meal_order(order) and (journal.get("level",1) < 11 or not journal.has("campaign") or order.goods.size() != 1): return false
 	for kind in order.goods:
 		var quantity := int(order.goods[kind])
 		add_to_counter(journal, kind, -quantity)

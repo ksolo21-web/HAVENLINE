@@ -10,6 +10,7 @@ const Completion = preload("res://field_level_complete.gd")
 const Transfers = preload("res://field_production_transfer.gd")
 const COOK_SECONDS: float = Rules.CYCLE_SECONDS.meat
 var world
+var station_seconds := 0.0
 var second_survivor: Survivor
 var works
 var transfers
@@ -249,6 +250,13 @@ func _can_cook() -> bool:
 	return _running("meat") or world.shore_catch.recipe_can_run()
 
 func _advance_production(dt: float) -> void:
+	if world.inventory.settlement.level >= 11 and world.inventory.world_state.has("world_01_works") and can_transact():
+		station_seconds += dt
+		if station_seconds >= 5.0:
+			if load("res://levels/world_orders.gd").station_output(world.inventory,station_seconds,false,world.encounters):
+				world._checkpoint_lifecycle()
+				world.carry.sync()
+			station_seconds = 0.0
 	for kind: String in Rules.KINDS:
 		if kind == "meat":
 			if world.shore_catch.recipe_can_run():
@@ -344,6 +352,7 @@ func advance_campaign_demand(dt: float) -> void:
 	# The visitor queue owns movement, approach and payment. Admit the next
 	# guest only when the campaign's demand is due and the prior guest left.
 	var index := int(journal.served) - int(campaign.start_served)
+	if journal.level >= 11: index = load("res://levels/world_orders.gd").deliveries(journal,world.inventory.world_state)
 	if (index >= definition.delivery_count() and not world.inventory.works_finished()) or campaign.next_order_in > 0 or not world.counter.queue.is_empty():
 		world.counter.arrival_clock = INF
 	else:
@@ -358,11 +367,19 @@ func prepare_order(id: int) -> Dictionary:
 		var level := Rules.Levels.current(journal)
 		if level == null or not journal.has("campaign"): return {}
 		var index := int(journal.served) - int(journal.campaign.start_served)
+		if journal.level >= 11:
+			if not existing.is_empty(): return existing
+			index = load("res://levels/world_orders.gd").deliveries(journal,world.inventory.world_state)
 		if index < 0 or (index >= level.delivery_count() and not world.inventory.works_finished()): return {}
 		var portions := level.portions(index)
 		if Market.is_meal_order(existing): return existing
-		if journal.campaign.next_order_in > 0.0 or not _meals_attainable(portions): return {}
-		journal.market.order = Market.new_order(id, portions)
+		if journal.campaign.next_order_in > 0.0: return {}
+		if journal.level >= 11:
+			journal.market.order = load("res://levels/world_orders.gd").prepare_trade(world.inventory,world.carry,exchange,index,_meals_attainable(portions))
+			if journal.market.order.is_empty(): return {}
+		else:
+			if not _meals_attainable(portions): return {}
+			journal.market.order = Market.new_order(id, portions)
 		world._inventory_changed()
 		return {} if world.persist_blocked else journal.market.order
 	if Market.is_meal_order(existing) and _meals_attainable(int(existing.goods.meal)): return existing
@@ -494,7 +511,10 @@ func serve(order: int) -> bool:
 	if journal.level > 1 and journal.has("campaign"):
 		var definition := Rules.Levels.current(journal)
 		if definition != null:
-			journal.campaign.next_order_in = definition.after_delivery(int(journal.served)-int(journal.campaign.start_served),world.inventory.work_owned("customer_lane_2"))
+			if journal.level >= 11:
+				load("res://levels/world_orders.gd").finish_trade(world.inventory)
+			else:
+				journal.campaign.next_order_in = definition.demand_arrival_s()
 	return commit_receipt("meal_served",world.counter.payment_rest.global_position)
 
 func enter_next_level() -> bool:

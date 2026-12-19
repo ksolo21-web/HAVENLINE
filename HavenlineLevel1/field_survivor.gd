@@ -1966,6 +1966,7 @@ func _available_plot_stock(id: String, kind: String) -> int:
 	var journal: Dictionary = world.inventory.settlement
 	var level: Variant = world.Progress.Levels.current(journal)
 	var index := int(journal.served) - int(journal.campaign.start_served)
+	if journal.level >= 11: index = load("res://levels/world_orders.gd").deliveries(journal,world.inventory.world_state)
 	if not world.inventory.campaign or level == null or index < 0 or (index >= level.delivery_count() and not world.inventory.works_finished()): return stock
 	var ready: int = journal.counter_stock + journal.worker_meal + journal.product_store.meal + RAW_RULES.waiting_meals(journal)
 	var outstanding := maxi(0, level.portions(index) - ready - int(journal.hoppers.meat))
