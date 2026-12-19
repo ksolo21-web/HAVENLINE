@@ -25,6 +25,11 @@ const UTILITY_IN_Z:= 0.06
 const UTILITY_OUT_Z:= - 0.67
 var art
 var routes: Dictionary = {}
+## Drawn belt paths for visible cargo. On the T1 catalog camp the drawn
+## wood/stone belts (and the reversed planks/blocks returns) continue west to
+## the east storehouse wall hatch, while routes keeps the approved logical
+## starts and lengths. Identical to routes everywhere else.
+var cargo_routes: Dictionary = {}
 var route_signature: String = ""
 var crossings
 var aisles
@@ -463,6 +468,7 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		remove_child(child)
 		child.queue_free()
 	routes = {}
+	cargo_routes = {}
 	lifts.clear()
 	var previous_feed:= counter_feed
 	receiver = null
@@ -538,6 +544,7 @@ func rebuild(live_lanes: Array) -> Dictionary:
 				var returning: PackedVector3Array = approved_utility[physical_lane].duplicate()
 				returning.reverse()
 				routes[lane] = returning
+	cargo_routes = gauge_routes.duplicate()
 	gauge = preload("res://field_conveyor_gauge.gd").new()
 	gauge.receiver = receiver
 	gauge.setup(world, gauge_routes, counter_buffer_position(0))
