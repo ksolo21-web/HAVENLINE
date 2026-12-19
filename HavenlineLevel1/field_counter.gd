@@ -499,10 +499,12 @@ func _prepare_sale(order: Dictionary) -> void :
 	var stack_height: = 0.0
 	var feed = _serving_feed()
 	var sold: int = world.inventory.settlement.market.sold.meal
+	var jerky: bool = world.inventory.settlement.level >= 11 and world.inventory.world_state.get("world_01_works",{}).get("trade","") == "jerky"
+	if jerky: world._sync_smokehouse()
 	for kind: String in Market.PRODUCTS:
 		for slot in int(order.goods.get(kind, 0)):
 			var staged: Dictionary = feed.runs[sold + slot] if kind == "meal" and feed else {}
-			var item: = Art.make(kind)
+			var item: Node3D = world.smokehouse.portion() if jerky and kind == "meal" else Art.make(kind)
 			item.set_meta("buyer_stack", stack_height)
 			stack_height += Art.unit_extents(kind).y
 			item.hide()

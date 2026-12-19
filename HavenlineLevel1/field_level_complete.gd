@@ -266,8 +266,8 @@ func press() -> bool:
 	return true
 
 func _summary() -> String:
+	if int(request.level) == 10 and grants.is_empty(): return ""
 	if int(request.level) == 50 and grants.is_empty(): return "World 1 complete. Your camp stays open."
-	if int(request.level) == 10 and grants.is_empty(): return "Level 11 · Open Build for work orders, daily goals and offline production."
 	if grants.is_empty(): return "The camp is ready for Level %d." % (int(request.level) + 1)
 	var lines := PackedStringArray()
 	for row: Dictionary in grants:
@@ -314,8 +314,14 @@ func _present() -> void:
 			action = "Retry"
 	if action.is_empty() and _presentable_completion() and not rejected and save_level == 0:
 		action = "Continue" if compact or int(request.level) == 50 else "Continue to Level %d" % (int(request.level) + 1)
+	# Use the normal summary column for guidance. Unlike the transient
+	# sync caption, this area reserves the Settings and fold clearances.
+	var summary := _summary() if show_items else ""
+	if int(request.level) == 10 and not compact and _presentable_completion() and not rejected and retry.is_empty() and save_level == 0 and (skip or elapsed + 0.00001 >= 3.2):
+		if not summary.is_empty(): summary += "\n"
+		summary += "Level 11 · Open Build for 3 daily goals. Save up to 3 days of goals.\nAway production runs at half speed for up to 8 hours."
 	world.opening_hud.level_complete_compact = compact
-	world.opening_hud.present_level_complete(copy, _summary() if show_items else "", TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (_presentable_completion() and prepare.failed), _teaser(), can_continue_offline())
+	world.opening_hud.present_level_complete(copy, summary, TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (_presentable_completion() and prepare.failed), _teaser(), can_continue_offline())
 
 func published(ordinal: int) -> void:
 	if ordinal != save_level or ordinal == 0: return
@@ -324,7 +330,7 @@ func published(ordinal: int) -> void:
 		world.inventory.world_state.world_01_works.finished = true
 		world._event("world_complete",world.actor.global_position,"victory")
 	elif ordinal == 11:
-		world.inventory.world_state["world_01_works"] = load("res://levels/world_orders.gd").initial(11)
+		world.inventory.world_state["world_01_works"] = load("res://levels/world_orders.gd").admission()
 		loop.publish_next_level(ordinal,prepare)
 	else:
 		loop.publish_next_level(ordinal, prepare)
