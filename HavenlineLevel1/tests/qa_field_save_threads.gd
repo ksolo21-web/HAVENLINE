@@ -85,8 +85,8 @@ func first_publish() -> void:
 	var finished := scheduler.flush(capture.bind(book))
 	check(finished.get("result") == OK, "the first worker finished its commit")
 	check(store.disk_revision_changed(), "external replacement remains detectable")
-	DirAccess.remove_absolute(primary)
-	DirAccess.remove_absolute(replacement)
+	check(FileAccess.get_file_as_string(directory.path_join(Store.BACKUP)) == envelope(book),
+		"the first worker's backup survives the external primary replacement")
 
 func stress() -> void:
 	var store := Store.new()
@@ -156,10 +156,13 @@ func stress() -> void:
 	check(store.directory == profile and not store.disk_revision_changed(), "idle configure retains the guarded destination without a published revision")
 
 func run() -> void:
-	profile = Session.make_directory()
 	if OS.is_debug_build():
+		profile = Session.make_directory()
 		first_publish()
+		Session.remove_owned(profile)
 	snapshot_ownership()
+	# The race leaves a verified backup. Stress must start in an empty profile.
+	profile = Session.make_directory()
 	stress()
 	Session.remove_owned(profile)
 	print("FIELD_SAVE_THREADS ", JSON.stringify({"iterations": ITERATIONS, "seed": SEED, "failures": failures}))
