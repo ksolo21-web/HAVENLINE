@@ -141,10 +141,13 @@ func _initialize() -> void:
 	write(path.path_join(Store.PRIMARY),"{bad-field-save")
 	check(s.load_into(inv)==ERR_FILE_CORRUPT and inv.snapshot()==expected and s.commit(inv)==ERR_FILE_CORRUPT,"reject corrupt primary, preserve prior memory and saved bytes")
 	dir.remove(Store.PRIMARY)
+	# The bulk test needs a fresh journal. Leaving the previous purchase's
+	# backup in this disposable directory would trigger real recovery.
+	check(dir.remove(Store.BACKUP) == OK, "clear prior backup before fresh bulk journal")
 	var bulk := Store.new()
 	check(bulk.configure(args),"isolated bulk profile")
 	receipt_cache_coverage(path,bulk)
-	for name in [Store.PRIMARY, "untouched", Profile.SENTINEL]:
+	for name in [Store.PRIMARY, Store.BACKUP, "untouched", Profile.SENTINEL]:
 		dir.remove(name)
 	DirAccess.remove_absolute(path)
 	print(JSON.stringify({"failures":failures,"profile":"unique temporary sentinel directory", "persisted":expected}))
