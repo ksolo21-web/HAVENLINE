@@ -9,6 +9,9 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="Havenline-Level-1-Settlement-Trial"
 run/main_scene="res://field_opening.tscn"
 
+[autoload]
+FieldDiagnostics="*res://diagnostics/field_diagnostics.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
