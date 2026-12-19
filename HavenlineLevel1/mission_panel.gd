@@ -65,7 +65,8 @@ func open(host: Node, source) -> void:
 func _resize() -> void:
 	if not visible: return
 	var bounds: Rect2 = dock.hud.get_viewport_rect()
-	size = Vector2i(bounds.size)
+	# Match the Camp overview backing surface under fractional canvas stretch.
+	size = Vector2i(bounds.size.ceil()) + Vector2i.ONE
 	position = Vector2i.ZERO
 	safe = dock.hud.dock_pane(dock.hud._safe_rect())
 	touch = ceilf(dock.hud.min_touch_canvas())
@@ -356,7 +357,9 @@ func _camp() -> void:
 	_nav(["Chronicle","Camp","Cache","More"],[0,CAMP,CACHE,1],page)
 
 func _journal(index: int) -> void:
-	var area := Rect2(Vector2.ZERO, Vector2(size))
+	# Keep the illustration inside the solid Aurora frame. A translucent
+	# preview at the physical edge used to expose the world on cover screens.
+	var area := Rect2(Vector2.ZERO, Vector2(size)).grow(-gap)
 	preview.present(selected,false,area.size.aspect())
 	preview.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_picture(preview,area)
