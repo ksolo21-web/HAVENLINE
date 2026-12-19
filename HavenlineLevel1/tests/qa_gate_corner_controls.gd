@@ -197,8 +197,8 @@ func start_level_eleven(seed_number: int) -> bool:
 	field.queue_free()
 	await process_frame
 	await process_frame
-	# Keep the early-stage journal as an untouched diagnostic backup in
-	# the same verified disposable directory; boot from an earned ledger.
+	# Archive both early-stage slots in the verified disposable directory.
+	# A surviving backup would still own this profile at the L10 handoff.
 	var store := Store.new()
 	var args := OS.get_cmdline_user_args()
 	if not store.requested(args) or not store.configure(args): return false
@@ -206,6 +206,9 @@ func start_level_eleven(seed_number: int) -> bool:
 	if profile.file_exists(store.PRIMARY):
 		if profile.file_exists("gate-legacy-phases.json"): return false
 		if profile.rename(store.PRIMARY, "gate-legacy-phases.json") != OK: return false
+	if profile.file_exists(store.BACKUP):
+		if profile.file_exists("gate-legacy-phases.bak"): return false
+		if profile.rename(store.BACKUP, "gate-legacy-phases.bak") != OK: return false
 	if not WorkshopProfile.install_earned_start(args, 10): return false
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
