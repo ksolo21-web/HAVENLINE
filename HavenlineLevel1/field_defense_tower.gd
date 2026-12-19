@@ -45,6 +45,9 @@ static func tier_from(recorded: int) -> int:
 	return 1
 
 func tier() -> int:
+	if world.inventory.settlement.level >= 15:
+		for rank in range(5,1,-1):
+			if world.inventory.work_owned("tower_L%d" % rank): return rank
 	return tier_from(int(world.inventory.settlement.get("tower_level", 0)))
 
 func body_anchor(hostile: Node3D) -> Vector3:

@@ -473,7 +473,10 @@ func _show_order(card: Node3D, order: Dictionary) -> void :
 		card.hide()
 		return
 	card.show()
-	var single_meal: bool = order.goods.size() == 1 and order.goods.get("meal", 0) == 1
+	var trade := ""
+	if world.inventory.settlement.get("level",1) >= 11:
+		trade = world.inventory.world_state.get("world_01_works",{}).get("trade","")
+	var single_meal: bool = trade != "jerky" and order.goods.size() == 1 and order.goods.get("meal", 0) == 1
 	for i in 2:
 		card.get_child(i).visible = single_meal
 	var label: = card.get_node("OrderBasket") as Label3D
@@ -484,6 +487,8 @@ func _show_order(card: Node3D, order: Dictionary) -> void :
 		var count: = int(order.goods.get(kind, 0))
 		if count == 0: continue
 		var word: = "Meal" if kind == "meal" and count == 1 else ("Meals" if kind == "meal" else kind.capitalize())
+		if trade == "jerky": word = "Jerky"
+		if trade in ["caravan","contract"]: word = trade.capitalize() + " " + word
 		groups.append("%d %s" % [count, word])
 	label.text = "  +  ".join(groups)
 

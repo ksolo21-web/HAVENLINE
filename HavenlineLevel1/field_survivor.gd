@@ -1966,9 +1966,10 @@ func _available_plot_stock(id: String, kind: String) -> int:
 	var journal: Dictionary = world.inventory.settlement
 	var level: Variant = world.Progress.Levels.current(journal)
 	var index := int(journal.served) - int(journal.campaign.start_served)
-	if not world.inventory.campaign or level == null or index < 0 or index >= level.customer_demands(): return stock
+	if journal.level >= 11: index = load("res://levels/world_orders.gd").deliveries(journal,world.inventory.world_state)
+	if not world.inventory.campaign or level == null or index < 0 or (index >= level.delivery_count() and not world.inventory.works_finished()): return stock
 	var ready: int = journal.counter_stock + journal.worker_meal + journal.product_store.meal + RAW_RULES.waiting_meals(journal)
-	var outstanding := maxi(0, int(level.order_sizes_frozen()[index]) - ready - int(journal.hoppers.meat))
+	var outstanding := maxi(0, level.portions(index) - ready - int(journal.hoppers.meat))
 	return maxi(0, stock - outstanding)
 
 func _prepare_assistance(use_shelf := true) -> bool:

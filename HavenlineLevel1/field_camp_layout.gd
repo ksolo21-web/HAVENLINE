@@ -697,7 +697,7 @@ func _apply(id:String, at:Vector2) -> void:
 			depot.apron.position = depot.LOCAL_SITE + _warehouse_service_offset(at, false) + Vector3.UP * depot.apron.position.y
 			depot.upgrade_mark.position = depot.LOCAL_SITE + _warehouse_service_offset(at, true) + Vector3.UP * depot.upgrade_mark.position.y
 			for mark: Node3D in [depot.apron, depot.upgrade_mark]:
-				if world.inventory.campaign and at.is_equal_approx(original[id]) and world.field_env.camp_layout_level <= Rules.WORLD_ONE_PLAYABLE_LEVELS:
+				if world.inventory.campaign and at.is_equal_approx(original[id]) and world.field_env.camp_layout_level <= Rules.Levels.WORLD_01.size():
 					var at_floor := payment_pad_position(mark, xz(mark.global_position))
 					if at_floor.is_finite():
 						mark.global_position = Vector3(at_floor.x, mark.global_position.y, at_floor.y)

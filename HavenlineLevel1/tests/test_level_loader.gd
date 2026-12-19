@@ -18,7 +18,7 @@ func _initialize() -> void:
 	check("registered L1 loads",level != null)
 	if level == null: quit(1); return
 	check("registry caches identity",level == Registry.current({"level":1}))
-	check("bounds and corrupt settlement",Registry.by_ordinal(0) == null and Registry.by_ordinal(Registry.WORLD_01.size()+1) == null and Registry.current({"level":1.5}) == null and Registry.current({}) == null)
+	check("bounds and corrupt settlement",Registry.by_ordinal(0) == null and Registry.by_ordinal(Registry.LAST_LEVEL+1) == null and Registry.current({"level":1.5}) == null and Registry.current({}) == null)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "w1_l01.json"))
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "world1_l01_l10.json"))
 	check("schema", Schema.validate(data).is_empty())

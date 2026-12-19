@@ -275,6 +275,13 @@ func _refinery_part(center: Vector3, size: Vector3, color: Color) -> StandardMat
 func advance_refinery(dt: float) -> void:
 	if not world.camp_active or house.tier == 0 or not world.settlement_loop.can_transact(): return
 	var ledger = world.inventory
+	if ledger.settlement.level >= 27:
+		var recipe: String = ledger.world_state.get("world_01_works",{}).get("recipe","")
+		if not recipe.is_empty():
+			if load("res://levels/world_orders.gd").produce(ledger,world.carry,dt):
+				world._checkpoint_lifecycle()
+				world.carry.sync()
+			if recipe == "rubber": return
 	var state: Dictionary = ledger.settlement.refinery
 	if world.carry.available_on_shelf("crude_oil") <= 0:
 		state.seconds = 0.0

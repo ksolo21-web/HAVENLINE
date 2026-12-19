@@ -62,6 +62,8 @@ func finish_harvest(node: Node3D, collector: = Vector3.INF, into_truck: = false)
 	var completed: bool = node.phase in ["falling", "ready_to_credit"] if kind == "wood" else node.phase == "mined"
 	if amount == 0 or not completed or loaded.get(id) != node or cooling.has(id):
 		return false
+	if into_truck and int(world.inventory.settlement.level) >= 28 and world.inventory.complete("snow_truck"):
+		amount = load("res://levels/world_orders.gd").truck_yield(world.inventory,kind,amount)
 	deplete(node)
 	world._event("deplete_" + kind, node.global_position)
 	var tokens: Array[String] = world._make_drops(kind, node.global_position, amount, true, collector)

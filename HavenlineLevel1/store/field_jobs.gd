@@ -7,7 +7,7 @@ const STATIONS := {"wood":"saw_bench", "stone":"quarry_drill", "meat":"camp_cook
 
 static func away_cap(book) -> int:
 	if book.settlement.level < 11: return 0
-	return 3600 * (12 if "storehouse_upgrade" in book.build_order else 8)
+	return 3600 * (12 if "storehouse_upgrade" in book.build_order or (book.settlement.level >= 21 and book.work_owned("storehouse_upgrade")) else 8)
 
 static func depart(world) -> void:
 	if not world.field_ready or world.persist_blocked or away_cap(world.inventory) == 0: return
@@ -27,6 +27,17 @@ static func arrive(world) -> void:
 			if book.settlement.hoppers[kind] > 0 and world.settlement_loop._running(kind):
 				pending[kind] = {"seconds":seconds, "funded":book.settlement.hoppers[kind], "output":output(book.settlement,kind)}
 		world.set_meta("offline_work",pending)
+		if world.inventory.settlement.level >= 11:
+			var works = load("res://levels/world_orders.gd")
+			var before: Dictionary = world.inventory.stored.duplicate()
+			works.station_output(world.inventory,seconds,true,world.encounters)
+			var delivery := {}
+			for kind in before:
+				var increase := int(world.inventory.stored[kind]) - int(before[kind])
+				if increase > 0: delivery[kind] = increase
+			world.set_meta("work_order_output",delivery)
+			world.carry.sync()
+			world._checkpoint_lifecycle()
 
 static func output(journal: Dictionary, kind: String) -> int:
 	return int(journal.cooked if kind == "meat" else journal["processed_"+kind])
@@ -36,7 +47,7 @@ static func production(world) -> Dictionary:
 	if not world.settlement_loop.can_transact(): return jobs
 	if world.shore_catch.recipe_can_run():
 		jobs.fish = Rules.CYCLE_SECONDS.meat-world.shore_catch.cook_seconds
-	if world.camp_active and world.depot.house.tier > 0 and world.carry.available_on_shelf("crude_oil") > 0:
+	if world.camp_active and world.depot.house.tier > 0 and world.carry.available_on_shelf("crude_oil") > 0 and (world.inventory.settlement.level < 27 or world.inventory.world_state.get("world_01_works",{}).get("recipe","") != "rubber"):
 		jobs.fuel = Rules.REFINERY_SECONDS-world.inventory.settlement.refinery.seconds
 	var journal: Dictionary = world.inventory.settlement
 	for kind in STATIONS:
@@ -112,7 +123,8 @@ static func customer_wait(world) -> float:
 	if not world.counter.active or not world.counter.queue.is_empty() or not journal.market.order.is_empty(): return 0
 	var level := Rules.Levels.current(journal)
 	var index := int(journal.served) - int(journal.campaign.start_served)
-	if level == null or index < 0 or index >= level.customer_demands(): return 0
+	if journal.level >= 11: index = load("res://levels/world_orders.gd").deliveries(journal,world.inventory.world_state)
+	if level == null or index < 0 or index >= level.delivery_count(): return 0
 	return maxf(0,journal.campaign.next_order_in)
 
 static func shorten_customer_wait(world, shop, token: String) -> bool:

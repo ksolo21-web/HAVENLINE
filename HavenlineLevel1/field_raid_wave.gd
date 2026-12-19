@@ -91,7 +91,7 @@ func _pick_entrance() -> String:
 		if not door.active or _spawn_points(door).size() < WAVE_LIMIT:
 			continue
 		var choice := door.global_position.distance_to(world.actor.global_position)
-		choice += (float(Clock.MAX_HP[door.gate_id]) - clock.hp(door.gate_id)) * .18
+		choice += (float(clock.maximum(door.gate_id)) - clock.hp(door.gate_id)) * .18
 		if door.gate_id.begins_with("fence-"):
 			choice += 2.1
 		if choice > best:
@@ -220,6 +220,8 @@ func _apply_phase(step: Dictionary) -> void:
 		if world.inventory.has_method("mission_event"):
 			world.inventory.mission_event("raid", {"intact":not clock.breaches_during_attack,
 				"broken": ["tower","furnace"].filter(func(site): return clock.is_down(site))})
+		if int(world.inventory.settlement.level) >= 11 and not clock.breaches_during_attack:
+			load("res://levels/world_orders.gd").goal(world.inventory,"raid")
 		clock.breaches_during_attack = false
 		world._event("raid_repelled", world.actor.position, "victory")
 		world._checkpoint_lifecycle()
@@ -433,6 +435,7 @@ func advance(delta: float) -> bool:
 	# Spec §7: L1 stays on ordinary field wolves. A saved assault with no
 	# physical entrance does not spend its clock (legacy restore contract).
 	var level := int(world.inventory.settlement.level)
+	clock.set_level(level)
 	if level < 2:
 		return false
 	if clock.phase != "quiet" and not is_instance_valid(_resolve_committed_entrance()):

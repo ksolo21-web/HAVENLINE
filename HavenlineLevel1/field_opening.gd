@@ -1502,7 +1502,9 @@ func _capture_save() -> Dictionary:
 		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
 		var shop: Dictionary = inventory.world_state.get(Inventory.STORE_KEY,{})
 		var missions: Dictionary = inventory.world_state.get("missions", {})
+		var works: Dictionary = inventory.world_state.get("world_01_works",{})
 		inventory.world_state = lifecycle.snapshot()
+		if not works.is_empty(): inventory.world_state["world_01_works"] = works
 		if not shop.is_empty(): inventory.world_state[Inventory.STORE_KEY] = shop
 		if not missions.is_empty(): inventory.world_state["missions"] = missions
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
@@ -1515,6 +1517,10 @@ func _capture_save() -> Dictionary:
 	if settlement_loop and settlement_loop.completion.save_level > 0:
 		var ordinal: int = settlement_loop.completion.save_level
 		state.settlement = settlement_loop.next_journal(ordinal)
+		if ordinal == 11 and inventory.settlement.level == 10:
+			state.world["world_01_works"] = load("res://levels/world_orders.gd").initial(11)
+		if ordinal == 50 and inventory.settlement.level == 50:
+			state.world.world_01_works.finished = true
 		if ordinal == 3: state.world[FieldTutorial.FINISHED_KEY] = true
 	return {"costs": inventory.configured_costs.duplicate(true), "state": state}
 
@@ -1938,7 +1944,7 @@ func _sync_core_pads(layout_level := 0) -> void:
 		Reach.forget(mark)
 
 func _campaign_payment_position(mark: Node3D, at: Vector2) -> Vector2:
-	if inventory.campaign and field_env.camp_layout_level <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
+	if inventory.campaign and field_env.camp_layout_level <= Progress.Levels.WORLD_01.size():
 		var inside: Vector2 = camp_layout.payment_pad_position(mark, at)
 		if inside.is_finite(): return inside
 	if camp_layout.inside(at): return at
@@ -2155,7 +2161,7 @@ func _stage_campaign_pad(stage: Dictionary, id: String, live := false) -> bool:
 	if not inventory.complete(id):
 		if field_env.camp_layout_level < stage.ordinal:
 			at = CampCatalog.point(offer.get("tender_before_expansion_xz", offer.xz))
-		if stage.ordinal <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
+		if stage.ordinal <= Progress.Levels.WORLD_01.size():
 			var with_clearance := Vector2.INF
 			if id == Inventory.L2_SECOND_TENDER:
 				var tender: Vector3 = camp_layout.fit_l2_tender(mark, at, stage.reserved)
