@@ -6,6 +6,7 @@ var index := -1
 var step := 0
 var guard := 0
 var note := ""
+var response := "idle"
 
 func begin(level: int, choice: int) -> bool:
 	if choice < 0 or choice >= rules.encounters.size() or rules.encounters[choice][0] > level:
@@ -14,6 +15,7 @@ func begin(level: int, choice: int) -> bool:
 	step = 0
 	guard = int(rules.guard)
 	note = ""
+	response = "idle"
 	return true
 
 func boss() -> bool:
@@ -31,9 +33,11 @@ func counter(inventory, action: String) -> bool:
 	if attack.is_empty() or action not in ACTIONS: return false
 	if inventory.settlement.level < rules.encounters[index][0]: return false
 	if attack[1] == action:
+		response = "hit"
 		step += 1
 		note = "%s stopped." % attack[0]
 	else:
+		response = "strike"
 		guard -= 1
 		note = "%s broke your guard. Try %s." % [attack[0],attack[1]]
 	if won():

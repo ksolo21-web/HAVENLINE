@@ -8,9 +8,12 @@ var page := "Journal"
 var siege := Siege.new()
 var beat := 0
 var notice := ""
+var opponents
+var inspected := ""
 
 func go(p, target: String) -> void:
 	page = target
+	inspected = ""
 	notice = ""
 	beat = 0
 	draw(p)
@@ -52,12 +55,19 @@ func list_text(values, empty: String) -> String:
 		for key in values: parts.append("%s × %s" % [str(key).capitalize(),values[key]])
 	return empty if parts.is_empty() else "   ·   ".join(parts)
 
+func inspect(p, key: String) -> void:
+	var offset: int = p.scroll.scroll_vertical
+	inspected = "" if inspected == key else key
+	draw(p)
+	p.scroll.set_deferred("scroll_vertical",offset)
+
 func raids(p, journal: Dictionary) -> void:
 	p.summary("Build watchtower",page,"Your last five raids   ·   Repairs at the end of each fight")
 	var history = journal.get("raids",[])
 	if not history is Array or history.is_empty():
 		p.label(p.body,"Your first report will appear when a raid ends.",p.colors.muted)
 		return
+	if not opponents: opponents = load("res://campaign/opponents.gd").new()
 	for raid in history:
 		if not raid is Dictionary or not raid.has_all(["gate","level","outcome","serial"]): continue
 		var card = p.card()
@@ -65,6 +75,17 @@ func raids(p, journal: Dictionary) -> void:
 		p.label(card,str(raid.gate).capitalize(),p.colors.accent)
 		var headings := {"defeated":"Defeated","assists":"Pet assists","crew":"Crew HP lost","damage":"Damage","cost":"Repairs"}
 		for key in headings:
+			if key == "defeated" and raid.get(key) is Dictionary and not raid[key].is_empty():
+				p.label(card,"Defeated",p.colors.muted)
+				for kind in raid[key]:
+					var label := "%s × %d" % [str(kind).capitalize(),int(raid[key][kind])]
+					if not opponents.entries.has(kind):
+						p.label(card,label,p.colors.muted)
+						continue
+					var target := "%s/%s" % [raid.serial,kind]
+					p.button(card,label+("   ·   Hide" if target == inspected else "   ·   View"),inspect.bind(p,target))
+					if target == inspected: opponents.show(p,card,kind,"strike",2.2)
+				continue
 			var heading: String = headings[key]
 			p.label(card,heading+"   ·   "+list_text(raid.get(key,{}),"None"),p.colors.muted)
 
@@ -135,19 +156,8 @@ func respond(p, action: String) -> void:
 func fight(p) -> void:
 	var row: Array = Siege.rules.encounters[siege.index]
 	var header = p.row(p.card(true))
-	if row[1]=="Polar Bear":
-		var guide = load("res://field_guide/field_guide_panel.gd").new()
-		guide._preview(p,header,"res://assets/field/polar_bear.glb")
-		var picture_box = header.get_child(-1)
-		picture_box.custom_minimum_size = Vector2.ONE * p.touch * 1.42
-		if not p.dock.world.access.values.reduced_motion:
-			var view = picture_box.get_child(0)
-			var clips = view.find_children("*","AnimationPlayer",true,false)
-			if not clips.is_empty():
-				var clip := "Idle" if siege.note.is_empty() else "Attack" if siege.note.contains("broke") else "Hit"
-				if clips[0].has_animation(clip):
-					view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-					clips[0].play(clip)
+	if not opponents: opponents = load("res://campaign/opponents.gd").new()
+	opponents.show(p,header,row[1],siege.response,1.42)
 	var stats = p.stack(header)
 	p.label(stats,row[1],p.colors.ink,1.12)
 	p.label(stats,"Guard %d   ·   Stopped %d of %d" % [siege.guard,siege.step,row[2].size()],p.colors.muted,0.93)

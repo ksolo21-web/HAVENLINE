@@ -178,6 +178,9 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		_add(rows, "rescue", "survivor", world.survivor.actor.global_position, 1.46)
 	if inside and world.counter.at_service(feet) and _counter_ready(world):
 		_add(rows, "customer_service", "counter", world.counter.service_point.global_position, 4.0)
+	elif not inside and world.processors.mills and world.processors.mills.north_service(feet,world.counter) and _counter_ready(world):
+		var desk: Node3D = world.processors.mills.north
+		_add(rows, "customer_service", "counter", desk.to_global(world.counter.service_point.position), 4.0)
 	var works = loop.works
 	var work: String = works._site()
 	var work_distance: float = works.handoff_distance(feet)

@@ -8,6 +8,47 @@ func run() -> void:
 	if shots and not Session.Profile.new().configure(OS.get_cmdline_user_args()):
 		quit(2)
 		return
+	await boot_camp()
+	var inventory = world.inventory
+	var clock := Clock.new()
+	clock.phase = "attack"
+	clock.entrance = "gate-east"
+	clock.raids_started = 1
+	clock.damage(clock.entrance,9)
+	Records.begin(inventory,clock)
+	Records.add(inventory,"damage",clock.entrance,9)
+	Records.add(inventory,"defeated","wolf",3)
+	Records.finish(inventory,clock,"Held")
+	# Projection fixtures for layout only. The ledger suite earns every receipt
+	# in order and runs a full v18 cold restore.
+	var state := Orders.initial(11)
+	inventory.world_state[Orders.KEY] = state
+	check(world.settlement_loop.recruits.is_empty(),"no extra L10 crew")
+	for level in [12,14,19,22,30,38,50]:
+		await show_level(level,state)
+		check(world.settlement_loop.recruits.size() == Orders.recruits(state),"receipt crew L%d" % level)
+		check(world.processors.mills.sites.size()==(1 if level<19 else 2),"paid mills")
+		if level == 14: await delivery()
+	var mills = world.processors.mills
+	for id in mills.footprints:
+		var center: Vector2 = mills.footprints[id].get_center()
+		check(world.processors.reserves(Vector3(center.x,0,center.y)),"occupied mill")
+	check(not inventory.works_finished(),"L50 entry does not imply completion")
+	state.finished = true
+	var before: Dictionary = inventory.snapshot().duplicate(true)
+	for spec in SCREENS:
+		if shots and spec[0]!=948: continue
+		for mode in ["Light","Dark"]:
+			await display_for(spec,mode)
+			await pages(mode)
+	check(before==inventory.snapshot(),"viewing never spends or grants")
+	print("CAMPAIGN_PAGES checks=",passed," failed=",failed)
+	await Session.drain_field_audio(self,world)
+	world.queue_free()
+	await process_frame
+	quit(int(failed>0))
+
+func boot_camp() -> void:
 	root.gui_embed_subwindows = true
 	root.size = Vector2i(948,1048)
 	if shots: RenderingServer.render_loop_enabled = false
@@ -33,54 +74,21 @@ func run() -> void:
 	world.counter.set_active(true,int(inventory.settlement.served))
 	world.processors.refresh_ownership(false)
 	await display_for(SCREENS[0],"Light")
-	var clock := Clock.new()
-	clock.phase = "attack"
-	clock.entrance = "gate-east"
-	clock.raids_started = 1
-	clock.damage(clock.entrance,9)
-	Records.begin(inventory,clock)
-	Records.add(inventory,"damage",clock.entrance,9)
-	Records.add(inventory,"defeated","wolf",3)
-	Records.finish(inventory,clock,"Held")
-	# Projection fixtures for layout only. The ledger suite earns every receipt
-	# in order and runs a full v18 cold restore.
-	var state := Orders.initial(11)
-	inventory.world_state[Orders.KEY] = state
-	check(world.settlement_loop.recruits.is_empty(),"no extra L10 crew")
-	for level in [12,14,19,22,30,38,50]:
-		inventory.settlement.level = level
-		state.done = Orders._offsets[level+1]
-		# A cold restore installs the paid floor and reconnects public aisles
-		# before anyone walks. Conveyor rebuilds defer by a physics frame.
-		world._sync_camp_plan(false)
-		world._refresh_field()
-		world.settlement_loop.conveyors.refresh_paths()
-		await physics_frame
-		await process_frame
-		world.settlement_loop.conveyors.refresh_paths()
-		world.settlement_loop.sync_second_survivor()
-		world.settlement_loop.sync()
-		check(world.settlement_loop.recruits.size() == Orders.recruits(state),"receipt crew L%d" % level)
-		check(world.processors.mills.sites.size()==(1 if level<19 else 2),"paid mills")
-		if level == 14: await delivery()
-	var mills = world.processors.mills
-	for id in mills.footprints:
-		var center: Vector2 = mills.footprints[id].get_center()
-		check(world.processors.reserves(Vector3(center.x,0,center.y)),"occupied mill")
-	check(not inventory.works_finished(),"L50 entry does not imply completion")
-	state.finished = true
-	var before: Dictionary = inventory.snapshot().duplicate(true)
-	for spec in SCREENS:
-		if shots and spec[0]!=948: continue
-		for mode in ["Light","Dark"]:
-			await display_for(spec,mode)
-			await pages(mode)
-	check(before==inventory.snapshot(),"viewing never spends or grants")
-	print("CAMPAIGN_PAGES checks=",passed," failed=",failed)
-	await Session.drain_field_audio(self,world)
-	world.queue_free()
+
+func show_level(level: int,state: Dictionary) -> void:
+	var inventory = world.inventory
+	inventory.settlement.level = level
+	state.done = Orders._offsets[level+1]
+	# A cold restore installs the paid floor and reconnects public aisles
+	# before anyone walks. Conveyor rebuilds defer by a physics frame.
+	world._sync_camp_plan(false)
+	world._refresh_field()
+	world.settlement_loop.conveyors.refresh_paths()
+	await physics_frame
 	await process_frame
-	quit(int(failed>0))
+	world.settlement_loop.conveyors.refresh_paths()
+	world.settlement_loop.sync_second_survivor()
+	world.settlement_loop.sync()
 
 func display_for(spec: Array, mode: String) -> void:
 	root.size = Vector2i(spec[0],spec[1])
@@ -183,6 +191,16 @@ func pages(mode: String) -> void:
 			check(control.size.x>=panel.touch and control.size.y>=panel.touch,"target "+control.text)
 		for line: Label in panel.layer.find_children("*","Label",true,false):
 			check(line.get_visible_line_count()>=line.get_line_count(),"readable "+line.text)
+		if title=="Raid reports":
+			var views = panel.body.find_children("*","Button",true,false).filter(func(b): return b.text.ends_with("View"))
+			check(views.size()==1,"recorded opponent available")
+			if views.size()==1:
+				views[0].pressed.emit()
+				await snap(mode+"-Recorded-Wolf")
+				check(panel.body.find_children("*","SubViewport",true,false).size()==1,"one active report model")
+				journal.go(panel,"Raid reports")
+				await process_frame
+				check(panel.body.find_children("*","SubViewport",true,false).is_empty(),"release report model")
 		if title=="Guard":
 			for action in journal.Siege.ACTIONS:
 				visible_action(panel,action)

@@ -7,6 +7,11 @@ const Art = preload("res://field_art.gd")
 const JOBS := [
 	["crew_forester_m","wood"], ["crew_hauler_f","stone"],
 	["crew_ballista_m","meat"], ["crew_hauler_f","wood"]]
+# Leave the centre of the public loading mat to the original camp hauler.
+# The other four landings are within the same 1.18 m handoff radius.
+const BERTHS := [Vector3(-.06,0,.91), Vector3(-.48,0,-.79),
+	Vector3(.88,0,-.1), Vector3(-.85,0,.32)]
+const CLEARANCE := 2.0 * FOOT_RADIUS
 var material := ""
 var parcel: Node3D
 var outbound := false
@@ -14,11 +19,14 @@ var completed := 0
 var home := Vector3.ZERO
 var number := 0
 var loading_route: LoadingRoute
+var service_floor: RefCounted
+var station := Vector3.INF
+var landing := Vector3.INF
 
 # The public belt grid still reserves the smaller starter storehouse. In
 # the Tier 2 levels the forester must also clear the wider physical shell.
-# Filter a private copy of the public cells once per floor rebuild. Keep
-# the player's grid, other walkers and the authored service points intact.
+# Filter a private copy of public cells once per floor rebuild. On later
+# shifts leave the other berths free even as workers come and go.
 class LoadingRoute:
 	const Aisles = preload("res://field_conveyor_aisles.gd")
 	var floor: RefCounted
@@ -35,7 +43,6 @@ class LoadingRoute:
 		aisles.stock_machine = source.stock_machine
 		aisles.hearth = source.hearth
 		aisles.buildings.assign(source.buildings)
-		aisles.buildings.append(shell)
 		aisles.public_cells = source.public_cells
 		var grid := aisles.grid
 		grid.region = source.grid.region
@@ -46,22 +53,100 @@ class LoadingRoute:
 		grid.fill_solid_region(grid.region, true)
 		for cell: Vector2i in source.public_cells:
 			grid.set_point_solid(cell, false)
-		grid.fill_solid_region(aisles._grid_bounds(shell.grow(Aisles.WAYPOINT_BODY_RADIUS)), true)
+		if shell.has_area(): reserve(shell)
 		aisles.ready = true
+
+	func reserve(box: Rect2) -> void:
+		aisles.buildings.append(box)
+		var margin := box.grow(Aisles.WAYPOINT_BODY_RADIUS)
+		aisles.grid.fill_solid_region(aisles._grid_bounds(margin), true)
 
 	func walker_waypoint(start: Vector3, target: Vector3) -> Vector3:
 		return aisles.waypoint(start, target)
 
 func _conveyor_waypoint(network, before: Vector3, destination: Vector3) -> Vector3:
 	var depot = world.depot
-	if not depot.t2_balance_mounts or not network.aisles or not network.aisles.ready:
+	if not network.aisles or not network.aisles.ready:
 		loading_route = null
-		return super._conveyor_waypoint(network, before, destination)
-	var shell: Rect2 = depot.house.TierTwo.FOOTPRINT
-	shell.position += Vector2(depot.SITE.x, depot.SITE.z)
+		return before
+	var shell := Rect2()
+	if depot.t2_balance_mounts:
+		shell = depot.house.TierTwo.FOOTPRINT
+		shell.position += Vector2(depot.SITE.x, depot.SITE.z)
 	if not loading_route or loading_route.floor != network.aisles or loading_route.shell != shell:
 		loading_route = LoadingRoute.new(network.aisles, shell)
-	return super._conveyor_waypoint(loading_route, before, destination)
+		if not shell.has_area():
+			var apron := _shelf_apron()
+			for offset: Vector3 in BERTHS + [Vector3.ZERO]:
+				var berth := apron + offset
+				if berth.is_equal_approx(landing): continue
+				loading_route.reserve(Rect2(Vector2(berth.x,berth.z),Vector2.ZERO).grow(FOOT_RADIUS))
+	var next := super._conveyor_waypoint(loading_route, before, destination)
+	return next if shell.has_area() else _pass_crew(network,before,next)
+
+# Only check the short segment ahead, against the workers sharing this aisle.
+# Give an approaching carrier space on the right. Never move another actor
+# or cross a rail to do so. The original walk code still owns each footstep.
+func _in_lane(start: Vector3, end: Vector3, peer) -> bool:
+	if peer == self or not peer or not peer.actor.visible: return false
+	var at: Vector3 = peer.actor.global_position
+	if start.distance_squared_to(at) > 2.25: return false
+	if (at-start).dot(end-start) <= 0.0: return false
+	var near := Geometry3D.get_closest_point_to_segment(at,start,end)
+	return near.distance_squared_to(at) < CLEARANCE*CLEARANCE
+
+func _pass_crew(network, start: Vector3, next: Vector3) -> Vector3:
+	if not next.is_finite() or start.is_equal_approx(next): return next
+	var loop = world.settlement_loop
+	var peers: Array = loop.recruits
+	var blocking = loop.second_survivor
+	if not _in_lane(start,next,blocking):
+		blocking = null
+		for other in peers:
+			if _in_lane(start,next,other):
+				blocking = other
+				break
+	if not blocking: return next
+	var center: Vector3 = blocking.actor.global_position
+	center.y = start.y
+	var outward := center.direction_to(start)
+	for angle: float in [PI/3,-PI/3,PI/6,-PI/6]:
+		var step := center + outward.rotated(Vector3.UP,angle) * .81
+		if _in_lane(start,step,loop.second_survivor): continue
+		if peers.any(func(peer): return _in_lane(start,step,peer)): continue
+		if _travel_clear(start,step,FOOT_RADIUS) and network.pedestrian_clear(start,step,FOOT_RADIUS):
+			return step
+	return start
+
+func _services() -> void:
+	var network = _paid_walkways()
+	if not network or not network.aisles or not network.aisles.ready:
+		service_floor = null
+		station = Vector3.INF
+		landing = Vector3.INF
+		return
+	if network.aisles == service_floor: return
+	service_floor = network.aisles
+	station = _supply_apron(material)
+	var shelf := _shelf_apron()
+	landing = shelf
+	if not station.is_finite() or not shelf.is_finite():
+		service_floor = null
+		return
+	# The sixth recruit shares the saw, never the forester's standing spot.
+	if number == 6:
+		station = _stand(network,station,Vector3(0,0,.68),false)
+	# The Tier 2 route ends on the first reachable edge of the apron.
+	if not world.depot.t2_balance_mounts:
+		landing = _stand(network,shelf,BERTHS[number-3],true)
+
+func _stand(network, center: Vector3, offset: Vector3, shelf: bool) -> Vector3:
+	for quarter in 4:
+		var spot := center + offset.rotated(Vector3.UP,quarter*PI/2.0)
+		if shelf and not world.depot.at_loading_area(spot): continue
+		if _travel_clear(spot,spot,FOOT_RADIUS) and network.pedestrian_clear(center,spot,FOOT_RADIUS):
+			return spot
+	return Vector3.INF
 
 func assign(host, slot: int) -> void:
 	world = host
@@ -73,7 +158,8 @@ func assign(host, slot: int) -> void:
 	add_child(actor)
 	actor.configure(JOBS[slot][0])
 	actor.add_to_group("snow_track_survivors")
-	home = _supply_apron(material) if slot != 3 else _shelf_apron()
+	_services()
+	home = station
 	if not home.is_finite():
 		# An inventory callback can precede the first conveyor rebuild.
 		# Keep the actor hidden until a public service point exists.
@@ -88,16 +174,23 @@ func _has_cargo() -> bool:
 
 func can_load() -> bool:
 	var journal: Dictionary = world.inventory.settlement
+	# At pickup, count goods that another worker already went to fetch.
+	# No reservation is persisted. The actual handoff still checks live stock.
+	var taken := 0
+	if phase == "waiting" and material == "wood":
+		for peer in world.settlement_loop.recruits:
+			if peer != self and peer.material == material and peer.outbound == outbound and peer.phase != "waiting":
+				taken += 1
 	if outbound:
-		return Records.view(world.inventory).get("supply",false) == true and world.carry.available_on_shelf(material) > 0 and world.settlement_loop.available_to_feeder(material)
+		return Records.view(world.inventory).get("supply",false) == true and world.carry.available_on_shelf(material) > taken and world.settlement_loop.available_to_feeder(material)
 	var product: String = Logistics.PRODUCT[material]
-	return Logistics.rack(journal,material) > 0 and Logistics.receiving_space(journal,product)
+	return Logistics.rack(journal,material) > taken and Logistics.receiving_space(journal,product)
 
 func try_delivery() -> bool:
 	# A belt, the player or another carrier can finish first. The source
 	# remains authoritative until handoff, including on a cold restart.
 	if phase != "deliver" or not _has_cargo() or not can_load(): return false
-	var target := _supply_apron(material) if outbound else _shelf_apron()
+	var target := station if outbound else _shelf_apron()
 	if not target.is_finite(): return false
 	if outbound:
 		if actor.global_position.distance_to(target)>0.42: return false
@@ -132,7 +225,8 @@ func unload() -> void:
 
 func work(dt: float) -> void:
 	if not actor.visible:
-		home = _supply_apron(material) if number != 6 else _shelf_apron()
+		_services()
+		home = station
 		if not home.is_finite(): return
 		actor.global_position = home
 		actor.show()
@@ -147,7 +241,8 @@ func work(dt: float) -> void:
 		phase = "fetch"
 	var collecting := phase in ["fetch","lift"]
 	var at_shelf := outbound == collecting
-	var dest := _shelf_apron() if at_shelf else _supply_apron(material)
+	_services()
+	var dest := landing if at_shelf else station
 	if not dest.is_finite():
 		unload()
 		return
@@ -171,7 +266,7 @@ func work(dt: float) -> void:
 		return
 	# Unload at the first reachable edge of the same apron. The centre
 	# can be occupied by the second hauler even when no request is active.
-	var arrived: bool = at_shelf and at_bay(dest)
+	var arrived: bool = at_shelf and not collecting and world.depot.t2_balance_mounts and at_bay(dest)
 	if not arrived: arrived = _walk(dest,dt,not collecting)
 	if _has_cargo(): actor._hold_bundle()
 	if not arrived: return

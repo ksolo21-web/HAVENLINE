@@ -381,7 +381,11 @@ func withdraw(kind:String)->bool:
 func visit_counter(worker: bool, at: Vector3) -> bool:
 	if not world.settlement_loop.can_transact(): return false
 	var counter = world.counter
-	if not counter.at_service(at): return false
+	var north: Node3D
+	if not counter.at_service(at):
+		var sites = world.processors.mills
+		if worker or not sites or not sites.north_service(at,counter): return false
+		north = sites.north
 	var journal: Dictionary = world.inventory.settlement
 	var delivered := {}
 	for kind: String in Market.PRODUCTS:
@@ -399,12 +403,14 @@ func visit_counter(worker: bool, at: Vector3) -> bool:
 	else: journal.pocket_cash += cash
 	var cue := "counter_pickup" if cash > 0 else "counter_dropoff"
 	var audio := "meal_served" if cash > 0 else "deposit_meat"
-	if not world.settlement_loop.commit_receipt(cue,counter.payment_rest.global_position,audio): return false
-	if not worker: world.present_character_contact(&"service", counter.payment_rest.global_position)
+	var payment: Vector3 = north.to_global(counter.payment_rest.position) if north else counter.payment_rest.global_position
+	if not world.settlement_loop.commit_receipt(cue,payment,audio): return false
+	if not worker: world.present_character_contact(&"service", payment)
 	var carrier: Node3D = world.survivor.actor if worker else world.actor
-	if cash > 0: _draw("money",cash,counter.payment_rest.global_position,true,carrier)
+	if cash > 0: _draw("money",cash,payment,true,carrier)
 	for kind: String in delivered:
-		_draw(kind,int(delivered[kind]),counter.stock_position(kind),false,carrier,"counter")
+		var rest: Vector3 = north.to_global(counter.to_local(counter._board_stock(kind,0))) if north else counter.stock_position(kind)
+		_draw(kind,int(delivered[kind]),rest,false,carrier,"counter")
 	return true
 
 func collect_station(raw:String)->bool:
@@ -428,5 +434,5 @@ func visit(dt:float, selected: Variant = null)->void:
 		sampled_bay=""
 		responded=false
 		still_seconds=0.
-	if (selected==null or selected=="counter") and world.counter.at_service(at):visit_counter(false,at)
+	if selected=="counter" or (selected==null and world.counter.at_service(at)):visit_counter(false,at)
 	elif (selected=="pad:"+world.carry.STOCK or (selected==null and _machine_at(at).is_empty())) and at_loading_area() and world.depot.target_at(at)==world.carry.STOCK:_deposit()
