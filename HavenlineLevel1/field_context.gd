@@ -164,8 +164,8 @@ func _set_plot_focus(plot: Node3D, hearth: Node3D) -> void :
 func _candidates(world, feet: Vector3, rows: Array) -> void :
 	var loop = world.settlement_loop
 	var inside: bool = world.field_env.is_inside_camp(feet)
-	var limit: float = world.character_kit.maximum_radius()
 	if not inside:
+		var limit: float = world.character_kit.maximum_radius()
 		var source: Vector3 = world.fuel_salvage.working_face(feet)
 
 
@@ -183,7 +183,7 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		_add(rows, "customer_service", "counter", desk.to_global(world.counter.service_point.position), 4.0)
 	var works = loop.works
 	var work: String = works._site()
-	var work_distance: float = works.handoff_distance(feet)
+	var work_distance: float = works.handoff_distance(feet,work)
 	if not work.is_empty() and work_distance <= NEAR:
 		var kind: = "deposit" if work in loop.Rules.KINDS else "build"
 		_add(rows, kind, "work:" + work, _edge(feet, works._goal(work), work_distance), NEAR)

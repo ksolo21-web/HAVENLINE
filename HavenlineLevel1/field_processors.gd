@@ -261,22 +261,30 @@ func constrain_motion(from:Vector3,to:Vector3,radius:float) -> Vector3:
 	var start:=Vector2(from.x,from.z)
 	var end:=Vector2(to.x,to.z)
 	var path:=Rect2(start,Vector2.ZERO).expand(end).grow(.01)
-	for kind:String in (CENTERS.keys() + mills.footprints.keys() if mills else CENTERS):
-		if CENTERS.has(kind) and not world.inventory.is_machine_owned(kind): continue
-		var box: Rect2 = _rect(kind,radius) if CENTERS.has(kind) else mills.footprints[kind].grow(radius)
-		if not path.intersects(box):continue
-		var steps:=maxi(1,ceili(start.distance_to(end)/.15))
-		var delta:=(end-start)/steps
-		var point:=start
-		if box.has_point(point):
-			# Restore an old pose directly into the open aisle in front of the machine.
-			point.y = box.end.y+.004
-		for i in steps:
-			point+=delta
-			if not box.has_point(point):continue
-			var c:=point-box.get_center()
-			var overlap:=box.size*.5-c.abs()
-			if overlap.x<overlap.y:point.x=box.end.x+.001 if c.x>=0 else box.position.x-.001
-			else:point.y=box.end.y+.001 if c.y>=0 else box.position.y-.001
-		end=point
+	# Keep the two ordinary machines first. Reading the current site map
+	# directly avoids constructing three arrays per step on later floors.
+	for kind:String in CENTERS:
+		if not world.inventory.is_machine_owned(kind): continue
+		var box:=_rect(kind,radius)
+		if path.intersects(box): end = _slide_past(start,end,box)
+	if mills:
+		for id: String in mills.footprints:
+			var box: Rect2 = mills.footprints[id].grow(radius)
+			if path.intersects(box): end = _slide_past(start,end,box)
 	return Vector3(end.x,to.y,end.y)
+
+func _slide_past(start: Vector2, end: Vector2, box: Rect2) -> Vector2:
+	var steps:=maxi(1,ceili(start.distance_to(end)/.15))
+	var delta:=(end-start)/steps
+	var point:=start
+	if box.has_point(point):
+		# Restore an old pose directly into the open aisle in front of the machine.
+		point.y = box.end.y+.004
+	for i in steps:
+		point+=delta
+		if not box.has_point(point):continue
+		var c:=point-box.get_center()
+		var overlap:=box.size*.5-c.abs()
+		if overlap.x<overlap.y:point.x=box.end.x+.001 if c.x>=0 else box.position.x-.001
+		else:point.y=box.end.y+.001 if c.y>=0 else box.position.y-.001
+	return point

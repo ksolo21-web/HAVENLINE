@@ -425,7 +425,7 @@ func visit(dt:float, selected: Variant = null)->void:
 	var j:Dictionary=world.inventory.settlement
 	world.carry.storage_protected=j.withdrawn
 	var at:Vector3=world.actor.global_position
-	if not at_loading_area() and not j.withdrawn.is_empty():
+	if not j.withdrawn.is_empty() and not at_loading_area():
 		j.withdrawn.clear()
 		world._inventory_changed()
 		if world.persist_blocked:return

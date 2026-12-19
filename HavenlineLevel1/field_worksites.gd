@@ -102,11 +102,12 @@ func _supply_ready(site: String, kind: String) -> bool:
 		return true
 	return site == "survivor_plot" and world.carry.available_on_shelf(kind) > 0
 
-func handoff_distance(at: Vector3) -> float:
-	var site := _site()
-	if site.is_empty(): return INF
+# Resolve once for this preview only. A later landing still calls demand()
+# and selects the site again against the live player and machine state.
+func handoff_distance(at: Vector3, site: String = _site()) -> float:
+	if site.is_empty() or not world.settlement_loop.can_transact(): return INF
 	var kind := _raw(site)
-	if demand(site,kind) <= 0 or not _supply_ready(site, kind): return INF
+	if _selected_demand(site,kind) <= 0 or not _supply_ready(site, kind): return INF
 	if site == "survivor_plot": return world.Reach.payment_distance(plot,at,world.layout.actor_radius)
 	var rect: Rect2 = world.lakeshore._footprint(0.) if site == "meat" else world.processors._rect(site,0.)
 	return world.Reach.distance_to_rect(Vector2(at.x,at.z),rect)
@@ -125,6 +126,9 @@ func cancel() -> void:
 
 func demand(site: String, kind: String) -> int:
 	if kind != _raw(site) or not world.settlement_loop.can_transact() or site != _site(): return 0
+	return _selected_demand(site,kind)
+
+func _selected_demand(site: String, kind: String) -> int:
 	var journal: Dictionary = world.inventory.settlement
 	if site == "survivor_plot": return Crew.survivor_due(journal,world.inventory.survivor_cost)
 	if world.encounters.is_machine_down(kind): return 0
@@ -133,7 +137,7 @@ func demand(site: String, kind: String) -> int:
 func advance(_dt: float, selected: Variant = null) -> void:
 	refresh()
 	if not manual_machine.is_empty() and not can_operate(manual_machine):manual_machine=""
-	if nearer_plot:
+	if nearer_plot or (selected != null and not String(selected).begins_with("work:")):
 		cancel()
 		return
 	var site := _site()
@@ -143,6 +147,7 @@ func advance(_dt: float, selected: Variant = null) -> void:
 	if active != site: cancel()
 	if site.is_empty() or not world.settlement_loop.can_transact(): return
 	var kind := _raw(site)
+	# Cancelling the former site can release a reservation. Recheck before paying.
 	if demand(site,kind) <= 0 or not _supply_ready(site, kind):
 		cancel()
 		return
