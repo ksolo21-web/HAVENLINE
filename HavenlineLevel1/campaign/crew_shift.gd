@@ -49,7 +49,10 @@ func try_delivery() -> bool:
 	# remains authoritative until handoff, including on a cold restart.
 	if phase != "deliver" or not _has_cargo() or not can_load(): return false
 	var target := _supply_apron(material) if outbound else _shelf_apron()
-	if not target.is_finite() or actor.global_position.distance_to(target) > 0.42: return false
+	if not target.is_finite(): return false
+	if outbound:
+		if actor.global_position.distance_to(target)>0.42: return false
+	elif not at_bay(target): return false
 	var inventory = world.inventory
 	if outbound:
 		inventory.stored[material] -= 1
@@ -59,7 +62,15 @@ func try_delivery() -> bool:
 		inventory.settlement.product_store[product] += 1
 	completed += 1
 	phase = "waiting"
-	return world.settlement_loop.commit_receipt("worker_delivery",target)
+	if not world.settlement_loop.commit_receipt("worker_delivery",target): return false
+	if not outbound:
+		var exchange = world.settlement_loop.exchange
+		var goods: String = Logistics.PRODUCT[material]
+		exchange._draw(goods,1,exchange._shelf(goods),false,actor,"shelf")
+	return true
+
+func at_bay(target: Vector3) -> bool:
+	return actor.global_position.distance_to(target) <= 1.18 and world.depot.at_loading_area(actor.global_position)
 
 func unload() -> void:
 	if _has_cargo():
@@ -100,11 +111,20 @@ func work(dt: float) -> void:
 			return
 		parcel = Art.make(material if outbound else Logistics.PRODUCT[material])
 		actor.add_child(parcel)
-		parcel.position = actor.bundle.position
+		# FieldArt anchors on the underside. The rig's carry grips are at
+		# x ±0.235, y 0.823. Keep the long axis across both palms.
+		var kind: String = material if outbound else Logistics.PRODUCT[material]
+		var bounds: AABB = Art.source_bounds[kind]
+		if bounds.size.z > bounds.size.x: parcel.rotate_y(PI*0.5)
+		parcel.position = Vector3(0,0.80,0.293)
+		actor._hold_bundle()
 		phase = "deliver"
 		return
-	var arrived := _walk(dest,dt,not collecting)
-	if _has_cargo(): parcel.position = actor.bundle.position
+	# Unload at the first reachable edge of the same apron. The centre
+	# can be occupied by the second hauler even when no request is active.
+	var arrived: bool = at_shelf and at_bay(dest)
+	if not arrived: arrived = _walk(dest,dt,not collecting)
+	if _has_cargo(): actor._hold_bundle()
 	if not arrived: return
 	if collecting:
 		phase = "lift"

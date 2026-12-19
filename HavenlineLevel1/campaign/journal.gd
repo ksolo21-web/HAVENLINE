@@ -23,19 +23,22 @@ func draw(p) -> void:
 	p.scroll.set_deferred("scroll_vertical",0)
 	var inventory = p.dock.world.inventory
 	var journal := Records.view(inventory)
-	if page != "Journal":
-		var target := "Siege Night" if page == "Guard" else "Journal"
-		p.button(p.body,"Back to "+target,go.bind(p,target))
+	if page not in ["Journal","Guard","The Signal"]:
+		p.button(p.body,"Back to Journal",go.bind(p,"Journal"))
 	if not notice.is_empty(): p.label(p.body,notice,p.colors.accent)
 	match page:
 		"Journal":
 			var outfit := PackedStringArray()
 			for item in Looks.items(inventory):
 				if item.worn: outfit.append(item.name)
-			p.summary("Build storehouse","Camp journal","Choose a title in Wardrobe." if outfit.is_empty() else "  ·  ".join(outfit))
+			p.summary("Build storehouse","Camp journal","Equip your rewards in Wardrobe." if outfit.is_empty() else outfit[0])
+			if outfit.size()>1: p.label(p.body,"  ·  ".join(outfit.slice(1)),p.colors.muted)
 			if finished(inventory): p.button(p.body,"The Signal   ·   Read the reply",go.bind(p,"The Signal"))
-			for tab in ["Raid reports","Wardrobe","Siege Night","Workshops"]:
-				p.button(p.body,tab,go.bind(p,tab))
+			for pair in [["Raid reports","Wardrobe"],["Siege Night","Workshops"]]:
+				var line = p.row(p.body)
+				for tab in pair:
+					var button = p.button(line,tab,go.bind(p,tab))
+					button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		"Raid reports": raids(p,journal)
 		"Wardrobe": wardrobe(p,inventory)
 		"Siege Night": encounters(p,inventory,journal)
@@ -60,8 +63,9 @@ func raids(p, journal: Dictionary) -> void:
 		var card = p.card()
 		p.label(card,"L%d   /   Raid %d   ·   %s" % [raid.level,raid.serial,raid.outcome],p.colors.ink,1.12)
 		p.label(card,str(raid.gate).capitalize(),p.colors.accent)
-		for key in {"defeated":"Defeated","assists":"Pet assists","crew":"Crew HP lost","damage":"Damage","cost":"Repairs"}:
-			var heading: String = {"defeated":"Defeated","assists":"Pet assists","crew":"Crew HP lost","damage":"Damage","cost":"Repairs"}[key]
+		var headings := {"defeated":"Defeated","assists":"Pet assists","crew":"Crew HP lost","damage":"Damage","cost":"Repairs"}
+		for key in headings:
+			var heading: String = headings[key]
 			p.label(card,heading+"   ·   "+list_text(raid.get(key,{}),"None"),p.colors.muted)
 
 func picture(p, card, sku: String) -> void:
@@ -81,10 +85,17 @@ func wardrobe(p, inventory) -> void:
 	if choices.is_empty(): p.label(p.body,"Finish Level 1 to earn Hearthkeeper.",p.colors.muted)
 	for choice in choices:
 		var card = p.card()
-		picture(p,card,choice.art)
-		p.label(card,choice.slot.capitalize(),p.colors.accent,0.84)
-		p.label(card,choice.name,p.colors.ink,1.1)
-		p.button(card,"Unequip" if choice.worn else "Equip",wear.bind(p,choice.id))
+		var line = p.row(card)
+		if not choice.art.is_empty():
+			var icon = p.stack(line)
+			picture(p,icon,choice.art)
+		var title = p.stack(line)
+		title.size_flags_stretch_ratio = 2
+		p.label(title,choice.slot.capitalize(),p.colors.accent,0.84)
+		p.label(title,choice.name,p.colors.ink,1.1)
+		var button = p.button(line,"Unequip" if choice.worn else "Equip",wear.bind(p,choice.id))
+		button.custom_minimum_size.x = p.touch * 1.8
+		p.Aurora.button(button,p.colors,choice.worn)
 
 func save(world) -> void:
 	world._persist_world()
@@ -123,19 +134,40 @@ func respond(p, action: String) -> void:
 
 func fight(p) -> void:
 	var row: Array = Siege.rules.encounters[siege.index]
-	p.summary("Build watchtower",row[1],"Guard %d   ·   Stopped %d of %d" % [siege.guard,siege.step,row[2].size()])
+	var header = p.row(p.card(true))
+	if row[1]=="Polar Bear":
+		var guide = load("res://field_guide/field_guide_panel.gd").new()
+		guide._preview(p,header,"res://assets/field/polar_bear.glb")
+		var picture_box = header.get_child(-1)
+		picture_box.custom_minimum_size = Vector2.ONE * p.touch * 1.42
+		if not p.dock.world.access.values.reduced_motion:
+			var view = picture_box.get_child(0)
+			var clips = view.find_children("*","AnimationPlayer",true,false)
+			if not clips.is_empty():
+				var clip := "Idle" if siege.note.is_empty() else "Attack" if siege.note.contains("broke") else "Hit"
+				if clips[0].has_animation(clip):
+					view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+					clips[0].play(clip)
+	var stats = p.stack(header)
+	p.label(stats,row[1],p.colors.ink,1.12)
+	p.label(stats,"Guard %d   ·   Stopped %d of %d" % [siege.guard,siege.step,row[2].size()],p.colors.muted,0.93)
 	var card = p.card()
 	if siege.won() or siege.guard == 0:
 		p.label(card,"Held the line" if siege.won() else "Guard broken",p.colors.ink,1.2)
 		if siege.won() and siege.boss(): p.label(card,"Mark of Honor   ·   See Wardrobe",p.colors.accent)
 		p.button(card,"Try again",start.bind(p,siege.index))
+		p.button(p.body,"Back to Siege Night",go.bind(p,"Siege Night"))
 		return
 	var move := siege.move()
 	p.label(card,move[0],p.colors.ink,1.22)
 	p.label(card,move[2],p.colors.muted)
 	if siege.note: p.label(card,siege.note,p.colors.accent)
-	for action in Siege.ACTIONS: p.button(p.body,action,respond.bind(p,action))
-	p.label(p.body,"Brace for a rush or a shot. Dodge heavy strikes. Intercept flanks, fuses and signals.",p.colors.muted,0.9)
+	var buttons = p.row(p.body)
+	for action in Siege.ACTIONS:
+		var button = p.button(buttons,action,respond.bind(p,action))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.label(p.body,"Brace for a rush or shot. Dodge heavy strikes. Intercept flanks, fuses and signals.",p.colors.muted,0.9)
+	p.button(p.body,"Back to Siege Night",go.bind(p,"Siege Night"))
 
 func workshops(p, inventory) -> void:
 	if inventory.settlement.level < Orders.FIRST:
@@ -190,13 +222,18 @@ func signal_reply(p, inventory) -> void:
 		["On the air","%d works receipts. %d recruits. The crew gathers around the receiver." % [state.done,Orders.recruits(state)]],
 		["A reply","Through the static, a voice answers. “We hear you.”"],
 		["World 1 complete","The fire stays lit. Return to camp or read the reply again."]]
-	p.summary("Build watchtower","The Signal","Chapter 5    /    %d of %d" % [beat+1,sequence.size()])
-	var card = p.card()
-	picture(p,card,"w1-l50-4")
-	p.label(card,sequence[beat][0],p.colors.ink,1.3)
-	p.label(card,sequence[beat][1],p.colors.muted)
+	var card = p.card(true)
+	var line = p.row(card)
+	var icon = p.stack(line)
+	picture(p,icon,"w1-l50-4")
+	var title = p.stack(line)
+	title.size_flags_stretch_ratio = 2
+	p.label(title,"Chapter 5    /    %d of %d" % [beat+1,sequence.size()],p.colors.accent,0.86)
+	p.label(title,sequence[beat][0],p.colors.ink,1.23)
+	p.label(p.body,sequence[beat][1],p.colors.ink)
 	if beat+1 < sequence.size(): p.button(p.body,"Continue",advance.bind(p))
 	else: p.button(p.body,"Return to camp",p.hide)
+	p.button(p.body,"Back to Journal",go.bind(p,"Journal"))
 
 func advance(p) -> void:
 	beat += 1

@@ -108,6 +108,7 @@ func _spawn() -> bool:
 		return false
 	var count := WAVE_LIMIT
 	clock.begin_attack()
+	if world.inventory.get("campaign"): load("res://campaign/records.gd").begin(world.inventory,clock)
 	for i in count:
 		encounters.serial += 1
 		encounters._add(points[i], i == 0, encounters.serial, points[i], true)

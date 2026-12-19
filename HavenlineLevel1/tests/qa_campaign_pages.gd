@@ -59,6 +59,7 @@ func run() -> void:
 		await process_frame
 		world.settlement_loop.conveyors.refresh_paths()
 		world.settlement_loop.sync_second_survivor()
+		world.settlement_loop.sync()
 		check(world.settlement_loop.recruits.size() == Orders.recruits(state),"receipt crew L%d" % level)
 		check(world.processors.mills.sites.size()==(1 if level<19 else 2),"paid mills")
 		if level == 14: await delivery()
@@ -101,25 +102,49 @@ func delivery() -> void:
 	var previous := int(journal.product_store.planks)
 	journal.processed_wood += 1
 	var start: Vector3 = worker.actor.global_position
+	# Capture from two fixed positions on the paid route. Reposition only
+	# the test observer between shots. Never steer the worker.
+	if shots:
+		world.actor.global_position = worker._supply_apron("wood") + Vector3(0,0,1.25)
+		world.camera.global_position = world.actor.global_position + world.camera_follow_offset
 	var furthest := 0.0
 	for i in 900:
+		if shots and i==405:
+			world.actor.global_position = worker._shelf_apron() + Vector3(-1.0,0,1.3)
+			world.camera.global_position = world.actor.global_position + world.camera_follow_offset
 		worker.work(1.0/60.0)
 		furthest = maxf(furthest,start.distance_to(worker.actor.global_position))
 		if shots and i in [0,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720,765,810,855]:
-			world.actor.global_position = worker.actor.global_position + Vector3(1.65,0,1.25)
-			world.camera.global_position = world.actor.global_position + world.camera_follow_offset
 			print("shift frame ",i," ",worker.phase," ",worker.actor.global_position)
 			await snap("Shift-%03d-Camp" % i)
+		if worker._has_cargo() and i%15==0:
+			for side in ["L","R"]:
+				var palm: Vector3 = worker.actor.skeleton.get_bone_global_pose(worker.actor.bones["Palm."+side]).origin
+				var local: Vector3 = worker.actor.rig_point_to_actor(palm)
+				check(absf(local.y-worker.parcel.position.y)<0.05 and absf(local.z-worker.parcel.position.z)<0.05,"palm at cargo")
 		if worker.completed > 0: break
 	print("shift distance ",furthest," phase ",worker.phase," from ",start," to ",worker.actor.global_position," target ",worker._shelf_apron())
 	check(furthest>0.1 and worker.completed==1 and journal.product_store.planks==previous+1,"walk, collect and unload")
 	check(not worker.try_delivery(),"no repeat drop")
+	check(worker.actor.global_position.distance_to(worker._shelf_apron()) <= 1.18,"delivered at front apron")
+	var hauler = world.settlement_loop.second_survivor
+	if hauler: check(worker.actor.global_position.distance_to(hauler.actor.global_position)>worker.FOOT_RADIUS*2,"clear handoff")
 	if shots:
-		world.actor.global_position = worker.actor.global_position + Vector3(1.65,0,1.25)
-		world.camera.global_position = world.actor.global_position + world.camera_follow_offset
+		await snap("Shift-Arrival-Camp")
+		for i in 45:
+			world.settlement_loop.exchange.advance(1.0/60.0)
+			if i in [7,16,35]: await snap("Drop-%02d-Camp" % i)
 		world.set_zoom_ratio(2.0)
 		await snap("Shift-Pinch-Camp")
 		world.set_zoom_ratio(1.0)
+
+func visible_action(panel, text: String) -> Button:
+	for button: Button in panel.body.find_children("*","Button",true,false):
+		if button.text == text:
+			check(panel.scroll.get_global_rect().grow(1).encloses(button.get_global_rect()),"on screen "+text)
+			return button
+	check(false,"missing "+text)
+	return panel.close
 
 func pages(mode: String) -> void:
 	dock.choose("overview")
@@ -139,10 +164,33 @@ func pages(mode: String) -> void:
 			check(control.size.x>=panel.touch and control.size.y>=panel.touch,"target "+control.text)
 		for line: Label in panel.layer.find_children("*","Label",true,false):
 			check(line.get_visible_line_count()>=line.get_line_count(),"readable "+line.text)
+		if title=="Guard":
+			for action in journal.Siege.ACTIONS:
+				visible_action(panel,action)
+			press(panel,visible_action(panel,"Brace"))
+			await snap(mode+"-Counter")
+			check(journal.siege.step==1,"real counter button")
 		if title=="The Signal":
-			for i in 3: journal.advance(panel)
+			for i in 3:
+				press(panel,visible_action(panel,"Continue"))
+				for frame in 4: await process_frame
+			visible_action(panel,"Return to camp")
 			check(journal.beat==3,"finale replay")
 			await snap(mode+"-World-1")
 	press(panel,panel.close)
 	await process_frame
 	check(not is_instance_valid(panel),"freed journal")
+	if root.size.x==948:
+		dock.choose("Missions")
+		var missions = dock.get_child(-1)
+		await process_frame
+		missions.show_page(1)
+		await snap(mode+"-Works")
+		check(missions.works_level==50,"open on current Works Sets")
+		for button: Button in missions.body.find_children("*","Button",true,false):
+			if button.text=="Previous":
+				button.pressed.emit()
+				break
+		check(missions.works_level==49,"browse previous sets")
+		missions.hide()
+		await process_frame
