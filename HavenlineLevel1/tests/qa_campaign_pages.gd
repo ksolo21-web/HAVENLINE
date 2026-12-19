@@ -102,6 +102,10 @@ func delivery() -> void:
 	var previous := int(journal.product_store.planks)
 	journal.processed_wood += 1
 	var start: Vector3 = worker.actor.global_position
+	var shell: Rect2 = world.depot.house.TierTwo.FOOTPRINT
+	shell.position += Vector2(world.depot.SITE.x,world.depot.SITE.z)
+	check(world.depot.t2_balance_mounts,"physical Tier 2 shell")
+	var nearest := INF
 	# Capture from two fixed positions on the paid route. Reposition only
 	# the test observer between shots. Never steer the worker.
 	if shots:
@@ -113,6 +117,8 @@ func delivery() -> void:
 			world.actor.global_position = worker._shelf_apron() + Vector3(-1.0,0,1.3)
 			world.camera.global_position = world.actor.global_position + world.camera_follow_offset
 		worker.work(1.0/60.0)
+		var feet := Vector2(worker.actor.global_position.x,worker.actor.global_position.z)
+		nearest = minf(nearest,feet.distance_to(feet.clamp(shell.position,shell.end)))
 		furthest = maxf(furthest,start.distance_to(worker.actor.global_position))
 		if shots and i in [0,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720,765,810,855]:
 			print("shift frame ",i," ",worker.phase," ",worker.actor.global_position)
@@ -128,6 +134,7 @@ func delivery() -> void:
 	check(not worker.try_delivery(),"no repeat drop")
 	var flights: Array = world.settlement_loop.exchange.flights
 	check(not flights.is_empty() and flights.back().from.distance_to(worker.actor.global_position)<1.1,"stream starts at carrier")
+	check(not flights.is_empty() and flights.back().dock.is_equal_approx(world.depot.APRON),"stream lands outside closed doors")
 	check(worker.actor.global_position.distance_to(worker._shelf_apron()) <= 1.18,"delivered at front apron")
 	var hauler = world.settlement_loop.second_survivor
 	if hauler: check(worker.actor.global_position.distance_to(hauler.actor.global_position)>worker.FOOT_RADIUS*2,"clear handoff")
@@ -139,6 +146,16 @@ func delivery() -> void:
 		world.set_zoom_ratio(2.0)
 		await snap("Shift-Pinch-Camp")
 		world.set_zoom_ratio(1.0)
+	journal.processed_wood += 1
+	for i in 900:
+		worker.work(1.0/60.0)
+		var feet := Vector2(worker.actor.global_position.x,worker.actor.global_position.z)
+		nearest = minf(nearest,feet.distance_to(feet.clamp(shell.position,shell.end)))
+		if worker.phase == "lift": break
+	print("round trip minimum shell clearance ",nearest," m")
+	check(nearest >= worker.FOOT_RADIUS,"both trips clear Tier 2")
+	check(worker.phase=="lift" and worker.actor.global_position.distance_to(start)<0.42,"return to machine")
+	check(worker.completed==1 and journal.product_store.planks==previous+1,"return never repeats transfer")
 
 func visible_action(panel, text: String) -> Button:
 	for button: Button in panel.body.find_children("*","Button",true,false):

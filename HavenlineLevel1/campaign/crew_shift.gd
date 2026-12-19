@@ -13,6 +13,55 @@ var outbound := false
 var completed := 0
 var home := Vector3.ZERO
 var number := 0
+var loading_route: LoadingRoute
+
+# The public belt grid still reserves the smaller starter storehouse. In
+# the Tier 2 levels the forester must also clear the wider physical shell.
+# Filter a private copy of the public cells once per floor rebuild. Keep
+# the player's grid, other walkers and the authored service points intact.
+class LoadingRoute:
+	const Aisles = preload("res://field_conveyor_aisles.gd")
+	var floor: RefCounted
+	var shell: Rect2
+	var aisles := Aisles.new()
+
+	func _init(source, footprint: Rect2) -> void:
+		floor = source
+		shell = footprint
+		aisles.world = source.world
+		aisles.boundary = source.boundary
+		aisles.fence_cells = source.fence_cells
+		aisles.rail_cells = source.rail_cells
+		aisles.stock_machine = source.stock_machine
+		aisles.hearth = source.hearth
+		aisles.buildings.assign(source.buildings)
+		aisles.buildings.append(shell)
+		aisles.public_cells = source.public_cells
+		var grid := aisles.grid
+		grid.region = source.grid.region
+		grid.offset = source.grid.offset
+		grid.cell_size = source.grid.cell_size
+		grid.diagonal_mode = source.grid.diagonal_mode
+		grid.update()
+		grid.fill_solid_region(grid.region, true)
+		for cell: Vector2i in source.public_cells:
+			grid.set_point_solid(cell, false)
+		grid.fill_solid_region(aisles._grid_bounds(shell.grow(Aisles.WAYPOINT_BODY_RADIUS)), true)
+		aisles.ready = true
+
+	func walker_waypoint(start: Vector3, target: Vector3) -> Vector3:
+		return aisles.waypoint(start, target)
+
+func _conveyor_waypoint(network, before: Vector3, destination: Vector3) -> Vector3:
+	var depot = world.depot
+	if not depot.t2_balance_mounts or not network.aisles or not network.aisles.ready:
+		loading_route = null
+		return super._conveyor_waypoint(network, before, destination)
+	var shell: Rect2 = depot.house.TierTwo.FOOTPRINT
+	shell.position += Vector2(depot.SITE.x, depot.SITE.z)
+	if not loading_route or loading_route.floor != network.aisles or loading_route.shell != shell:
+		loading_route = LoadingRoute.new(network.aisles, shell)
+	return super._conveyor_waypoint(loading_route, before, destination)
 
 func assign(host, slot: int) -> void:
 	world = host

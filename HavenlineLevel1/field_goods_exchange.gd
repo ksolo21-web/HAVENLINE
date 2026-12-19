@@ -87,7 +87,9 @@ func _shelf(kind:String)->Vector3:
 	return world.depot.bins[kind].global_position
 
 func deliver_parcel(kind: String, carrier: Node3D, origin: Vector3) -> void:
-	_draw(kind,1,_shelf(kind),false,carrier,"shelf",origin)
+	# Recruits transfer at the public loading pad. Flying to the interior
+	# shelf would pass straight through the closed storehouse doors.
+	_draw(kind,1,world.depot.APRON,false,carrier,"shelf",origin)
 
 func _draw(kind: String, amount: int, point: Vector3, to_pack: bool, actor: Node3D = null, destination := "", origin := Vector3.INF) -> void:
 	if amount <= 0: return
