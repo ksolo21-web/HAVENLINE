@@ -1998,6 +1998,7 @@ func _refresh_field() -> void :
 		_rebuild_campaign_pads()
 	if pending_plot_extent > 0 or showing_plot: return
 	if inventory.settlement.level >= 11 or smokehouse: _sync_smokehouse()
+	if inventory.settlement.level >= 13 or field_env.yard_run: field_env.sync_yard_run()
 	if processors: processors.refresh_ownership()
 	if lakeshore: lakeshore.refresh_ownership()
 	depot.refresh(camp_active)

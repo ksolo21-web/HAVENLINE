@@ -63,6 +63,9 @@ var wall_query_bounds := PackedVector4Array()
 var wall_revision: = 0
 var palisades: MultiMeshInstance3D
 var palisade_root: Node3D
+var yard_run: Node3D
+var yard_panels := PackedInt32Array()
+var yard_wall := -1
 var palisade_chunks: Array[MultiMeshInstance3D] = []
 var palisade_shadow_chunks: Array[MultiMeshInstance3D] = []
 # Each authored panel remains indexed by row for reveal/breach updates.
@@ -379,7 +382,61 @@ func wall_local(index: int, at: Vector2) -> Vector2:
 	var row: Array = world.layout.walls_xz[index]
 	return (at - Vector2(row[0], row[1])).rotated(row[4])
 
+# The L13 receipts strengthen the appearance of the existing east run.
+# Reuse whole panels north of the trunk socket. Collision and raid HP stay
+# on the original wall, so a breach still opens the entire passage.
+func sync_yard_run(rebuilt := false) -> void:
+	var book = world.inventory
+	var stage := 0
+	if camp_layout_level >= 13:
+		if book.work_owned("fence_segment_1"): stage = 2
+		elif book.work_owned("fence_segment_1_step1"): stage = 1
+	if not rebuilt and stage == yard_panels.size(): return
+	if yard_run:
+		yard_run.free()
+		yard_run = null
+	yard_panels.clear()
+	var old_wall := yard_wall
+	yard_wall = -1
+	if not rebuilt and old_wall >= 0:
+		set_wall_breached(old_wall,wall_is_breached(old_wall))
+	if stage == 0: return
+	var port := Catalog.point(Catalog.data.trunk_ports.PE[0])
+	for index in wall_rows("fence-east-north"):
+		var row := panel_ranges[index]
+		# The footprint is clockwise from the north-west corner.
+		for local in range(row.x-1,-1,-1):
+			var id := row.y + local
+			var panel := palisade_transforms[id]
+			var half := panel.basis.x * (PANEL.get_aabb().size.x * 0.5)
+			if panel.origin.z + half.z > port.y - FENCE_DEPTH: continue
+			yard_panels.append(id)
+			if yard_panels.size() == stage: break
+		if yard_panels.size() == stage:
+			yard_wall = index
+			break
+		yard_panels.clear()
+	if yard_wall < 0: return
+	yard_run = Node3D.new()
+	yard_run.name = "YardFence"
+	palisade_root.add_child(yard_run)
+	for i in range(stage+1):
+		var panel := palisade_transforms[yard_panels[maxi(i-1,0)]]
+		var post := donor_mesh(POST)
+		post.scale.y = (PALISADE_HEIGHT + 0.55) / POST.get_aabb().end.y
+		post.position = panel.origin + panel.basis.x * (PANEL.get_aabb().size.x * (0.5 if i==0 else -0.5))
+		yard_run.add_child(post)
+	set_wall_breached(yard_wall,wall_is_breached(yard_wall))
+
+# Both the visible batch and its caster use this same transform.
+func wall_panel_transform(panel_index: int, broken: bool) -> Transform3D:
+	var pose := palisade_transforms[panel_index]
+	if panel_index in yard_panels: pose.basis.y *= 1.16
+	if broken: pose.origin.y = -16.0
+	return pose
+
 func set_wall_breached(index: int, broken: bool) -> void:
+	if index == yard_wall: yard_run.visible = not broken
 	var body := polygon_walls[index]
 	var layer := 0 if broken or perimeter_stage < 1 else 1
 	if body.collision_layer != layer:
@@ -388,8 +445,7 @@ func set_wall_breached(index: int, broken: bool) -> void:
 	for i in panel_ranges[index].x:
 		var panel_index := panel_ranges[index].y + i
 		var draw_slot := panel_draw_slots[panel_index]
-		var transform := palisade_transforms[panel_index]
-		transform.origin.y = -16.0 if broken else 0.0
+		var transform := wall_panel_transform(panel_index,broken)
 		palisade_chunks[draw_slot.x].multimesh.set_instance_transform(draw_slot.y, transform)
 		palisade_shadow_chunks[draw_slot.x].multimesh.set_instance_transform(draw_slot.y, transform)
 
@@ -658,6 +714,7 @@ func _rebuild_walls(rows: Array) -> void:
 		polygon_walls[i].collision_layer = 0
 	palisade_transforms = transforms
 	_refresh_palisade_chunks()
+	if camp_layout_level >= 13 or yard_run: sync_yard_run(true)
 	for i in rows.size():
 		set_wall_breached(i, wall_is_breached(i))
 
