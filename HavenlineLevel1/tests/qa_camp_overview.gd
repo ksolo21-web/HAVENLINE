@@ -170,6 +170,7 @@ func tap_dock(control: Control) -> void:
 
 func exercise(mode: String) -> void:
 	dock.toggle("Camp")
+	check(dock.sheet.z_index > hud.get_node("HomeCompass").z_index, "compass stays behind the Camp menu")
 	for i in 8:
 		var more: Button
 		for pair in dock.commands:

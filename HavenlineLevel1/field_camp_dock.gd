@@ -213,6 +213,8 @@ func toggle(key: String) -> void :
 	active_tab = key
 	list_page = 0
 	tab = key
+	# Keep the paged Camp menu above the Storehouse compass on short covers.
+	sheet.z_index = 1 if key == "Camp" else 0
 	sheet_key = ""
 	sheet.show()
 	refresh()
