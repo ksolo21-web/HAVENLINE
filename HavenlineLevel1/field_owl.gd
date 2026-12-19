@@ -244,7 +244,14 @@ func _fly(goal: Vector3, speed: float, dt: float) -> void:
 func _lane() -> Vector3:
 	var player: Vector3 = world.actor.global_position
 	var theta := elapsed*.64
-	return player + Vector3(-1.70+.50*sin(theta),1.99+.16*sin(2.*theta),-.80+.55*cos(theta))
+	var offset := Vector3(-1.70+.50*sin(theta),1.99+.16*sin(2.*theta),-.80+.55*cos(theta))
+	# In a close landscape view the far shoulder projects into the resource
+	# rail. Circle to the near side, preserving the escort radius and height.
+	if pet_grant and world.get_zoom_ratio() > 1.0:
+		var aspect := get_viewport().get_visible_rect().size.aspect()
+		var turn := smoothstep(1.0, 1.8, aspect) * smoothstep(1.0, 1.85, world.get_zoom_ratio())
+		offset = offset.rotated(Vector3.UP, PI * 0.5 * turn)
+	return player + offset
 
 func _recover() -> void:
 	return_pass = false

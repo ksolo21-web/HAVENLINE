@@ -56,6 +56,34 @@ func run() -> void:
 		check(not paused,"field resumes")
 		var next = field.inventory.get_script().new()
 		check(next.configure(field.inventory.configured_costs) and field.field_save.load_into(next)==OK and next.world_state.get(Menu.Service.KEY,{}).get("gems")==20,"reloaded receipt from field")
+		# One receipt, one active companion across both UIs and a cold load.
+		dock.toggle("Pack")
+		dock.choose("store")
+		menu = field.get_child(-1)
+		menu.go(5)
+		menu.review(menu.shop.quote("pet_dog","gems"))
+		menu.buy()
+		check(menu.shop.state.gems == 16 and field.pets.is_owned("pet_dog"),"one dog purchase reaches Pack")
+		menu.wear("pet_dog")
+		check(is_instance_valid(field.pets.dog) and field.pets.active_pet()=="pet_dog","wear in store spawns dog")
+		menu.load_slot(0,true)
+		menu.close()
+		await process_frame
+		dock.toggle("Pack")
+		dock.choose("pets")
+		check(dock.tab == "Pets" and dock.commands[0][1]=="pet_none","Pack shows store selection")
+		dock.choose("pet_none")
+		check(not field.pets.dog and not field.inventory.world_state.store_v1.equipped.has("pet"),"Pack unequips store pet")
+		dock.dismiss(false)
+		dock.toggle("Pack")
+		dock.choose("store")
+		menu = field.get_child(-1)
+		menu.load_slot(0,false)
+		check(is_instance_valid(field.pets.dog),"restored loadout spawns companion")
+		menu.close()
+		await process_frame
+		check(field.field_save.load_into(next)==OK and field.Pets.new(next).active_pet()=="pet_dog" and next.world_state.store_v1.gems==16,"cold companion and wallet")
+		field.pets.unequip()
 		# Isolate the presentation from the construction ledger. Use the real
 		# counter, visitor and market transaction, with one already-stocked meal.
 		var counter = field.counter
