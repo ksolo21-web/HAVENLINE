@@ -96,9 +96,10 @@ func _ready() -> void:
 		AudioServer.add_bus_effect(AudioServer.get_bus_index(OUTPUT), limiter)
 	var settings := ConfigFile.new()
 	if settings.load(SETTINGS_PATH) == OK:
-		_muted = settings.get_value("field_audio", "muted", false) == true
+		_muted = is_same(settings.get_value("field_audio", "muted", false), true)
 		for channel in _levels:
-			_levels[channel] = clampf(float(settings.get_value("field_audio", channel, 1.0)), 0, 1)
+			var value = settings.get_value("field_audio", channel, 1.0)
+			_levels[channel] = float(value) if (value is float or value is int) and value>=0 and value<=1 else 1.0
 	_apply_levels()
 	for cue: String in CUES:
 		var variants: Array[AudioStream] = []
@@ -168,14 +169,14 @@ func _apply_levels() -> void:
 func set_mix_levels(music: float, ambience: float, effects: float, save := true) -> void:
 	_levels = {"music":clampf(music,0,1),"ambience":clampf(ambience,0,1),"sfx":clampf(effects,0,1)}
 	_apply_levels()
-	if save: _save_controls()
+	if save: save_controls()
 
 func set_muted(value: bool, save := true) -> void:
 	_muted = value
 	_sync_silence()
-	if save: _save_controls()
+	if save: save_controls()
 
-func _save_controls() -> void:
+func save_controls() -> void:
 	var settings := ConfigFile.new()
 	settings.set_value("field_audio","muted",_muted)
 	for channel in _levels:

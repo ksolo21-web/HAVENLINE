@@ -205,7 +205,7 @@ func move_actor(input: Vector2, dt: float) -> float:
 					break
 	if camp_layout and camp_layout.active: input = Vector2.ZERO
 	if world_map and (world_map.expanded or not world_map.allows_keyboard_movement()): input = Vector2.ZERO
-	if field_ready and opening_hud.camp_dock.tab == "Accessibility": input = Vector2.ZERO
+	if field_ready and (opening_hud.camp_dock.tab == "Accessibility" or opening_hud.camp_dock.sound_settings_open()): input = Vector2.ZERO
 	if snow_truck.mounted:
 		snow_truck.drive(input, dt)
 		return 0.0
@@ -279,7 +279,10 @@ const CAPTURE_FLAG := "--l1-capture"
 static func capture_run_requires_save(args: PackedStringArray, write_movie_path: String) -> bool:
 	return CAPTURE_FLAG in args or not write_movie_path.is_empty()
 
+const DevicePrefs = preload("res://settings/field_settings.gd")
+
 func _ready() -> void :
+	DevicePrefs.boot()
 	inventory.l2_tender_presented = _l2_tender_presented
 	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true
@@ -633,7 +636,7 @@ func _configure_stem(tree: ResourceTreeScript) -> void :
 	tree._marks.clear()
 
 func _input(event: InputEvent) -> void :
-	if persist_blocked: return
+	if persist_blocked or (field_ready and opening_hud.camp_dock.sound_settings_open()): return
 	if world_map and world_map.handle(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -667,6 +670,8 @@ func _input(event: InputEvent) -> void :
 		get_viewport().set_input_as_handled()
 		return
 	super (event)
+	if event is InputEventScreenDrag and event.index == touch_id and touch_now == event.position:
+		touch_now = touch_origin + DevicePrefs.stick_delta(event.position - touch_origin)
 
 func _site_starter_quarry() -> void :
 

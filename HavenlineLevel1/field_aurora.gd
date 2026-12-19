@@ -18,7 +18,7 @@ const BUILD: = Color("#f4b478")
 const BUILD_INK: = Color("#182639")
 
 static func palette(mode: String) -> Dictionary:
-	return DARK if mode == "Dark" or (mode == "System" and DisplayServer.is_dark_mode_supported() and DisplayServer.is_dark_mode()) else LIGHT
+	return preload("res://settings/field_settings.gd").palette(DARK if mode == "Dark" or (mode == "System" and DisplayServer.is_dark_mode_supported() and DisplayServer.is_dark_mode()) else LIGHT)
 
 static func face(fill: Color, edge: Color, radius: = 14) -> StyleBoxFlat:
 	var skin: = StyleBoxFlat.new()
