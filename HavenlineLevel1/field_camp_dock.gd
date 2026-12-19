@@ -269,7 +269,10 @@ func refresh() -> void :
 					var active: bool = id==world.pets.active_pet()
 					list.append(_entry(("Unequip " if active else "Equip ")+label,"pet_none" if active else id))
 				else:
-					description += "\n%s  ·  Level %d Cache"%[label,3 if id=="pet_dog" else 7]
+					var level := 3 if id=="pet_dog" else 7
+					var waiting: bool = book.world_state.get("pending_level_rewards",{}).has(str(level))
+					var status := "Cache pending" if waiting else "Level %d Cache" % level
+					description += "\n%s  ·  %s" % [label,status]
 		"Pack":
 			title.text = "Carried resources"
 			var available_width: = minf(465.0, hud._safe_rect().size.x - 8.0) - 40.0
@@ -489,7 +492,7 @@ func refresh() -> void :
 	if tab in ["Pack", "Storage"]:
 		subtitle.size.x = minf(465.0, safe.size.x - 8.0) - 40.0
 	subtitle.text = description
-	subtitle.accessibility_name = description if tab in ["Pack", "Storage", "Tutorial skip", "Tutorial replay"] else ""
+	subtitle.accessibility_name = description if tab in ["Pack", "Pets", "Storage", "Tutorial skip", "Tutorial replay"] else ""
 	subtitle.visible = not description.is_empty()
 	for child in actions.get_children():
 		actions.remove_child(child)
@@ -904,7 +907,7 @@ func handle(event: InputEvent) -> bool:
 	if build.get_global_rect().has_point(pt): finger = idx;toggle("Build");return true
 	for key: String in tabs:
 		if tabs[key].get_global_rect().has_point(pt): finger = idx;toggle(key);return true
-	if tab in ["Accessibility", "Tutorial skip", "Tutorial replay"]:
+	if tab in ["Accessibility", "Camp tips", "Pets", "Tutorial skip", "Tutorial replay"]:
 		finger = idx
 		dismiss()
 		return true

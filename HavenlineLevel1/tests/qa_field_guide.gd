@@ -96,6 +96,16 @@ func exercise(mode:String) -> void:
 	await snap(mode+"-detail")
 	var specimen = panel.layer.find_child("GuideSpecimen",true,false)
 	check(is_instance_valid(specimen),"specimen")
+	if specimen:
+		var view = specimen.get_viewport()
+		var lens = view.get_camera_3d()
+		check(view.own_world_3d and lens != world.camera,"isolated guide camera")
+		var frame := Rect2(Vector2.ZERO, Vector2(view.size))
+		for mesh in specimen.find_children("*","MeshInstance3D",true,false):
+			if not mesh.mesh or not mesh.is_visible_in_tree(): continue
+			for i in 8:
+				var point: Vector3 = mesh.global_transform * mesh.get_aabb().get_endpoint(i)
+				check(frame.has_point(lens.unproject_position(point)),"guide specimen fits")
 	panel.hide()
 	await process_frame
 	await process_frame

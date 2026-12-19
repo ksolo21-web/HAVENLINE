@@ -61,6 +61,11 @@ func events() -> Array:
 	var field = dock.world
 	var clock = field.encounters.raids.clock
 	var triggers := ["arrival",clock.phase]
+	if not seen.has("pets") and field.pets.active_pet().is_empty() and not field.pets.owned_pets().is_empty():
+		triggers.append("pet_ready")
+	if not seen.has("guide"):
+		var local: Dictionary = field.inventory.world_state.get("missions",{}).get("local",{})
+		if not local.get("discoveries",{}).is_empty(): triggers.append("discovery")
 	if field.inventory.complete("watchtower"): triggers.append("watchtower")
 	if not field.settlement_loop.conveyors.blocked_lane.is_empty(): triggers.append("blocked")
 	for site in clock.condition:
@@ -75,7 +80,8 @@ func observe(level:int,triggers:Array) -> void:
 	if catalog.is_empty():
 		catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/tips/w1_camp_tips.json")).tips
 	for tip in catalog:
-		if level<tip.start or level>tip.end or tip.id in seen or (tip.trigger=="warning" and "warning" not in triggers):
+		var expired: bool = tip.trigger in ["warning","pet_ready","discovery"] and tip.trigger not in triggers
+		if level<tip.start or level>tip.end or tip.id in seen or expired:
 			pending.erase(tip.id)
 		elif tip.trigger in triggers:
 			pending[tip.id] = tip
@@ -115,10 +121,11 @@ func present(tip:Dictionary,phase:String) -> void:
 	card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.text = tip.title+"   ·   Tap to dismiss\n"+tip.text
 	card.add_theme_font_override("font",Face)
-	card.add_theme_font_size_override("font_size",22 if dock.world.access.values.large_ui else 20)
+	var points := 22 if dock.world.access.values.large_ui else 20
+	card.add_theme_font_size_override("font_size",roundi(points * dock.hud.applied_font_scale))
 	mode = dock.world.access.appearance
 	Aurora.button(card,dock.colors)
-	card.focus_mode = Control.FOCUS_NONE
+	card.focus_mode = Control.FOCUS_ALL
 	card.pressed.connect(dismiss)
 	dock.add_child(card)
 	if not position_card():

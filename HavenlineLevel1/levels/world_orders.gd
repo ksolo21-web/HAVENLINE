@@ -268,7 +268,10 @@ static func produce(book, carry, delta: float) -> bool:
 		if stock(book,carry,input) < bill[input]: return false
 	for input in bill: _take(book,carry,input,int(bill[input]))
 	state.made[kind] += 1
-	if kind == "rubber": book.stored.rubber = int(book.stored.get("rubber",0)) + 1
+	if kind == "rubber":
+		book.stored.rubber = int(book.stored.get("rubber",0)) + 1
+		if kind not in book.world_state.get("missions",{}).get("local",{}).get("discoveries",{}):
+			book.mission_book().discover(kind)
 	return true
 
 static func objective(book) -> String:

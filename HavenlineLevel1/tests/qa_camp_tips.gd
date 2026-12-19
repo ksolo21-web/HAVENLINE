@@ -32,6 +32,11 @@ func run() -> void:
 	var metrics = hud.display_metrics
 	metrics.mobile = true
 	print("Closed bytes ",OS.get_static_memory_usage()," peak ",OS.get_static_memory_peak_usage())
+	if shots:
+		# Render through startup before sampling the first card.
+		for frame in 4:
+			await process_frame
+			RenderingServer.force_draw(false)
 	var before:Dictionary = world.inventory.snapshot().duplicate(true)
 	for spec in [[948,1048,342],[1080,2520,422],[1968,2184,368],[1080,2520,400]]:
 		if shots and spec[0]!=948: continue
@@ -62,6 +67,7 @@ func exercise(mode:String) -> void:
 	world.access.appearance = mode
 	var tips = dock.camp_tips
 	tips.stop()
+	tips.path = "user://qa-camp-tips-%d.cfg" % OS.get_process_id()
 	check("arrival" in tips.events(),"field triggers")
 	tips.change(true)
 	for n in [1,2]: tips.observe(n,["arrival","warning"])
@@ -72,8 +78,15 @@ func exercise(mode:String) -> void:
 	dock.choose("tips_toggle")
 	check(not tips.enabled,"dock disable")
 	dock.choose("tips_reset")
-	dock.dismiss(false)
+	for down in [true,false]:
+		var outside := InputEventScreenTouch.new()
+		outside.pressed = down
+		outside.position = Vector2.ONE
+		check(dock.handle(outside),"dismiss tips settings without moving")
 	check(tips.enabled and not tips.blocked(),"dock replay")
+	tips.observe(3,["pet_ready","discovery"])
+	check(tips.pending.has("guide") and tips.pending.has("pets"),"discovery and first companion guidance")
+	tips.change(true)
 	tips.observe(3,["attack","damage"])
 	check(tips.next_tip("attack").is_empty() and tips.next_tip("quiet").id=="repair","defer raid")
 	for row in tips.catalog:
@@ -96,8 +109,24 @@ func exercise(mode:String) -> void:
 				tips.reload()
 				tips.present(row,"quiet")
 				check(not tips.card,"once")
+	tips.change(true)
+	var previous_scale = hud.applied_font_scale
+	hud.applied_font_scale = 1.3
+	tips.present(tips.catalog.front(),"quiet")
+	check(tips.card != null and tips.card.get_theme_font_size("font_size") >= 26,"scaled hint")
+	if tips.card:
+		var point: Vector2 = tips.card.get_global_rect().get_center()
+		for down in [true,false]:
+			var event := InputEventScreenTouch.new()
+			event.pressed = down
+			event.index = 2
+			event.position = point
+			check(dock.handle(event),"tip consumes its own gesture")
+		check(tips.card == null and world.touch_id == -1,"dismiss did not start movement")
+	hud.applied_font_scale = previous_scale
 	tips.change(false)
 	tips.observe(4,["arrival"])
 	check(not tips.enabled and tips.pending.is_empty(),"off")
 	tips.change(true)
 	check(tips.seen.is_empty() and tips.enabled,"replay")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tips.path))
