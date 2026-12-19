@@ -126,7 +126,12 @@ func run():
 	world.encounters.raids.clock.phase = "attack"
 	wolf.hp=10
 	for i in 45:
+		var before: int = wolf.hp
 		dog.advance(.1)
+		if wolf.hp < before:
+			var jaw: Vector3 = dog.skeleton.to_global(dog.skeleton.get_bone_global_pose(dog.jaw).origin)
+			var gap: float = (wolf.global_position - jaw).slide(Vector3.UP).length()
+			check(gap >= .20 and gap <= Service.catalog.bite.depth,"bite reaches the near flank without burying the muzzle")
 		if dog.state=="recover": break
 	check(wolf.hp==8 and assists.size()==2 and dog.state=="recover","two separate contacts")
 	for i in 40:

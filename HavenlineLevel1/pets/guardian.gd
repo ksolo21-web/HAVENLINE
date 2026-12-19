@@ -157,7 +157,10 @@ func advance(dt:float) -> void:
 			recall()
 			return
 		if state=="intercept":
-			if _step(target.global_position,dt,bite.reach-bite.depth):
+			# The authored jaw travels 0.81 m at contact. Keep a bite radius
+			# between it and the target centre so the muzzle meets the flank.
+			var stance: float = bite.reach - bite.depth + bite.radius
+			if _step(target.global_position,dt,stance):
 				_face(target.global_position)
 				_change("bite")
 		elif state=="pivot":
