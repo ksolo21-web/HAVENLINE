@@ -24,6 +24,14 @@ func play() -> void:
 	check(first.day > 0 and first.goals == {"order":1,"work":1,"raid":1},"bank starts on admission")
 	check(Orders.inspect(read(world._capture_save().state)).day == first.day,"day persists")
 	var initial := book.snapshot().duplicate(true)
+	# Preview saves can have a current level with no late-game ledger.
+	book.world_state.erase(Orders.KEY)
+	Jobs.arrive(world)
+	check(not book.world_state.has(Orders.KEY), "opening a parked campaign does not issue work receipts")
+	book.world_state[Orders.KEY] = first
+	Jobs.arrive(world,(int(first.day)+1)*86400)
+	check(first.goals.work == 2, "existing bank advances without an away interval")
+	check(book.restore(initial), "restore admission after clock check")
 	await _return_trip(world)
 	check(book.restore(initial),"restart before first payment")
 	world.carry.sync()

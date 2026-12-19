@@ -20,18 +20,22 @@ static func depart(world) -> void:
 static func arrive(world, now := int(Time.get_unix_time_from_system())) -> void:
 	if world.inventory.settlement.level < 11 or world.persist_blocked: return
 	var works = load("res://levels/world_orders.gd")
-	var rolled: bool = works.roll_day(works.ledger(world.inventory), now)
 	var data: Dictionary = world.inventory.world_state.get(Service.KEY,{})
-	if data.get("away_since",0) <= 0:
-		if rolled: world._checkpoint_lifecycle()
+	var departed := int(data.get("away_since",0))
+	# New L11 admissions already have a goal bank. Parked preview saves do
+	# not. Opening one must not commit it to a new work-order sequence.
+	if departed <= 0:
+		if world.inventory.world_state.has(works.KEY) and works.roll_day(works.ledger(world.inventory), now):
+			world._checkpoint_lifecycle()
 		return
-	var elapsed := now - int(data.away_since)
+	var elapsed := now - departed
 	var limit := away_cap(world.inventory)
 	var seconds := clampi(elapsed,0,limit)
 	data.away_since = 0
 	world.set_meta("away_report",{})
 	world.set_meta("offline_work",{})
 	if seconds > 0:
+		works.roll_day(works.ledger(world.inventory), now)
 		var pending := {}
 		for kind in STATIONS:
 			var book = world.inventory

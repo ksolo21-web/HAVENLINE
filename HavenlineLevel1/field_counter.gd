@@ -468,14 +468,17 @@ func _through_hatch(origin: Vector3, sill: Vector3, target: Vector3, progress: f
 		return _arc(origin, sill, progress / 0.60, 0.22)
 	return _arc(sill, target, (progress - 0.60) / 0.40, 0.12)
 
+# Standalone and pre-campaign markets sell normal goods without a level.
+func _trade_kind() -> String:
+	if world.inventory.settlement.get("level", 1) < 11: return ""
+	return world.inventory.world_state.get("world_01_works", {}).get("trade", "")
+
 func _show_order(card: Node3D, order: Dictionary) -> void :
 	if order.is_empty():
 		card.hide()
 		return
 	card.show()
-	var trade := ""
-	if world.inventory.settlement.get("level",1) >= 11:
-		trade = world.inventory.world_state.get("world_01_works",{}).get("trade","")
+	var trade := _trade_kind()
 	var single_meal: bool = trade != "jerky" and order.goods.size() == 1 and order.goods.get("meal", 0) == 1
 	for i in 2:
 		card.get_child(i).visible = single_meal
@@ -499,7 +502,7 @@ func _prepare_sale(order: Dictionary) -> void :
 	var stack_height: = 0.0
 	var feed = _serving_feed()
 	var sold: int = world.inventory.settlement.market.sold.meal
-	var jerky: bool = world.inventory.settlement.level >= 11 and world.inventory.world_state.get("world_01_works",{}).get("trade","") == "jerky"
+	var jerky := _trade_kind() == "jerky"
 	if jerky: world._sync_smokehouse()
 	for kind: String in Market.PRODUCTS:
 		for slot in int(order.goods.get(kind, 0)):
