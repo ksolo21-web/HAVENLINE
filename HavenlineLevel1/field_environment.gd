@@ -39,6 +39,7 @@ const CounterLayout = preload("res://field_counter.gd")
 
 const Catalog := preload("res://field_camp_catalog.gd")
 var camp_layout_level := 0
+var smokehouse_site := Rect2()
 var camp_fence := PackedVector2Array()
 var polygon_walls: Array[StaticBody3D] = []
 var panel_ranges: Array[Vector2i] = []
@@ -399,6 +400,9 @@ func travel_clear(from: Vector3, to: Vector3, radius: = 0.0) -> bool:
 	radius = maxf(0.0, radius)
 	if world.river and not world.river.travel_clear(a, b, radius): return false
 	if perimeter_stage < 1: return true
+	if smokehouse_site.has_area():
+		var limit := smokehouse_site.grow(radius)
+		if _intersects_box(a, b, limit.position, limit.end): return false
 	# Conservative broad phase only. The old exact local slab test below
 	# still decides every candidate, including contacts on an end or corner.
 	var inflation := radius * sqrt(2.) + .0001

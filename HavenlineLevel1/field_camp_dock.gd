@@ -459,6 +459,7 @@ func refresh() -> void :
 					list.append(_entry(offer_copy(id), id))
 			if not list.is_empty(): description = "Stand by the vehicle plot to pay from your pack or storehouse."
 			if book.campaign and journal.level >= 11:
+				list.push_front(_entry("Daily goals", "daily_goals"))
 				list.push_front(_entry("Level %d work orders" % journal.level, "world_01_works"))
 			for id: String in book.costs:
 				if not book.offer_open(id): continue
@@ -597,13 +598,26 @@ func _account_reply(reply: Dictionary) -> void:
 	if tab == "Account": refresh()
 	if reply.result == "linked": _sync_progress()
 
+func show_return(report: Dictionary) -> void:
+	if world.closing or world.persist_blocked or not is_same(report,world.get_meta("away_report",{})): return
+	if is_instance_valid(world.boot_warmup) and is_instance_valid(world.boot_warmup.cover):
+		world.boot_warmup.cover.tree_exited.connect(show_return.bind(report), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
+	# If the field needs control, the receipt remains in Work orders.
+	if planning_open() or not tab.is_empty() or get_tree().paused or world.world_map.expanded: return
+	if world.settlement_loop.completion.active() or world.encounters.raids.clock.phase != "quiet": return
+	for enemy in world.enemies:
+		if enemy.active and enemy.hp > 0 and (enemy.raid_member or enemy.pursuing): return
+	choose("away_report")
+
 func choose(id: String) -> void :
-	if id == "overview" or (id == "world_01_works" and world.inventory.campaign and world.inventory.settlement.level >= 11):
+	if id == "overview" or (id in ["world_01_works","daily_goals","away_report"] and world.inventory.campaign and world.inventory.settlement.level >= 11):
 		if planning_open(): return
 		dismiss(false)
 		world._release_field_gestures()
 		var scene = load("res://camp_overview/panel.gd") if id == "overview" else load("res://levels/world_orders_panel.gd")
 		planning_panel = scene.new()
+		if id != "overview": planning_panel.page = id
 		planning_panel.open(self)
 		return
 	if id == "store":

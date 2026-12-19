@@ -41,6 +41,7 @@ var survivor
 var counter
 var settlement_loop
 var camp_layout
+var smokehouse
 var previous_dry_position: = Vector3.INF
 var world_landscape
 var tracks
@@ -478,7 +479,7 @@ func _ready() -> void :
 	# Scene reloads and level transitions are not a new launch.
 	if not get_tree().has_meta("store_launch_checked"):
 		get_tree().set_meta("store_launch_checked",true)
-		if inventory.settlement.level > 5:
+		if inventory.settlement.level > 5 and get_meta("away_report",{}).is_empty():
 			_check_launch_offer.call_deferred(field_save.revision)
 
 func _check_launch_offer(opening_revision: String) -> void:
@@ -1531,7 +1532,7 @@ func _capture_save() -> Dictionary:
 		var ordinal: int = settlement_loop.completion.save_level
 		state.settlement = settlement_loop.next_journal(ordinal)
 		if ordinal == 11 and inventory.settlement.level == 10:
-			state.world["world_01_works"] = load("res://levels/world_orders.gd").initial(11)
+			state.world["world_01_works"] = load("res://levels/world_orders.gd").admission()
 		if ordinal == 50 and inventory.settlement.level == 50:
 			state.world.world_01_works.finished = true
 		if ordinal == 3: state.world[FieldTutorial.FINISHED_KEY] = true
@@ -1965,6 +1966,30 @@ func _campaign_payment_position(mark: Node3D, at: Vector2) -> Vector2:
 	# Keep the player and a carried parcel clear of the wall during a payment.
 	return edge + edge.direction_to(at) * 1.25 if edge.distance_to(at) < 1.25 else at
 
+func _sync_smokehouse() -> void:
+	var stage := 0
+	if inventory.work_owned("smokehouse"): stage = 3
+	elif inventory.work_owned("smokehouse_step2"): stage = 2
+	elif inventory.work_owned("smokehouse_step1"): stage = 1
+	if smokehouse and stage < smokehouse.stage:
+		smokehouse.collision_layer = 0
+		smokehouse.hide()
+		smokehouse.queue_free()
+		smokehouse = null
+		camp_layout.set_smokehouse(Rect2())
+	if stage == 0: return
+	if not smokehouse:
+		smokehouse = load("res://levels/smokehouse.gd").new()
+		smokehouse.install(self)
+		camp_layout.set_smokehouse(smokehouse.footprint)
+		# A work order can be bought remotely while standing on its site.
+		var apron: Rect2 = smokehouse.footprint.grow(layout.actor_radius+0.05)
+		if apron.has_point(Vector2(actor.position.x,actor.position.z)):
+			actor.position.z = apron.end.y
+			previous_dry_position = actor.global_position
+	var smoking: bool = inventory.world_state.world_01_works.trade == "jerky" and inventory.settlement.counter_stock > 0
+	smokehouse.sync(self,stage,smoking)
+
 func _refresh_field() -> void :
 	field_refresh_pending = false
 	if field_ready and not showing_plot and CampCatalog.extent_level(inventory) != field_env.camp_layout_level:
@@ -1972,6 +1997,7 @@ func _refresh_field() -> void :
 	if field_ready and not campaign_pending.is_empty() and campaign_layout_level != int(inventory.settlement.level):
 		_rebuild_campaign_pads()
 	if pending_plot_extent > 0 or showing_plot: return
+	if inventory.settlement.level >= 11 or smokehouse: _sync_smokehouse()
 	if processors: processors.refresh_ownership()
 	if lakeshore: lakeshore.refresh_ownership()
 	depot.refresh(camp_active)

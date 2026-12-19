@@ -8,6 +8,7 @@ var fence := Rect2()
 var fence_outline := PackedVector2Array()
 var layout_revision := -1
 var stage := -1
+var smokehouse := Rect2()
 var bank := PackedVector2Array()
 var bank_bounds := Rect2()
 var river: Node3D
@@ -18,7 +19,9 @@ func _corners(r: Rect2) -> PackedVector2Array:
 
 func configure(world, size: float, square_camp_footprint := false) -> void:
 	var current: int = world.field_env.perimeter_stage
-	if stage == current and layout_revision == world.field_env.camp_layout_level and (not bank.is_empty() or not world.lakeshore): return
+	var site: Rect2 = world.field_env.smokehouse_site if world.field_env.camp_layout_level >= 11 else Rect2()
+	if stage == current and layout_revision == world.field_env.camp_layout_level and site == smokehouse and (not bank.is_empty() or not world.lakeshore): return
+	smokehouse = site
 	layout_revision = world.field_env.camp_layout_level
 	stage = current
 	river = world.river
@@ -47,6 +50,10 @@ func configure(world, size: float, square_camp_footprint := false) -> void:
 	if not bank.is_empty():
 		obstacles.append(bank)
 		bounds.append(bank_bounds)
+	if smokehouse.has_area():
+		var clearance := smokehouse.grow(size)
+		obstacles.append(_corners(clearance))
+		bounds.append(clearance)
 	for box in bounds:
 		for p in _corners(box.grow(.20)):
 			if is_clear_ground(p): graph.add_point(graph.get_available_point_id(),p)
@@ -61,6 +68,7 @@ func configure(world, size: float, square_camp_footprint := false) -> void:
 
 func is_clear_ground(p: Vector2) -> bool:
 	if river and not river.is_dry(p,actor_radius): return false
+	if smokehouse.has_area() and smokehouse.grow(actor_radius).has_point(p): return false
 	return (not fence.has_area() or not Geometry2D.is_point_in_polygon(p, fence_outline)) and (bank.is_empty() or not bank_bounds.has_point(p) or not Geometry2D.is_point_in_polygon(p,bank))
 
 func clear_segment(a: Vector2,b: Vector2) -> bool:

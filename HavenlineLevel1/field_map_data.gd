@@ -98,6 +98,10 @@ func _camp() -> void :
 		var at: Vector3 = layout.building(Progress.MACHINES[kind]).global_position
 		var approach: Vector3 = world.lakeshore.apron_position() if kind == "meat" else world.processors.apron_position(kind)
 		_put("machine:" + kind, {"meat": "Cooker", "wood": "Saw bench", "stone": "Quarry drill"}[kind], "Camp", at, "", _service(kind, approach))
+	if book.settlement.level >= 11 and world.smokehouse:
+		var site: Vector3 = world.smokehouse.global_position
+		var progress := "Jerky" if world.smokehouse.stage == 3 else "Stage %d / 3" % world.smokehouse.stage
+		_put("smokehouse","Smokehouse","Camp",site,progress,site+Vector3.BACK*1.8)
 	if layout.owned(layout.COUNTER):
 		var service: = _service("counter", world.counter.service_point.global_position)
 		_put("counter", "Meal counter", "Camp", world.counter.global_position, "", service)
