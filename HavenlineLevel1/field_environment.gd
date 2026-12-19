@@ -1022,7 +1022,16 @@ func _grove_paint(source: BaseMaterial3D) -> Material:
 	preload("res://field_wait_trace.gd").finish(&"Forest.normal_texture.get_image", start)
 	# Only literal three/four-channel normal images are eligible. A two-channel
 	# normal (including BC5/RGTC_RG) reconstructs Z in the source shader.
-	if not image or image.get_format() not in [Image.FORMAT_RGB8, Image.FORMAT_RGBA8]: return source
+	if not image: return source
+	if image.is_compressed():
+		if image.get_format() in [
+			Image.FORMAT_RGTC_R, Image.FORMAT_RGTC_RG,
+			Image.FORMAT_ETC2_R11, Image.FORMAT_ETC2_R11S,
+			Image.FORMAT_ETC2_RG11, Image.FORMAT_ETC2_RG11S,
+		]:
+			return source
+		if image.decompress() != OK: return source
+	if image.get_format() not in [Image.FORMAT_RGB8, Image.FORMAT_RGBA8]: return source
 	var normal := image.get_pixel(0, 0)
 	var uniform_image := Image.create_empty(image.get_width(), image.get_height(), false, image.get_format())
 	uniform_image.fill(normal)

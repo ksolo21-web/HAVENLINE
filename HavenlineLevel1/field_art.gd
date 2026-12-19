@@ -288,8 +288,8 @@ class Warmup extends Node3D:
 	var low_view: SubViewport
 	var previous_camera_origin := Vector3.INF
 	var camp_art_started := false
-	static func keeps_resident(_path: String) -> bool:
-		return false
+	static func keeps_resident(path: String) -> bool:
+		return path.get_base_dir() in RESIDENT_DIRECTORIES
 
 	static func warm_paths(warm_vehicle_art: bool) -> Array[String]:
 		var out: Array[String] = []
