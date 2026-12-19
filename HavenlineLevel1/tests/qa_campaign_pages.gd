@@ -126,6 +126,8 @@ func delivery() -> void:
 	print("shift distance ",furthest," phase ",worker.phase," from ",start," to ",worker.actor.global_position," target ",worker._shelf_apron())
 	check(furthest>0.1 and worker.completed==1 and journal.product_store.planks==previous+1,"walk, collect and unload")
 	check(not worker.try_delivery(),"no repeat drop")
+	var flights: Array = world.settlement_loop.exchange.flights
+	check(not flights.is_empty() and flights.back().from.distance_to(worker.actor.global_position)<1.1,"stream starts at carrier")
 	check(worker.actor.global_position.distance_to(worker._shelf_apron()) <= 1.18,"delivered at front apron")
 	var hauler = world.settlement_loop.second_survivor
 	if hauler: check(worker.actor.global_position.distance_to(hauler.actor.global_position)>worker.FOOT_RADIUS*2,"clear handoff")

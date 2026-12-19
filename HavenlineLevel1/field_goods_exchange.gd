@@ -86,10 +86,13 @@ func _shelf(kind:String)->Vector3:
 	if kind in Logistics.STORE:return world.settlement_loop.conveyors.shelf_position(kind)
 	return world.depot.bins[kind].global_position
 
-func _draw(kind: String, amount: int, point: Vector3, to_pack: bool, actor: Node3D = null, destination := "") -> void:
+func deliver_parcel(kind: String, carrier: Node3D, origin: Vector3) -> void:
+	_draw(kind,1,_shelf(kind),false,carrier,"shelf",origin)
+
+func _draw(kind: String, amount: int, point: Vector3, to_pack: bool, actor: Node3D = null, destination := "", origin := Vector3.INF) -> void:
 	if amount <= 0: return
 	var carrier: Node3D = actor if is_instance_valid(actor) else world.actor
-	var start := point if to_pack else _pack_point(kind,carrier,amount)
+	var start := origin if origin.is_finite() else point if to_pack else _pack_point(kind,carrier,amount)
 	var count := mini(amount,MAX_PER_STREAM)
 	var stream := {"kind":kind,"from":start,"dock":point,"to_pack":to_pack,"actor":carrier,"count":count,"amount":amount,"destination":destination}
 	_stage(stream,amount)

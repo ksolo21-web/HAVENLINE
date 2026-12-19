@@ -66,7 +66,7 @@ func try_delivery() -> bool:
 	if not outbound:
 		var exchange = world.settlement_loop.exchange
 		var goods: String = Logistics.PRODUCT[material]
-		exchange._draw(goods,1,exchange._shelf(goods),false,actor,"shelf")
+		exchange.deliver_parcel(goods,actor,parcel.global_position)
 	return true
 
 func at_bay(target: Vector3) -> bool:
