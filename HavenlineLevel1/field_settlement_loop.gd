@@ -32,6 +32,7 @@ var completion: Completion
 var press_origin := Vector2.ZERO
 var tap_eligible := false
 var offline_press := false
+var recruits: Array = []
 var tracked_works: Dictionary
 var unclaimed_goals := 0
 var visible_since := INF
@@ -94,7 +95,18 @@ func _observe_goals() -> void:
 	unclaimed_goals = bank
 
 func sync_second_survivor() -> void:
-	if world.inventory.settlement.level >= 11: _observe_goals()
+	var level: int = world.inventory.settlement.level
+	if level >= 11: _observe_goals()
+	if level >= 12 or (world.processors and world.processors.mills): world.processors.sync_mills()
+	if level >= 14 or not recruits.is_empty():
+		var orders = load("res://levels/world_orders.gd")
+		var count: int = orders.recruits(world.inventory.world_state.get(orders.KEY,{})) if level >= 14 else 0
+		while recruits.size() > count: recruits.pop_back().queue_free()
+		while recruits.size() < count:
+			var worker = load("res://campaign/crew_shift.gd").new()
+			add_child(worker)
+			worker.assign(world,recruits.size())
+			recruits.append(worker)
 	var journal: Dictionary = world.inventory.settlement
 	if not world.inventory.complete(Rules.Levels.SECOND_SURVIVOR_KEY) or not journal.has("campaign"): return
 	if journal.campaign.crew2.is_empty(): journal.campaign.crew2 = Rules.SECOND_CREW.duplicate(true)
@@ -125,6 +137,8 @@ func advance(dt: float, present_on_display := false) -> void:
 	world.survivor.advance(dt)
 	if is_instance_valid(second_survivor): second_survivor.advance_hauler(dt)
 	world.context.dispatching = false
+	if not recruits.is_empty() and can_transact():
+		for worker in recruits: worker.work(dt)
 	world.owl.advance(dt)
 	# Existing jobs advance even when nobody is on an apron. A new handoff enters
 	# the hopper after this step, so a late delivery cannot earn a head start.

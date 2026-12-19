@@ -1,0 +1,148 @@
+extends "res://tests/qa_camp_overview.gd"
+
+const Records = preload("res://campaign/records.gd")
+const Orders = preload("res://levels/world_orders.gd")
+
+func run() -> void:
+	if not shots and Session.isolated(self,"res://tests/qa_campaign_pages.gd"): return
+	if shots and not Session.Profile.new().configure(OS.get_cmdline_user_args()):
+		quit(2)
+		return
+	root.gui_embed_subwindows = true
+	root.size = Vector2i(948,1048)
+	if shots: RenderingServer.render_loop_enabled = false
+	world = Scene.instantiate()
+	root.add_child(world)
+	if not shots: Session._prime_headless_models(world.get_instance_id())
+	world.set_physics_process(false)
+	world.carry.set_physics_process(false)
+	world.persist_requested = false
+	hud = world.opening_hud
+	dock = hud.camp_dock
+	hud.display_metrics = Display.new()
+	hud.display_metrics.mobile = true
+	if shots:
+		while is_instance_valid(world.boot_warmup.cover):
+			RenderingServer.force_draw(false)
+			await process_frame
+	var inventory = world.inventory
+	check(inventory.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l10_start_v18.json"))),"restore camp")
+	check(world.encounters.raids.clock.restore(inventory.world_state.pack.raid),"restore raid")
+	world._apply_hearth(inventory.complete(world.HEARTH_OFFER),false)
+	world.depot.refresh(world.camp_active)
+	world.counter.set_active(true,int(inventory.settlement.served))
+	world.processors.refresh_ownership(false)
+	await display_for(SCREENS[0],"Light")
+	var clock := Clock.new()
+	clock.phase = "attack"
+	clock.entrance = "gate-east"
+	clock.raids_started = 1
+	clock.damage(clock.entrance,9)
+	Records.begin(inventory,clock)
+	Records.add(inventory,"damage",clock.entrance,9)
+	Records.add(inventory,"defeated","wolf",3)
+	Records.finish(inventory,clock,"Held")
+	# Projection fixtures for layout only. The ledger suite earns every receipt
+	# in order and runs a full v18 cold restore.
+	var state := Orders.initial(11)
+	inventory.world_state[Orders.KEY] = state
+	check(world.settlement_loop.recruits.is_empty(),"no extra L10 crew")
+	for level in [12,14,19,22,30,38,50]:
+		inventory.settlement.level = level
+		state.done = Orders._offsets[level+1]
+		# A cold restore installs the paid floor and reconnects public aisles
+		# before anyone walks. Conveyor rebuilds defer by a physics frame.
+		world._sync_camp_plan(false)
+		world._refresh_field()
+		world.settlement_loop.conveyors.refresh_paths()
+		await physics_frame
+		await process_frame
+		world.settlement_loop.conveyors.refresh_paths()
+		world.settlement_loop.sync_second_survivor()
+		check(world.settlement_loop.recruits.size() == Orders.recruits(state),"receipt crew L%d" % level)
+		check(world.processors.mills.sites.size()==(1 if level<19 else 2),"paid mills")
+		if level == 14: await delivery()
+	var mills = world.processors.mills
+	for id in mills.footprints:
+		var center: Vector2 = mills.footprints[id].get_center()
+		check(world.processors.reserves(Vector3(center.x,0,center.y)),"occupied mill")
+	check(not inventory.works_finished(),"L50 entry does not imply completion")
+	state.finished = true
+	var before: Dictionary = inventory.snapshot().duplicate(true)
+	for spec in SCREENS:
+		if shots and spec[0]!=948: continue
+		for mode in ["Light","Dark"]:
+			await display_for(spec,mode)
+			await pages(mode)
+	check(before==inventory.snapshot(),"viewing never spends or grants")
+	print("CAMPAIGN_PAGES checks=",passed," failed=",failed)
+	await Session.drain_field_audio(self,world)
+	world.queue_free()
+	await process_frame
+	quit(int(failed>0))
+
+func display_for(spec: Array, mode: String) -> void:
+	root.size = Vector2i(spec[0],spec[1])
+	var metrics = hud.display_metrics
+	metrics.font_scale = 1.3 if spec[0]==1968 else 1.0
+	metrics.safe = Rect2(Vector2.ZERO,Vector2(root.size))
+	metrics.density = float(spec[2])/160.0
+	metrics.physical_density = metrics.density
+	metrics.foldable = spec[2] in [422,368]
+	await process_frame
+	hud._refresh_display()
+	hud.apply_aurora(mode)
+	hud.reflow()
+	await process_frame
+
+func delivery() -> void:
+	var worker = world.settlement_loop.recruits.front()
+	var journal: Dictionary = world.inventory.settlement
+	var previous := int(journal.product_store.planks)
+	journal.processed_wood += 1
+	var start: Vector3 = worker.actor.global_position
+	var furthest := 0.0
+	for i in 900:
+		worker.work(1.0/60.0)
+		furthest = maxf(furthest,start.distance_to(worker.actor.global_position))
+		if shots and i in [0,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720,765,810,855]:
+			world.actor.global_position = worker.actor.global_position + Vector3(1.65,0,1.25)
+			world.camera.global_position = world.actor.global_position + world.camera_follow_offset
+			print("shift frame ",i," ",worker.phase," ",worker.actor.global_position)
+			await snap("Shift-%03d-Camp" % i)
+		if worker.completed > 0: break
+	print("shift distance ",furthest," phase ",worker.phase," from ",start," to ",worker.actor.global_position," target ",worker._shelf_apron())
+	check(furthest>0.1 and worker.completed==1 and journal.product_store.planks==previous+1,"walk, collect and unload")
+	check(not worker.try_delivery(),"no repeat drop")
+	if shots:
+		world.actor.global_position = worker.actor.global_position + Vector3(1.65,0,1.25)
+		world.camera.global_position = world.actor.global_position + world.camera_follow_offset
+		world.set_zoom_ratio(2.0)
+		await snap("Shift-Pinch-Camp")
+		world.set_zoom_ratio(1.0)
+
+func pages(mode: String) -> void:
+	dock.choose("overview")
+	var panel = dock.planning_panel
+	for i in 4: await process_frame
+	press(panel,panel.tabs[3])
+	await snap(mode+"-Journal")
+	check(panel.selected==3 and panel.colors==dock.Aurora.palette(mode),"Journal "+mode)
+	if not panel.journal: return
+	var journal = panel.journal
+	for title in ["Raid reports","Wardrobe","Siege Night","Workshops","The Signal","Guard"]:
+		if title=="Guard": journal.start(panel,1)
+		else: journal.go(panel,title)
+		await snap(mode+"-"+title.replace(" ","-"))
+		check(panel.scroll.size.y>0 and panel.body.get_child_count()>1,title+" scroll")
+		for control: Button in panel.layer.find_children("*","Button",true,false):
+			check(control.size.x>=panel.touch and control.size.y>=panel.touch,"target "+control.text)
+		for line: Label in panel.layer.find_children("*","Label",true,false):
+			check(line.get_visible_line_count()>=line.get_line_count(),"readable "+line.text)
+		if title=="The Signal":
+			for i in 3: journal.advance(panel)
+			check(journal.beat==3,"finale replay")
+			await snap(mode+"-World-1")
+	press(panel,panel.close)
+	await process_frame
+	check(not is_instance_valid(panel),"freed journal")

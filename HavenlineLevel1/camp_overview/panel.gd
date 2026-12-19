@@ -1,11 +1,12 @@
 extends PopupPanel
-## Read-only. Even the refresh timer exists only for the lifetime of this popup.
+## Overview tabs are read-only. The Journal handles explicit player choices.
 
 const Report = preload("res://camp_overview/report.gd")
 const Aurora = preload("res://field_aurora.gd")
 const Objective = preload("res://field_hud_objective.gd")
 const Face = preload("res://assets/field_ui/type/BarlowSemiCondensed-SemiBold.ttf")
-const TABS := ["Production", "Raids", "Build"]
+const TABS := ["Production", "Raids", "Build", "Journal"]
+var journal
 
 var gestures := preload("res://camp_overview/panel_touch.gd").new()
 var details: VBoxContainer
@@ -117,21 +118,25 @@ func layout() -> void:
 	body.add_theme_constant_override("separation", gap)
 	summary_area = stack(page) if split else body
 	summary_area.add_theme_constant_override("separation", gap)
-	select_tab(selected)
+	select_tab(selected, true)
 	scroll.set_deferred("scroll_vertical", y)
 	if tab_focus >= 0: tabs[tab_focus].grab_focus()
 
-func select_tab(index: int) -> void:
+func select_tab(index: int, resize := false) -> void:
+	if not resize: journal = null
 	selected = index
 	for i in tabs.size():
 		Aurora.button(tabs[i], colors, i == index)
 		tabs[i].accessibility_name = TABS[i] + (" selected" if i == index else "")
 	current = {}
 	scroll.scroll_vertical = 0
-	refresh()
+	if index == 3:
+		if not journal: journal = load("res://campaign/journal.gd").new()
+		journal.draw(self)
+	else: refresh()
 
 func refresh() -> void:
-	if not visible or not is_instance_valid(dock.world): return
+	if selected == 3 or not visible or not is_instance_valid(dock.world): return
 	var world = dock.world
 	var view: Dictionary
 	match selected:

@@ -16,7 +16,7 @@ static func edit(inventory) -> Dictionary:
 static func begin(inventory, clock) -> void:
 	if not inventory.campaign: return
 	edit(inventory).active = {"level":int(inventory.settlement.level),"serial":clock.raids_started,
-		"gate":clock.entrance,"defeated":{},"damage":{},"assists":{}}
+		"gate":clock.entrance,"defeated":{},"damage":{},"assists":{},"crew":{}}
 
 static func add(inventory, bucket: String, key: String, amount := 1) -> void:
 	var active = view(inventory).get("active")

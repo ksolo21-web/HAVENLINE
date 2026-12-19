@@ -1,0 +1,36 @@
+{
+  "status": "Draft optional Siege Night tactics for review. No changes to the raid director.",
+  "guard": 3,
+  "moves": {
+    "rush": ["Rush", "Brace", "Feet hammer the approach."],
+    "flank": ["Flank", "Intercept", "A shadow moves beside the fence."],
+    "smash": ["Overhead strike", "Dodge", "Both arms rise for a heavy blow."],
+    "rear": ["Rearing swipe", "Dodge", "The bear rises on its hind legs."],
+    "shield": ["Shield bash", "Dodge", "The shield tilts forward."],
+    "antlers": ["Antler sweep", "Brace", "The antlers drop low."],
+    "tusks": ["Tusk charge", "Dodge", "The boar digs in for a charge."],
+    "shot": ["Rifle shot", "Brace", "A rifle lines up on the gate."],
+    "spines": ["Spine volley", "Dodge", "The dorsal plates spread wide."],
+    "fuse": ["Powder charge", "Intercept", "Sparks race down the fuse."],
+    "signal": ["Rally", "Intercept", "The leader signals for reinforcements."],
+    "horn": ["Horn strike", "Brace", "The beast turns its horns toward the gate."],
+    "ice": ["Ice Brute", "Dodge", "The escort winds up a heavy swing."]
+  },
+  "encounters": [
+    [9,"Hooded Swarmer",["flank","rush","flank"]],
+    [10,"Polar Bear",["rush","rear","rush","rear"]],
+    [13,"Shield Raider",["shield","rush","shield"]],
+    [14,"Giant Elk",["rush","antlers","flank"]],
+    [16,"Tusk Boar",["tusks","rush","tusks"]],
+    [20,"Hooded Siege Boss I",["rush","smash","flank","smash"]],
+    [22,"Rival Rifleman",["shot","flank","shot"]],
+    [26,"Spined Frostbeast",["spines","rush","spines"]],
+    [27,"Powder Sapper",["flank","fuse","rush","fuse"]],
+    [28,"Rival Leader",["signal","rush","signal","flank"]],
+    [30,"Hooded Siege Boss II",["signal","shield","rush","shot","smash"]],
+    [32,"Horned Snow Beast",["horn","flank","horn","smash"]],
+    [40,"Hooded Siege Boss III",["shot","fuse","smash","rush","signal","shield"]],
+    [50,"Ice Brute",["ice","rush","ice","smash"]],
+    [50,"Hooded Siege Boss IV",["ice","rush","signal","ice","fuse","shot","smash"]]
+  ]
+}

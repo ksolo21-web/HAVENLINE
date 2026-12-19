@@ -1,0 +1,114 @@
+extends "res://field_survivor.gd"
+## Physical floor jobs for paid recruit receipts. Use the existing routing,
+## machine clocks and stock. No copy of a good is minted while walking.
+const Logistics = preload("res://field_logistics.gd")
+const Records = preload("res://campaign/records.gd")
+const Art = preload("res://field_art.gd")
+const JOBS := [
+	["crew_forester_m","wood"], ["crew_hauler_f","stone"],
+	["crew_ballista_m","meat"], ["crew_hauler_f","wood"]]
+var material := ""
+var parcel: Node3D
+var outbound := false
+var completed := 0
+var home := Vector3.ZERO
+var number := 0
+
+func assign(host, slot: int) -> void:
+	world = host
+	number = slot+3
+	worker_id = "survivor_%d" % number
+	name = worker_id
+	material = JOBS[slot][1]
+	actor = Human.new()
+	add_child(actor)
+	actor.configure(JOBS[slot][0])
+	actor.add_to_group("snow_track_survivors")
+	home = _supply_apron(material) if slot != 3 else _shelf_apron()
+	if not home.is_finite():
+		# An inventory callback can precede the first conveyor rebuild.
+		# Keep the actor hidden until a public service point exists.
+		actor.hide()
+		home = Vector3.ZERO
+	actor.global_position = home
+	phase = "waiting"
+	waiting = 0.35 * slot
+
+func _has_cargo() -> bool:
+	return is_instance_valid(parcel)
+
+func can_load() -> bool:
+	var journal: Dictionary = world.inventory.settlement
+	if outbound:
+		return Records.view(world.inventory).get("supply",false) == true and world.carry.available_on_shelf(material) > 0 and world.settlement_loop.available_to_feeder(material)
+	var product: String = Logistics.PRODUCT[material]
+	return Logistics.rack(journal,material) > 0 and Logistics.receiving_space(journal,product)
+
+func try_delivery() -> bool:
+	# A belt, the player or another carrier can finish first. The source
+	# remains authoritative until handoff, including on a cold restart.
+	if phase != "deliver" or not _has_cargo() or not can_load(): return false
+	var target := _supply_apron(material) if outbound else _shelf_apron()
+	if not target.is_finite() or actor.global_position.distance_to(target) > 0.42: return false
+	var inventory = world.inventory
+	if outbound:
+		inventory.stored[material] -= 1
+		inventory.settlement.hoppers[material] += 1
+	else:
+		var product: String = Logistics.PRODUCT[material]
+		inventory.settlement.product_store[product] += 1
+	completed += 1
+	phase = "waiting"
+	return world.settlement_loop.commit_receipt("worker_delivery",target)
+
+func unload() -> void:
+	if _has_cargo():
+		parcel.hide()
+		parcel.queue_free()
+		parcel = null
+	phase = "waiting"
+	waiting = 0.6
+	actor.pose("idle",step_cycle)
+
+func work(dt: float) -> void:
+	if not actor.visible:
+		home = _supply_apron(material) if number != 6 else _shelf_apron()
+		if not home.is_finite(): return
+		actor.global_position = home
+		actor.show()
+	if phase == "waiting":
+		waiting -= dt
+		if waiting > 0: return
+		waiting = 0.85
+		outbound = number == 6
+		if not can_load():
+			outbound = not outbound
+			if not can_load(): return
+		phase = "fetch"
+	var collecting := phase in ["fetch","lift"]
+	var at_shelf := outbound == collecting
+	var dest := _shelf_apron() if at_shelf else _supply_apron(material)
+	if not dest.is_finite():
+		unload()
+		return
+	if phase == "lift":
+		waiting += dt
+		actor.pose("receive",minf(1,waiting/0.5))
+		if waiting < 0.5: return
+		if not can_load() or actor.global_position.distance_to(dest) > 0.42:
+			unload()
+			return
+		parcel = Art.make(material if outbound else Logistics.PRODUCT[material])
+		actor.add_child(parcel)
+		parcel.position = actor.bundle.position
+		phase = "deliver"
+		return
+	var arrived := _walk(dest,dt,not collecting)
+	if _has_cargo(): parcel.position = actor.bundle.position
+	if not arrived: return
+	if collecting:
+		phase = "lift"
+		waiting = 0
+	else:
+		try_delivery()
+		unload()

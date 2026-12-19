@@ -700,7 +700,11 @@ func contact(amount: int, wolf: Wolf) -> void:
 		"owl":
 			world.owl.apply_enemy_contact(wolf, amount)
 		"survivor":
+			var hp_before := int(world.inventory.settlement.get("survivor_hp",0))
 			world.survivor.apply_enemy_contact(wolf, amount)
+			var hurt := hp_before-int(world.inventory.settlement.get("survivor_hp",0))
+			if hurt > 0 and world.inventory.get("campaign"):
+				load("res://campaign/records.gd").add(world.inventory,"crew","Survivor",hurt)
 		_:
 			var from_pressure := not wolf.pressure_type.is_empty()
 			damage_site(wolf.aim_role, gate_damage_for(wolf, amount), from_pressure)

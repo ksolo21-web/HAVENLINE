@@ -31,6 +31,13 @@ const DUST_FAN := [Vector3(-.49,.32,.54),Vector3(.08,.46,.68),Vector3(.49,.26,.3
 const CHIP_FAN := [Vector3(-.38,0,.52),Vector3(-.05,0,.64),Vector3(.34,0,.53),Vector3(.47,0,.20)]
 const HEAD_HOME := Vector3(-.70,1.32,-.14)
 var available := false
+var mills
+
+func sync_mills() -> void:
+	if not mills:
+		mills = load("res://campaign/mills.gd").new()
+		add_child(mills)
+	mills.sync(world.inventory,self)
 
 func setup(host:Node3D) -> void:
 	world=host
@@ -241,6 +248,7 @@ func reservation_bounds() -> Rect2:
 	return bounds
 
 func reserves(at:Vector3) -> bool:
+	if mills and mills.occupied(Vector2(at.x,at.z),.35): return true
 	if not available: return false
 	var p:=Vector2(at.x,at.z)
 	for kind:String in APRONS:
@@ -253,9 +261,9 @@ func constrain_motion(from:Vector3,to:Vector3,radius:float) -> Vector3:
 	var start:=Vector2(from.x,from.z)
 	var end:=Vector2(to.x,to.z)
 	var path:=Rect2(start,Vector2.ZERO).expand(end).grow(.01)
-	for kind:String in CENTERS:
-		if not world.inventory.is_machine_owned(kind): continue
-		var box:=_rect(kind,radius)
+	for kind:String in (CENTERS.keys() + mills.footprints.keys() if mills else CENTERS):
+		if CENTERS.has(kind) and not world.inventory.is_machine_owned(kind): continue
+		var box: Rect2 = _rect(kind,radius) if CENTERS.has(kind) else mills.footprints[kind].grow(radius)
 		if not path.intersects(box):continue
 		var steps:=maxi(1,ceili(start.distance_to(end)/.15))
 		var delta:=(end-start)/steps
