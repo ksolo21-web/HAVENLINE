@@ -353,6 +353,16 @@ func advance_campaign_demand(dt: float) -> void:
 	# guest only when the campaign's demand is due and the prior guest left.
 	var index := int(journal.served) - int(campaign.start_served)
 	if journal.level >= 11: index = load("res://levels/world_orders.gd").deliveries(journal,world.inventory.world_state)
+	if journal.level >= 14 and world.counter.twin_lane:
+		# The paid lane can hold future customers. Only the first customer
+		# may freeze an order, still subject to the campaign's sale clock.
+		var remaining: int = definition.delivery_count() - index
+		if remaining <= 0 and world.inventory.works_finished(): remaining = world.counter.CAPACITY + world.counter.lane_floor.EXTRA_PLACES
+		if campaign.next_order_in <= 0.0:
+			world.counter.lane_floor.schedule(world.counter,dt,remaining,definition.arrival_interval(true))
+		else:
+			world.counter.lane_floor.delay = 0.0
+		return
 	if (index >= definition.delivery_count() and not world.inventory.works_finished()) or campaign.next_order_in > 0 or not world.counter.queue.is_empty():
 		world.counter.arrival_clock = INF
 	else:
@@ -529,7 +539,7 @@ func next_journal(ordinal: int) -> Dictionary:
 	if not journal.has("campaign"): journal.campaign = Rules.CAMPAIGN.duplicate(true)
 	journal.campaign.start_served = int(journal.served)
 	var level := Rules.Levels.current(journal)
-	journal.campaign.next_order_in = level.demand_arrival_s() if level != null else 0.0
+	journal.campaign.next_order_in = level.arrival_interval(ordinal > 14 and world.inventory.work_owned("customer_lane_2")) if level != null else 0.0
 	journal.market.order = {}
 	return journal
 

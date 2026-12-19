@@ -180,6 +180,8 @@ func run() -> void:
 	var apparatus=network.receiver
 	check("normal paid counter mounts the industrial receiver",apparatus!=null)
 	if apparatus:
+		var service = network.counter_feed
+		check("wide receiver serves directly without a second belt or path",service != null and service.receiver == apparatus and service.tracks.is_empty() and service.guide_paths().is_empty())
 		var has_heads:bool=network.art.fitted.counts.get("receiver_straight",0)==2 and network.art.fitted.counts.get("receiver_incline",0)==3
 		check("two individually driven D01 heads lead to one descending D01 bed",has_heads and apparatus.inlet("meal").distance_to(apparatus.inlet("stored_meal"))>1.)
 		for lane:String in ["meal","stored_meal"]:

@@ -109,4 +109,7 @@ func after_delivery(batches: int, lane: bool) -> float:
 	if ordinal() < 11: return demand_arrival_s()
 	var end := (batches - 1) % delivery_count() + 1
 	if orders_filled(end) == orders_filled(end-1): return 0.0
+	return arrival_interval(lane)
+
+func arrival_interval(lane: bool) -> float:
 	return demand_arrival_s() * (0.6 if lane else 1.0)

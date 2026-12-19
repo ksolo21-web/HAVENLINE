@@ -177,6 +177,11 @@ func _jerky(world) -> void:
 	var before := int(journal.market.counter_cash)
 	var portions := int(journal.counter_stock)
 	counter._prepare_sale(order)
+	if feed and feed.receiver:
+		check(feed.runs.is_empty(), "no secondary serving track")
+		for index in counter.sale_goods.size():
+			var piece: Node3D = counter.meal_pile_piece(journal.market.sold.meal+index)
+			check(piece.visible and piece.global_position.is_equal_approx(counter.sale_goods[index].source) and feed.receiver.inset(piece.global_position), "handoff starts at the occupied wide tray slot")
 	counter._show_order(counter.queue[0].request,order)
 	check(counter.queue[0].request.get_node("OrderBasket").text.ends_with("Jerky"),"customer asks for jerky")
 	check(world.smokehouse.rack.visible and counter.meal.name == "Jerky","rack and jerky at counter")

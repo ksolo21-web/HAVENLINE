@@ -1999,6 +1999,10 @@ func _refresh_field() -> void :
 	if pending_plot_extent > 0 or showing_plot: return
 	if inventory.settlement.level >= 11 or smokehouse: _sync_smokehouse()
 	if inventory.settlement.level >= 13 or field_env.yard_run: field_env.sync_yard_run()
+	if inventory.settlement.level >= 14 or counter.lane_floor: counter.sync_lane()
+	if inventory.settlement.level >= 15 or (defense_tower.art and defense_tower.art.fitting_stage > 0):
+		defense_tower.sync_fittings()
+		if east_tower: east_tower.sync_fittings()
 	if processors: processors.refresh_ownership()
 	if lakeshore: lakeshore.refresh_ownership()
 	depot.refresh(camp_active)
