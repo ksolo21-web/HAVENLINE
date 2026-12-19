@@ -46,6 +46,8 @@ var sale_committed: = false
 var sale_goods: Array[Dictionary] = []
 var paid_amount: = 0
 var meal: Node3D
+var jerky_label: Label3D
+var jerky_size := Vector2.ZERO
 var cash: Node3D
 var cash_pile: Array[Node3D] = []
 var public_piles: = {}
@@ -215,6 +217,7 @@ func _clear_presentations() -> void :
 	sale_goods.clear()
 	if is_instance_valid(cash): cash.queue_free()
 	meal = null
+	jerky_label = null
 	cash = null
 	sale_order = 0
 	sale_elapsed = 0.0
@@ -493,7 +496,37 @@ func _show_order(card: Node3D, order: Dictionary) -> void :
 		if trade == "jerky": word = "Jerky"
 		if trade in ["caravan","contract"]: word = trade.capitalize() + " " + word
 		groups.append("%d %s" % [count, word])
-	label.text = "  +  ".join(groups)
+	var text := "  +  ".join(groups)
+	if trade == "jerky":
+		if jerky_label != label or label.text != text:
+			var size := ThemeDB.fallback_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size)
+			jerky_size = (size + Vector2.ONE * 2 * label.outline_size) * label.pixel_size
+			jerky_label = label
+		_place_jerky_label()
+	label.text = text
+
+# A sale can stay on screen while the player pinches. Keep the basket by
+# the customer's head, using the vacant side if the objective covers it.
+func _place_jerky_label() -> void:
+	var camera: Camera3D = world.camera
+	var anchor: Vector3 = jerky_label.get_parent().global_position + Vector3.UP * 0.44
+	var center := camera.unproject_position(anchor)
+	var pixels := camera.unproject_position(anchor + camera.global_basis.x).distance_to(center)
+	var size := jerky_size * pixels
+	var hud = world.opening_hud
+	var objective: Rect2 = hud.objective.get_global_rect()
+	var rect := Rect2(center-size*0.5,size)
+	if pixels > 0 and hud.objective.visible and rect.intersects(objective):
+		var margin := pixels * 0.06
+		var down := objective.end.y - rect.position.y + margin
+		var safe: Rect2 = hud._safe_rect()
+		for side in [-1.0,1.0]:
+			var across: float = side * (size.x * 0.5 + 0.31 * pixels)
+			var target := Rect2(rect.position + Vector2(across,down),size)
+			if safe.encloses(target):
+				anchor += (camera.global_basis.x * across - camera.global_basis.y * down) / pixels
+				break
+	jerky_label.global_position = anchor
 
 func _prepare_sale(order: Dictionary) -> void :
 	sale_order = int(order.id)
@@ -519,6 +552,7 @@ func _prepare_sale(order: Dictionary) -> void :
 			if kind == "meal" and meal == null: meal = item
 
 func _serve(dt: float) -> void :
+	if is_instance_valid(jerky_label) and jerky_label.is_visible_in_tree(): _place_jerky_label()
 	sale_elapsed += dt
 	if not sale_committed:
 		if not front_ready(sale_order):

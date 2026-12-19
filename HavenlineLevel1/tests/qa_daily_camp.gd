@@ -180,6 +180,22 @@ func _jerky(world) -> void:
 	counter._show_order(counter.queue[0].request,order)
 	check(counter.queue[0].request.get_node("OrderBasket").text.ends_with("Jerky"),"customer asks for jerky")
 	check(world.smokehouse.rack.visible and counter.meal.name == "Jerky","rack and jerky at counter")
+	# Replay the compact service view under the objective and compass.
+	world.actor.global_position = counter.service_point.global_position
+	world.camera.global_position = world.actor.global_position + world.camera_follow_offset
+	world.trial_camera.set_ratio(world.camera,1.45)
+	world._refresh_hud_field(false)
+	for frame in 80: world.follow_camera(1.0/60.0)
+	await process_frame
+	counter._show_order(counter.queue[0].request,order)
+	var label: Label3D = counter.queue[0].request.get_node("OrderBasket")
+	var camera: Camera3D = world.camera
+	var center := camera.unproject_position(label.global_position)
+	var scale_px := camera.unproject_position(label.global_position + camera.global_basis.x).distance_to(center)
+	var size := ThemeDB.fallback_font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size)
+	size = (size + Vector2.ONE * 2 * label.outline_size) * label.pixel_size * scale_px
+	var ticket := Rect2(center - size*0.5,size)
+	check(root.get_visible_rect().encloses(ticket) and not ticket.intersects(world.opening_hud.objective.get_global_rect()),"full jerky label clears the objective at service")
 	counter._clear_presentations()
 	await process_frame
 	check(journal.counter_stock == portions and journal.market.counter_cash == before,"no premature sale")
