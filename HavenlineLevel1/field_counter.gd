@@ -57,6 +57,8 @@ var queue_axis := Vector3.BACK
 var outside_arrival := Vector3.ZERO
 var outside_exit := Vector3.ZERO
 var hatch_shelf: Node3D
+var lane_floor
+var twin_lane := false
 
 func setup(host, visitor_factory: Callable, sale_callback: Callable, order_callback: = Callable()) -> void :
 	world = host
@@ -122,6 +124,7 @@ func set_active(enabled: bool, last_served: int) -> void :
 			visitor.body.queue_free()
 		group.clear()
 	_clear_presentations()
+	sync_lane()
 	world.field_env.set_counter_hatch(Vector2.INF)
 
 
@@ -176,6 +179,25 @@ func move_to_civilian_lane(at: Vector2) -> void:
 		for guest: Node3D in saved_feet:
 			guest.global_position = saved_feet[guest]
 	world.field_env.counter_center_x = at.x
+	sync_lane()
+
+func sync_lane() -> void:
+	var paid := 0
+	if active and not exterior_route.is_empty() and world.inventory.settlement.get("level",1) >= 14:
+		var book = world.inventory
+		if book.work_owned("customer_lane_2"): paid = 3
+		elif book.work_owned("customer_lane_2_step2"): paid = 2
+		elif book.work_owned("customer_lane_2_step1"): paid = 1
+	if lane_floor:
+		if paid == lane_floor.stage:
+			lane_floor.position = customer_point.position
+			return
+		lane_floor.free()
+		lane_floor = null
+	twin_lane = paid == 3
+	if paid > 0:
+		lane_floor = load("res://levels/customer_lane.gd").new()
+		lane_floor.install(self,paid)
 
 func _place_hatch_shelf(sill: Vector2) -> void:
 	if not is_instance_valid(hatch_shelf):
@@ -263,6 +285,9 @@ func awaiting_payment(order: int) -> bool:
 	return order == sale_order and not sale_committed and sale_elapsed >= FOOD_TO_BOARD and front_ready(order)
 
 func _slot(i: int) -> Vector3:
+	if twin_lane:
+		var order: int = queue[i].order if i < queue.size() else next_order + i - queue.size()
+		return lane_floor.slot(self,i,order)
 	var direction := Vector3.BACK if exterior_route.is_empty() else queue_axis
 	return customer_point.position + direction * (i * SPACING)
 
@@ -300,6 +325,7 @@ func _admit() -> void :
 	if queue.size() + leaving.size() >= queue_capacity():
 		return
 	var entrance := arrival_position()
+	if twin_lane: entrance.x += lane_floor.offset(next_order)
 	for other: Dictionary in queue:
 		if (other.body as Node3D).position.distance_to(entrance) < SPACING:
 			return
@@ -343,10 +369,18 @@ func _step_visitor(entry: Dictionary, target: Vector3, dt: float) -> bool:
 func _walk_queue(dt: float) -> void :
 	var encounters = world.get("encounters")
 	var evacuating: bool = not exterior_route.is_empty() and encounters != null and encounters.raids.clock.phase in ["warning", "attack"]
-	arrival_clock -= dt
-	if arrival_clock <= 0 and not evacuating:
-		_admit()
-		arrival_clock = 1.4
+	if twin_lane:
+		if evacuating:
+			lane_floor.reset()
+		elif lane_floor.waiting > 0 and queue.size() + leaving.size() < queue_capacity():
+			var previous := next_order
+			_admit()
+			if next_order > previous: lane_floor.waiting -= 1
+	else:
+		arrival_clock -= dt
+		if arrival_clock <= 0 and not evacuating:
+			_admit()
+			arrival_clock = 1.4
 	queue_clock += dt
 	if not exterior_route.is_empty():
 		_walk_exterior_queue(dt, evacuating)
@@ -388,23 +422,31 @@ func _walk_exterior_queue(dt: float, evacuating: bool) -> void:
 		next_order = int(queue[0].order)
 		for entry in queue:
 			entry.request.hide()
-			entry.leg = 0
-			leaving.append(entry)
+			if twin_lane:
+				# On warning both lines take shelter outside, without
+				# crossing the occupied departure strip or the palisade.
+				entry.body.hide()
+				entry.body.queue_free()
+			else:
+				entry.leg = 0
+				leaving.append(entry)
 		queue.clear()
 	for i in queue.size():
 		var entry := queue[i]
 		entry.request.visible = i == 0 and not sale_committed
-		var offset := i * SPACING
-		if i > 0:
-			var ahead: Vector3 = queue[i - 1].body.position - customer_point.position
-			offset = maxf(offset, ahead.dot(queue_axis) + SPACING)
-		var target := customer_point.position + queue_axis * offset
+		var target := _slot(i)
+		var ahead := i - (2 if twin_lane else 1)
+		if ahead >= 0:
+			var gap: float = (target - queue[ahead].body.position).dot(queue_axis)
+			if gap < SPACING: target += queue_axis * (SPACING - gap)
 		_step_visitor(entry, target, dt)
 	for i in range(leaving.size() - 1, -1, -1):
 		var entry := leaving[i]
+		var exit := outside_exit
+		if twin_lane: exit.x = customer_point.position.x - lane_floor.EXIT_OFFSET
 		if not entry.has("turn"):
-			entry.turn = entry.body.position + outside_exit - outside_arrival
-		var target: Vector3 = entry.turn if entry.leg == 0 else outside_exit
+			entry.turn = entry.body.position + exit - outside_arrival
+		var target: Vector3 = entry.turn if entry.leg == 0 else exit
 		if _step_visitor(entry, target, dt):
 			if entry.leg == 0:
 				entry.leg = 1

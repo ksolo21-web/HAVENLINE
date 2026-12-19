@@ -153,6 +153,8 @@ func _refresh() -> void:
 	var item := Orders.current(level,state)
 	if not item.is_empty():
 		_text(item.title,true)
+		if item.id.begins_with("customer_lane_2"):
+			_text("Open a second line at the west counter. Two more customers can wait and arrivals take 40% less time.")
 		if item.id.begins_with("fence_segment_1"):
 			_text("Reinforce the east wall north of the gate. Each stage raises one section.")
 		_text("Pay in bundles from your pack and storehouse.")
@@ -314,6 +316,8 @@ func _fund(id: String) -> void:
 			feedback = "Smokehouse ready." if id == "smokehouse" else "Smokehouse stage %s of 3 paid." % id.right(1)
 		if item.get("id") != id and id.begins_with("fence_segment_1"):
 			feedback = "East fence run complete." if id == "fence_segment_1" else "First east wall section reinforced."
+		if item.get("id") != id and id.begins_with("customer_lane_2"):
+			feedback = "Both customer lanes are open." if id == "customer_lane_2" else "Lane boards installed."
 		scroll.scroll_vertical = 0
 		_commit()
 	else:
