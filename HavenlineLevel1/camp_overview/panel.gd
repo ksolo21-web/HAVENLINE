@@ -311,7 +311,10 @@ func raids() -> void:
 func bundles(bill: Dictionary) -> String:
 	var words := PackedStringArray()
 	for kind: String in bill:
-		words.append("%d %s" % [bill[kind], kind.replace("_", " ")])
+		var material := kind.replace("_", " ")
+		if kind in ["planks", "blocks"] and bill[kind] == 1: material = material.trim_suffix("s")
+		if kind == "frame" and bill[kind] != 1: material = "frames"
+		words.append("%d %s" % [bill[kind], material])
 	return " · ".join(words)
 
 func work_orders_link() -> void:
@@ -321,6 +324,18 @@ func work_orders_link() -> void:
 func open_orders() -> void:
 	hide()
 	dock.choose(Report.Orders.KEY)
+
+func source_hint(kind: String, missing: Dictionary, rubber_selected: bool) -> String:
+	# Fuel and rubber share one refinery. Keep the current recipe going
+	# first when the bill needs both, then explain how to switch.
+	if rubber_selected:
+		if kind == "rubber": return "Keep Rubber selected and supply crude oil."
+		if kind == "fuel":
+			if missing.has("rubber"): return "After making rubber, stop Rubber in Work orders to resume fuel."
+			return "Stop Rubber in Work orders to resume fuel production."
+	elif kind == "rubber" and missing.has("fuel"):
+		return "After making fuel, select Rubber in Work orders."
+	return Report.SOURCES[kind]
 
 func build_plan() -> void:
 	var late: Dictionary = current.campaign
@@ -349,7 +364,5 @@ func build_plan() -> void:
 		for kind: String in project.missing:
 			var shortfall := {kind: project.missing[kind]}
 			var amount := bundles(shortfall) if work else price(shortfall)
-			var hint: String = Report.SOURCES[kind]
-			if kind == "fuel" and late.get("fuel_paused", false):
-				hint = "Stop Rubber in Work orders to resume fuel production."
+			var hint := source_hint(kind, project.missing, late.get("fuel_paused", false))
 			label(group, "Need %s   ·   %s" % [amount, hint], colors.muted, 0.94)

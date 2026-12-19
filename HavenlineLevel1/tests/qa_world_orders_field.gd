@@ -180,13 +180,19 @@ func open_report(world, level: int) -> void:
 	var view = dock.planning_panel
 	for i in 4: await process_frame
 	check(view.visible and view.current.has("income"),"production available")
+	if level == 11:
+		check(view.bundles({"planks":1,"blocks":1,"frame":2}) == "1 plank · 1 block · 2 frames", "remaining bundle labels")
 	if level == 27:
 		var state := Orders.inspect(book)
+		var need := {"fuel":3, "rubber":2}
+		check(view.source_hint("rubber", need, false).begins_with("After making fuel"), "use automatic fuel first")
 		var previous: String = state.recipe
 		check(Orders.select(book,"rubber"), "start rubber")
 		view.refresh()
 		check(view.current.refinery.has("hint") and view.current.recipes[0].selected, "rubber pauses fuel")
 		check(Report.planner(world).campaign.fuel_paused, "fuel shortage guidance respects rubber selection")
+		check(view.source_hint("fuel", need, true).begins_with("After making rubber"), "finish selected rubber first")
+		check(view.source_hint("rubber", need, true).begins_with("Keep Rubber"), "do not restart rubber")
 		Orders.select(book,previous)
 		view.refresh()
 		check(not view.current.refinery.has("hint"), "fuel resumes when rubber stops")
