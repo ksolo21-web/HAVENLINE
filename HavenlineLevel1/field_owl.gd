@@ -247,6 +247,7 @@ func _lane() -> Vector3:
 	return player + Vector3(-1.70+.50*sin(theta),1.99+.16*sin(2.*theta),-.80+.55*cos(theta))
 
 func _recover() -> void:
+	return_pass = false
 	var forward := global_basis.z
 	recovery = global_position+Vector3(forward.x*1.72,1.86,forward.z*1.72)
 	cooldown = RELOAD
@@ -266,8 +267,31 @@ func _start_intercept(wolf: Node3D) -> void:
 	approach = -approach_axis*1.90 + flank*.71 + Vector3.UP*high
 	_switch("bank")
 
+var pet_grant := false
+var recalled := false
+var return_pass := false
+var recover_left := 0.0
+
+func select_pet(active:bool, granted:bool) -> void:
+	pet_grant = granted
+	recalled = not active and (granted or Crew.ever_owned_owl(world.inventory.settlement))
+	if recalled or (active and granted): recall()
+
+func recall() -> void:
+	target = null
+	contact_target = null
+	gate_request = null
+	return_pass = false
+	state = "locked"
+	cooldown = RELOAD
+	hide()
+
+func eligible_owner() -> bool:
+	if recalled: return false
+	return world.inventory.settlement.owl_hp>0 if pet_grant else Crew.owns_owl(world.inventory.settlement)
+
 func can_be_targeted() -> bool:
-	return world != null and visible and Crew.owns_owl(world.inventory.settlement) and global_position.y <= 1.60
+	return world != null and visible and eligible_owner() and global_position.y <= 1.60
 
 func apply_enemy_contact(attacker: Node3D, damage: int) -> bool:
 	if damage<=0 or not can_be_targeted() or not world.settlement_loop.can_transact(): return false
@@ -291,7 +315,13 @@ func apply_enemy_contact(attacker: Node3D, damage: int) -> bool:
 func advance(delta: float) -> void:
 	if not world or not world.field_ready: return
 	var dt := clampf(delta,0.,.1)
-	if not Crew.owns_owl(world.inventory.settlement):
+	if pet_grant and not recalled and world.inventory.settlement.owl_hp==0:
+		if recover_left<=0: recover_left = world.Pets.catalog.power.recover
+		recover_left -= dt
+		if recover_left<=0 and world.inventory.settlement.owl_replacement_meat==0:
+			world.inventory.settlement.owl_hp = Crew.OWL_HP
+			world._persist_world()
+	if not eligible_owner():
 		if fallen_left>0.0:
 			fallen_left = maxf(0.0,fallen_left-dt)
 			global_position.y = move_toward(global_position.y,.055,dt*3.6)
@@ -324,7 +354,11 @@ func advance(delta: float) -> void:
 						nearest=distance
 						post_index=i
 						watch_target=wolf
-	# A paid owl guards the exterior of the gate the player is actually using.
+	# One gate warning per live threat, independent of the two attack passes.
+	if pet_grant and watch_target and not watch_target.has_meta("owl_scouted"):
+		watch_target.set_meta("owl_scouted",true)
+		world.pet_assist.emit("pet_owl","work")
+	# The owl guards the exterior of the gate the player is actually using.
 	# Retreating into the interior, or falling, still cancels a committed dive.
 	var finishing_strike := state == "strike"
 	var resting: bool = world.player_hp <= 0 or (inside and not watch_target and not finishing_strike)
@@ -339,6 +373,7 @@ func advance(delta: float) -> void:
 	elapsed += dt
 	cooldown = maxf(0,cooldown-dt)
 	if resting:
+		return_pass = false
 		target = null
 		var perch := _perch()
 		if state != "perched" and state != "land": _switch("land")
@@ -392,7 +427,11 @@ func advance(delta: float) -> void:
 				if is_instance_valid(target) and not target.is_queued_for_deletion():
 					planted_at = target.to_global(planted_local)
 				global_position += planted_at-claw_tip(planted_claw)
-				if age >= RAKE: _recover()
+				if age >= RAKE:
+					if pet_grant and not return_pass and _eligible(target):
+						return_pass = true
+						_start_intercept(target)
+					else: _recover()
 				return
 			"recover":
 				_fly(recovery,4.7,dt)

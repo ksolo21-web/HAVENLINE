@@ -1,0 +1,248 @@
+{
+  "copy_status": "Draft for Compass",
+  "entries": [
+    {
+      "id": "wolf",
+      "category": "Creatures",
+      "name": "Wolf",
+      "key": "wolf",
+      "first_level": 1,
+      "description": "Has 3 health and deals 2 damage to camp structures.",
+      "model": "res://assets/field/hostile_wolf.glb"
+    },
+    {
+      "id": "alpha_wolf",
+      "category": "Creatures",
+      "name": "Alpha wolf",
+      "key": "alpha_wolf",
+      "first_level": 2,
+      "description": "Has 8 health and deals 5 damage to camp structures.",
+      "model": "res://assets/field/alpha_wolf.glb"
+    },
+    {
+      "id": "raider",
+      "category": "Creatures",
+      "name": "Raider",
+      "key": "raider",
+      "first_level": 4,
+      "description": "Has 4 health and deals 3 damage to camp structures.",
+      "model": "res://assets/field/raider.glb"
+    },
+    {
+      "id": "polar_bear",
+      "category": "Creatures",
+      "name": "Polar bear",
+      "key": "polar_bear",
+      "first_level": 9,
+      "description": "Has 10 health and deals 4 damage to camp structures.",
+      "model": "res://assets/field/polar_bear.glb"
+    },
+    {
+      "id": "pilferer",
+      "category": "Creatures",
+      "name": "Pilferer",
+      "key": "pilferer",
+      "first_level": 9,
+      "description": "Has 2 health and deals 0 damage to camp structures.",
+      "model": "res://assets/field/pilferer.glb"
+    },
+    {
+      "id": "wood",
+      "category": "Resources",
+      "name": "Wood",
+      "key": "wood",
+      "first_level": 1,
+      "description": "Saw wood into planks at the saw bench.",
+      "model": "res://assets/field/wood.glb"
+    },
+    {
+      "id": "stone",
+      "category": "Resources",
+      "name": "Stone",
+      "key": "stone",
+      "first_level": 1,
+      "description": "The quarry drill turns stone into blocks.",
+      "model": "res://assets/field/stone.glb"
+    },
+    {
+      "id": "meat",
+      "category": "Resources",
+      "name": "Meat",
+      "key": "meat",
+      "first_level": 1,
+      "description": "Take meat to the camp cooker to prepare meals.",
+      "model": "res://assets/field/meat.glb"
+    },
+    {
+      "id": "coal",
+      "category": "Resources",
+      "name": "Coal",
+      "key": "coal",
+      "first_level": 11,
+      "description": "The smelter uses coal and metal to make steel.",
+      "model": "res://assets/field/coal.glb"
+    },
+    {
+      "id": "crude_oil",
+      "category": "Resources",
+      "name": "Crude oil",
+      "key": "crude_oil",
+      "first_level": 11,
+      "description": "Refine crude oil into fuel.",
+      "model": null
+    },
+    {
+      "id": "slate",
+      "category": "Resources",
+      "name": "Slate",
+      "key": "slate",
+      "first_level": 21,
+      "description": "A mineral used in later camp works.",
+      "model": "res://assets/field/slate.glb"
+    },
+    {
+      "id": "metal",
+      "category": "Resources",
+      "name": "Metal ore",
+      "key": "metal",
+      "first_level": 21,
+      "description": "The smelter needs metal ore for steel.",
+      "model": "res://assets/field/metal.glb"
+    },
+    {
+      "id": "rubber",
+      "category": "Resources",
+      "name": "Rubber",
+      "key": "rubber",
+      "first_level": 27,
+      "description": "The snow truck bill includes rubber.",
+      "model": null
+    },
+    {
+      "id": "quarry_drill",
+      "category": "Stations",
+      "name": "Quarry drill",
+      "key": "quarry_drill",
+      "first_level": 2,
+      "description": "Processes stone into blocks.",
+      "model": "res://assets/paid_workshops/quarry_drill_station.glb"
+    },
+    {
+      "id": "watchtower",
+      "category": "Stations",
+      "name": "Watchtower",
+      "key": "watchtower",
+      "first_level": 2,
+      "description": "Guards the camp during raids.",
+      "model": "res://assets/field_world/eastern_watchtower.glb"
+    },
+    {
+      "id": "meal_conveyor",
+      "category": "Stations",
+      "name": "Meal conveyor",
+      "key": "meal_conveyor",
+      "first_level": 7,
+      "description": "Moves meals from cooker to counter.",
+      "model": "res://assets/conveyors/Meshy/straight.glb"
+    },
+    {
+      "id": "supply_conveyors",
+      "category": "Stations",
+      "name": "Supply conveyors",
+      "key": "supply_conveyors",
+      "first_level": 9,
+      "description": "Carry supplies from the storehouse to machines.",
+      "model": "res://assets/conveyors/Meshy/straight.glb"
+    },
+    {
+      "id": "smokehouse",
+      "category": "Stations",
+      "name": "Smokehouse",
+      "key": "smokehouse",
+      "first_level": 11,
+      "description": "Opens jerky orders.",
+      "model": null
+    },
+    {
+      "id": "saw_mk2",
+      "category": "Stations",
+      "name": "Feed Mill",
+      "key": "saw_mk2",
+      "first_level": 12,
+      "description": "Raises wood production.",
+      "model": null
+    },
+    {
+      "id": "saw_mk3",
+      "category": "Stations",
+      "name": "Parallel Sawmill",
+      "key": "saw_mk3",
+      "first_level": 19,
+      "description": "Adds another sawmill to the camp.",
+      "model": null
+    },
+    {
+      "id": "caravan_post",
+      "category": "Stations",
+      "name": "Caravan Post",
+      "key": "caravan_post",
+      "first_level": 23,
+      "description": "Opens caravan orders.",
+      "model": null
+    },
+    {
+      "id": "greenhouse",
+      "category": "Stations",
+      "name": "Greenhouse",
+      "key": "greenhouse",
+      "first_level": 24,
+      "description": "Part of the workshop expansion.",
+      "model": null
+    },
+    {
+      "id": "snow_garage",
+      "category": "Stations",
+      "name": "Snow garage",
+      "key": "snow_garage",
+      "first_level": 27,
+      "description": "Built alongside the snow truck.",
+      "model": "res://assets/snow_truck/snow_garage.glb"
+    },
+    {
+      "id": "smelter",
+      "category": "Stations",
+      "name": "Smelter",
+      "key": "smelter",
+      "first_level": 31,
+      "description": "Makes steel from metal and coal.",
+      "model": null
+    },
+    {
+      "id": "coal_kiln",
+      "category": "Stations",
+      "name": "Coal kiln",
+      "key": "coal_kiln",
+      "first_level": 32,
+      "description": "Adds coal production.",
+      "model": null
+    },
+    {
+      "id": "frame_workbench",
+      "category": "Stations",
+      "name": "Frame workbench",
+      "key": "frame_workbench",
+      "first_level": 41,
+      "description": "Combines steel, planks and blocks into frames.",
+      "model": null
+    },
+    {
+      "id": "contract_board",
+      "category": "Stations",
+      "name": "Contract board",
+      "key": "contract_board",
+      "first_level": 46,
+      "description": "Opens contract orders.",
+      "model": null
+    }
+  ]
+}

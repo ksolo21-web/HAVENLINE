@@ -295,11 +295,14 @@ func _ambient_target(wolf: Wolf, player_outside: bool) -> bool:
 			var worker = world.survivor
 			if is_instance_valid(owl) and owl.has_method("can_be_targeted") and owl.can_be_targeted() and not _point_inside(owl.global_position) and wolf.global_position.distance_squared_to(owl.global_position) < 9. * 9.:
 				wolf.retarget(owl, "owl")
+			elif is_instance_valid(world.get("pets")) and is_instance_valid(world.pets.dog) and world.pets.dog.can_be_targeted() and not _point_inside(world.pets.dog.global_position) and wolf.global_position.distance_to(world.pets.dog.global_position)<world.Pets.catalog.movement.leash:
+				wolf.retarget(world.pets.dog,"dog")
 			elif _worker_exposed(wolf):
 				wolf.retarget(worker.actor, "survivor")
 			else:
 				wolf.retarget(world.actor, "player")
 	match wolf.aim_role:
+		"dog": return is_instance_valid(wolf.target) and wolf.target.can_be_targeted() and not _point_inside(wolf.target.global_position)
 		"owl": return is_instance_valid(world.owl) and world.owl.can_be_targeted() and not _point_inside(world.owl.global_position)
 		"survivor": return _worker_exposed(wolf)
 	return player_outside
@@ -309,6 +312,8 @@ func _enemy_contact(amount: int, wolf: Wolf) -> void:
 		raids.contact(amount,wolf)
 		return
 	match wolf.aim_role:
+		"dog":
+			if is_instance_valid(wolf.target): wolf.target.apply_enemy_contact(wolf,amount)
 		"owl":
 			if is_instance_valid(world.owl) and world.owl.can_be_targeted() and not _point_inside(world.owl.global_position) and world.field_env.travel_clear(wolf.global_position,world.owl.global_position,.02):
 				world.owl.apply_enemy_contact(wolf,amount)

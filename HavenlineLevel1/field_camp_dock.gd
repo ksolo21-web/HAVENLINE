@@ -3,6 +3,7 @@ extends Control
 
 const Account = preload("res://account/account_session.gd")
 const Replica = preload("res://account/account_replica.gd")
+var camp_tips
 var account_notice := ""
 var replica
 const P = preload("res://field_progression.gd")
@@ -61,6 +62,8 @@ func face(fill: Color, edge: Color, r: = 13) -> StyleBoxFlat:
 func configure(host, owner_hud) -> void :
 	world = host
 	hud = owner_hud
+	camp_tips = preload("res://tips/camp_tips.gd").new()
+	camp_tips.install(self)
 	name = "CampNavigation"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -210,6 +213,7 @@ func toggle(key: String) -> void :
 	if tab == key:
 		dismiss()
 		return
+	if camp_tips and camp_tips.card: camp_tips.dismiss()
 	active_tab = key
 	list_page = 0
 	tab = key
@@ -256,6 +260,16 @@ func refresh() -> void :
 	var description: = ""
 	var list: Array = []
 	match tab:
+		"Pets":
+			title.text = "Pets"
+			description = "Choose one companion."
+			for id in ["pet_dog","pet_owl"]:
+				var label: String = world.Pets.catalog.pets[id].name
+				if world.pets.is_owned(id):
+					var active: bool = id==world.pets.active_pet()
+					list.append(_entry(("Unequip " if active else "Equip ")+label,"pet_none" if active else id))
+				else:
+					description += "\n%s  ·  Level %d Cache"%[label,3 if id=="pet_dog" else 7]
 		"Pack":
 			title.text = "Carried resources"
 			var available_width: = minf(465.0, hud._safe_rect().size.x - 8.0) - 40.0
@@ -288,6 +302,7 @@ func refresh() -> void :
 			list.append(_entry("Gameplay captions  ·  " + ("On" if world.access.values.captions else "Off"), "access:captions"))
 			list.append(_entry("Joystick side  ·  " + ("Right" if world.access.values.right_stick else "Left"), "access:right_stick"))
 			list.append(_entry("Appearance  ·  " + world.access.appearance, "appearance"))
+			list.append(_entry("Camp tips","tips_open"))
 			list.append(_entry("Replay tips", "tutorial_replay"))
 			if Account.shared().config.can_link(): list.append(_entry("Account", "account"))
 		"Account":
@@ -307,6 +322,12 @@ func refresh() -> void :
 			description = "You can replay tips in Accessibility."
 			list.append(_entry("Keep tips", "tutorial_keep"))
 			list.append(_entry("Skip tips", "tutorial_confirm"))
+		"Camp tips":
+			title.text = "Camp tips"
+			description = "Short hints during Levels 3–10."
+			list.append(_entry("Camp tips  ·  "+("On" if camp_tips.enabled else "Off"),"tips_toggle"))
+			list.append(_entry("Replay camp tips","tips_reset"))
+			list.append(_entry("Back","accessibility"))
 		"Tutorial replay":
 			title.text = "Replay tips"
 			var tips: Array = world.tutorial.PROMPTS.values()
@@ -444,6 +465,7 @@ func refresh() -> void :
 
 	var safe: Rect2 = hud._safe_rect()
 	var target: = touch_height(safe)
+	if tab == "Pack": list.append(_entry("Pets","pets"))
 	var description_height: = 0.0 if description.is_empty() else 30.0 * description.split("\n").size() + 7.0
 	if description.length() > 45 and not description.contains("\n"): description_height += 24.0
 	var usable: float = hud.dock_pane(safe).size.y - target - 30.0 - maxf(63.0, target) - description_height
@@ -628,6 +650,21 @@ func choose(id: String) -> void :
 		return
 	if id in ["tutorial_previous", "tutorial_next"] and tab == "Tutorial replay":
 		replay_tip += 1 if id == "tutorial_next" else -1
+		refresh()
+		return
+	if id == "pets":
+		toggle("Pets")
+		return
+	if tab=="Pets" and id in ["pet_none","pet_dog","pet_owl"]:
+		if id=="pet_none": world.pets.unequip()
+		else: world.pets.equip(id)
+		refresh()
+		return
+	if id=="tips_open":
+		toggle("Camp tips")
+		return
+	if tab=="Camp tips" and id in ["tips_reset","tips_toggle"]:
+		camp_tips.change(id=="tips_reset")
 		refresh()
 		return
 	if id == "appearance":
@@ -853,6 +890,10 @@ func handle(event: InputEvent) -> bool:
 		return true
 	if event is InputEventScreenDrag or not event.pressed or finger != -2: return false
 	var pt: Vector2 = event.position
+	if camp_tips and camp_tips.card and camp_tips.card.get_global_rect().has_point(pt):
+		finger = idx
+		camp_tips.dismiss()
+		return true
 	if sheet.visible and sheet.get_global_rect().has_point(pt):
 		finger = idx
 		if close.get_global_rect().has_point(pt): dismiss();return true
