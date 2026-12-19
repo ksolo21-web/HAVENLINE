@@ -109,6 +109,7 @@ func opening_character_scene() -> PackedScene:
 
 func _ready() -> void:
 	preload("res://field_pine_bark.gd").dress_reference_forest()
+	preload("res://field_pine_frost.gd").frost_reference_forest(preload("res://field_pine_bark.gd").SOURCES)
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
 	var world_light := DirectionalLight3D.new()
 	world_light.rotation_degrees = Vector3(-48, -28, 0)
