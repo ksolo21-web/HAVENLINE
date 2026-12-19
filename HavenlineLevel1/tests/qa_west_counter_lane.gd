@@ -6,7 +6,17 @@ var max_visible := 0
 var outside := true
 var closest := INF
 
+func _initialize() -> void:
+	if not Session.isolated(self,"res://tests/qa_west_counter_lane.gd"):
+		play.call_deferred()
+
 func play() -> void:
+	# Load the paid physical network in _ready, before entering L14.
+	# Restoring the ledger alone after a fresh L1 boot leaves L1 route geometry.
+	if not preload("res://tests/qa_workshop_profile.gd").install_earned_start(OS.get_cmdline_user_args(),10):
+		push_error("Could not seed the earned L10 campaign in the disposable profile")
+		quit(1)
+		return
 	var world = chapter_end()
 	var base := book.snapshot()
 	await _lane(world,base)

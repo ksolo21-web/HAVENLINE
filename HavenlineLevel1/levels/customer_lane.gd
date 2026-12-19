@@ -24,8 +24,8 @@ func install(counter, paid: int) -> void:
 			var boards := MeshInstance3D.new()
 			boards.mesh = apron
 			boards.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			boards.scale = Vector3((SEPARATION - 0.03) / bounds.size.x, 0.70, (counter.SPACING - 0.02) / bounds.size.z)
-			var at := Vector3(offset(side), 0.008, (row + 1) * counter.SPACING)
+			boards.scale = Vector3((SEPARATION - 0.03) / bounds.size.x, 0.32, (counter.SPACING - 0.02) / bounds.size.z)
+			var at := Vector3(offset(side), 0.022, (row + 1) * counter.SPACING)
 			boards.position = at - boards.scale * Vector3(bounds.get_center().x,bounds.end.y,bounds.get_center().z)
 			add_child(boards)
 
