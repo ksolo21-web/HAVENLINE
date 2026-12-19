@@ -18,9 +18,9 @@ EXPANDED_SCENE = "assets/station_kit/fuel_canister.glb.import"
 # straight/corner Meshy straight-texture alias no longer names exported files.
 ALIASES = (
     ("dressed_block_0.jpg", ("finished_planks_0.jpg", "quarry_spindle_0.jpg", "shore_quarry_drill_0.jpg", "shore_saw_bench_0.jpg"),
-     "8fcc714ef75065a230aa3b434ec9833acc952f15781c7bd30a5249ce002ade4c"),
+     "53b17f450bb6ef2457ca4016ba90689a391c4707482ec54682acded36aac5f0e"),
     ("eastern_watchtower_0.jpg", ("tower_bolt_0.jpg", "tower_launcher_0.jpg"),
-     "ceea34cadf38e6038c0fc5d07850d8c24466de4cc56171771df671575717ca5d"),
+     "dffd07102eeaeaebadfb2fc319db7a65d5efd57d947a4d8f9feb7361e2ea89eb"),
 )
 REMAP = re.compile(rb'^path(?:\.\w+)?="res://([^"]+)"', re.M)
 U32 = struct.Struct("<I")

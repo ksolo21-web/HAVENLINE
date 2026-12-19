@@ -172,6 +172,7 @@ static func drain_pool() -> void:
 		for node in pool[key]:
 			if is_instance_valid(node): node.free()
 	pool.clear()
+	source_scenes.clear()
 	parking = null
 
 static var drum_parts: Array[CylinderMesh] = []

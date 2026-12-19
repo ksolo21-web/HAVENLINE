@@ -113,9 +113,15 @@ func warm_opaque_cutaways(world: Node3D) -> Array[Array]:
 		for i in part.mesh.get_surface_count():
 			var source := world.graphics.filtered(part.get_active_material(i)) as BaseMaterial3D
 			if not source: continue
-			var key := Vector2i(source.cull_mode, int(source.disable_receive_shadows))
+			# Compressed (VRAM) textures make the renderer's first draw of a
+			# cutaway with a new mesh/texture set expensive on software GL, so
+			# prime every distinct harvest mesh and texture set, not only every
+			# cull/shadow shader variant.
+			var variant := Vector2i(source.cull_mode, int(source.disable_receive_shadows))
+			var key: Array = [variant, part.mesh, source.albedo_texture, source.normal_texture]
 			if represented.has(key): continue
 			represented[key] = true
+			represented[variant] = true
 			jobs.append([_cutaway(source), part.mesh])
 	for cull: int in [BaseMaterial3D.CULL_BACK, BaseMaterial3D.CULL_DISABLED]:
 		for shadowless: bool in [false, true]:
