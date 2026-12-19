@@ -53,6 +53,7 @@ GATE_SEEDS = (1, 2, 3, 7, 11, 17, 23, 31, 37, 47, 59, 71, 89, 101, 127, 149,
 GATE_CORNER_SUITE = "tests/qa_gate_corner_controls.gd"
 
 SCENARIOS = {
+    "tests/qa_save_compat.gd": [Scenario()],
     GATE_CORNER_SUITE: [Scenario((f"--seed={seed}",)) for seed in GATE_SEEDS],
     "qa_field_auto_gates.gd": [Scenario()],
     "qa_field_survivor.gd": [Scenario()],
@@ -396,12 +397,49 @@ def write_junit(path, results):
     ET.ElementTree(suite).write(path, encoding="utf-8", xml_declaration=True)
 
 
+def is_save_compat(path):
+    return path == "qa_field_purchase_scene.gd" or path.startswith("tests/qa_save_compat")
+
+
+def save_compat_report(output, results):
+    """Keep evidence with each shard's logs, excluding logs from prior invocations."""
+    cases = []
+    for row in results:
+        purchase = row.path == "qa_field_purchase_scene.gd"
+        if not is_save_compat(row.path):
+            continue
+        before = len(cases)
+        for line in (output / row.log).read_text(errors="replace").splitlines():
+            if line.startswith("COMPAT "):
+                cases.append(json.loads(line.removeprefix("COMPAT ")))
+            phase = re.fullmatch(r"=== (.+?) \| (\w+) \| exit (.+) ===", line)
+            if purchase and phase:
+                cases.append(dict(case="purchase " + phase[1], fixture="native profile",
+                                  outcome=phase[2], passed=phase[2] == "PASS"))
+        if before == len(cases) or row.raw_status != "PASS":
+            cases.append(dict(case=row.path, fixture=row.log, outcome=row.raw_status, passed=False))
+    if not cases:
+        return
+    output.joinpath("save-compat.json").write_text(json.dumps(cases, indent=2) + "\n")
+    lines = ["# Save compatibility", "", "| Case | Fixture | Outcome | Result |", "|---|---|---|---|"]
+    for case in cases:
+        status = "PASS" if case["passed"] else "FAIL"
+        if case.get("finding"):
+            status += " (recovery gap)"
+        fields = [case["case"], case["fixture"], case["outcome"], status]
+        lines.append("| " + " | ".join(str(v).replace("|", "&#124;") for v in fields) + " |")
+    output.joinpath("save-compat.md").write_text("\n".join(lines) + "\n")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=PROJECT, help="path to HavenlineLevel1")
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--out", type=Path, default=Path("level1-suite-results"))
-    parser.add_argument("--only", metavar="GLOB")
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--only", metavar="GLOB")
+    subset.add_argument("--save-compat", action="store_true",
+                        help="run save compatibility and every purchase phase together")
     parser.add_argument("--shard", type=parse_shard, default=(1, 1))
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--junit", type=Path)
@@ -417,7 +455,7 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(f"invalid suite manifest: {error}")
     selected = [p for p in suites if (not args.only or fnmatchcase(p, args.only))
-                and shard_member(p, args.shard)]
+                and (not args.save_compat or is_save_compat(p)) and shard_member(p, args.shard)]
     if args.list:
         for path in selected:
             entry = manifest.get(path, {})
@@ -439,6 +477,7 @@ def main(argv=None):
         results.append(row)
         marker = " (unexpected)" if row.unexpected else ""
         print(f"{row.status:13} {row.seconds:8.2f}  {row.path}{marker}", flush=True)
+    save_compat_report(args.out, results)
     counts = {kind: sum(row.status == kind for row in results) for kind in KINDS}
     report = {"counts": counts, "total": len(results), "excluded": excluded,
               "unexpected": sum(row.unexpected for row in results),
