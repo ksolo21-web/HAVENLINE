@@ -21,6 +21,12 @@ var touch: float
 var font: int
 var gap: int
 var selected: int
+var works_level := 0
+
+func late_sets(level: int) -> void:
+	works_level = clampi(level,11,50)
+	show_page(1)
+
 var page := 0
 var preview := Preview.new()
 var map := SubViewport.new()
@@ -59,7 +65,8 @@ func open(host: Node, source) -> void:
 func _resize() -> void:
 	if not visible: return
 	var bounds: Rect2 = dock.hud.get_viewport_rect()
-	size = Vector2i(bounds.size)
+	# Match the Camp overview backing surface under fractional canvas stretch.
+	size = Vector2i(bounds.size.ceil()) + Vector2i.ONE
 	position = Vector2i.ZERO
 	safe = dock.hud.dock_pane(dock.hud._safe_rect())
 	touch = ceilf(dock.hud.min_touch_canvas())
@@ -350,7 +357,9 @@ func _camp() -> void:
 	_nav(["Chronicle","Camp","Cache","More"],[0,CAMP,CACHE,1],page)
 
 func _journal(index: int) -> void:
-	var area := Rect2(Vector2.ZERO, Vector2(size))
+	# Keep the illustration inside the solid Aurora frame. A translucent
+	# preview at the physical edge used to expose the world on cover screens.
+	var area := Rect2(Vector2.ZERO, Vector2(size)).grow(-gap)
 	preview.present(selected,false,area.size.aspect())
 	preview.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_picture(preview,area)
@@ -398,6 +407,9 @@ func _journal(index: int) -> void:
 		1:
 			line("Works Sets",true)
 			line("Start with one segment. Finish a work to add a segment and earn %d Renown." % d.renown.pad)
+			if works_level == 0: works_level = clampi(book.current_level,11,50)
+			if book.current_level >= 11: load("res://campaign/milestones.gd").sets_page(self,works_level)
+			line("First Hearth",true)
 			for id in d.sets:
 				var group: Dictionary = d.sets[id]
 				var filled := Objective.segments(group,inventory,book)
@@ -415,6 +427,11 @@ func _journal(index: int) -> void:
 			for event in d.firsts:
 				var first: Dictionary = d.firsts[event]
 				entry("first/"+event,first.name,first.rewards)
+			if book.current_level >= 2:
+				var late = load("res://campaign/milestones.gd")
+				for key in late.data.firsts:
+					var row: Dictionary = late.data.firsts[key]
+					entry("first/"+key,"L%d   %s" % [row.min_level,row.name],late.first_rewards(key))
 			for event in d.ladders:
 				var ladder: Dictionary = d.ladders[event]
 				line("%s   ·   From L%d" % [ladder.objective,ladder.min_level],true)
@@ -449,7 +466,7 @@ func entry(key: String, title: String, rows: Array, value := -1, total := 0) -> 
 		status = "Previously completed"
 	var ladder: Dictionary = Book.catalog.ladders.get(key.get_slice("/",0), {})
 	if not ladder.is_empty() and ladder.name in Book.catalog.reserved_ladders:
-		status = "Later"
+		if key.ends_with("/5"): status = "Reserved"
 	var card := PanelContainer.new()
 	var frame := Aurora.face(colors.panel,colors.edge,roundi(14*unit))
 	frame.set_content_margin_all(gap * 1.3)

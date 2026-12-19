@@ -179,6 +179,7 @@ func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false, press
 	wolf.configure(world.actor)
 	wolf.home=home
 	wolf.player_hit.connect(_enemy_contact.bind(wolf))
+	if member: wolf.defeated.connect(_raid_defeat.bind(wolf))
 	wolf.defeated.connect(world._wolf_defeated.bind(wolf))
 	wolf.damaged.connect(world._wolf_damage_feedback.bind(wolf))
 	world.enemies.append(wolf)
@@ -186,6 +187,11 @@ func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false, press
 	if "tracks" in world and world.tracks and world.tracks.has_method("register_actor"):
 		world.tracks.register_actor(wolf,"wolf",wolf.size_factor())
 	return wolf
+
+func _raid_defeat(_at: Vector3, wolf: Wolf) -> void:
+	if raids.clock.phase == "attack" and world.inventory.get("campaign"):
+		var type := wolf.pressure_type if not wolf.pressure_type.is_empty() else "alpha_wolf" if wolf.is_boss else "wolf"
+		load("res://campaign/records.gd").add(world.inventory,"defeated",type)
 
 func launch(announce := true) -> bool:
 	var points: Array = []

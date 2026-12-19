@@ -279,6 +279,8 @@ func advance_refinery(dt: float) -> void:
 		var recipe: String = ledger.world_state.get("world_01_works",{}).get("recipe","")
 		if not recipe.is_empty():
 			if load("res://levels/world_orders.gd").produce(ledger,world.carry,dt):
+				ledger.mission_event("craft")
+				load("res://campaign/milestones.gd").first(ledger.mission_book(),recipe)
 				world._checkpoint_lifecycle()
 				world.carry.sync()
 			if recipe == "rubber": return

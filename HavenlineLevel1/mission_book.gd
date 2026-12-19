@@ -265,6 +265,7 @@ func record(event: String, level: int, context := {}) -> void:
 			var group: Dictionary = catalog.sets[id]
 			if group.pads.all(func(p): return p in state.pads) and _award("set/"+id,group.rewards):
 				if id in catalog.storehouse_sets: record("upgrade",level)
+		if level >= 11: load("res://campaign/milestones.gd").pad(self,pad)
 		if pad in catalog.firsts: record(pad,level)
 	if event in catalog.firsts and level >= catalog.firsts[event].get("min_level",1): _award("first/"+event,catalog.firsts[event].rewards)
 	if not ladder.is_empty() and _ladder_credit(event):
