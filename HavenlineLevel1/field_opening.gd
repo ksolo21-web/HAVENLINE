@@ -205,7 +205,7 @@ func move_actor(input: Vector2, dt: float) -> float:
 					break
 	if camp_layout and camp_layout.active: input = Vector2.ZERO
 	if world_map and (world_map.expanded or not world_map.allows_keyboard_movement()): input = Vector2.ZERO
-	if field_ready and (opening_hud.camp_dock.tab == "Accessibility" or opening_hud.camp_dock.sound_settings_open()): input = Vector2.ZERO
+	if field_ready and (opening_hud.camp_dock.tab == "Accessibility" or opening_hud.camp_dock.sound_settings_open() or opening_hud.camp_dock.planning_open()): input = Vector2.ZERO
 	if snow_truck.mounted:
 		snow_truck.drive(input, dt)
 		return 0.0
@@ -636,7 +636,7 @@ func _configure_stem(tree: ResourceTreeScript) -> void :
 	tree._marks.clear()
 
 func _input(event: InputEvent) -> void :
-	if persist_blocked or (field_ready and opening_hud.camp_dock.sound_settings_open()): return
+	if persist_blocked or (field_ready and (opening_hud.camp_dock.sound_settings_open() or opening_hud.camp_dock.planning_open())): return
 	if world_map and world_map.handle(event):
 		get_viewport().set_input_as_handled()
 		return

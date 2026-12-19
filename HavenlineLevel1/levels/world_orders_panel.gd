@@ -3,6 +3,7 @@ extends PopupPanel
 const Aurora = preload("res://field_aurora.gd")
 const Orders = preload("res://levels/world_orders.gd")
 const TYPE = preload("res://assets/field_ui/type/BarlowSemiCondensed-SemiBold.ttf")
+var gestures := preload("res://camp_overview/panel_touch.gd").new()
 var dock
 var world
 var colors: Dictionary
@@ -18,6 +19,8 @@ func open(host) -> void:
 	world = dock.world
 	colors = dock.colors
 	host.add_child(self)
+	add_child(gestures)
+	gestures.bind(scroll)
 	popup_hide.connect(queue_free)
 	add_theme_stylebox_override("panel",Aurora.face(colors.solid,colors.edge))
 	var margin := MarginContainer.new()
@@ -34,21 +37,24 @@ func open(host) -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation",10)
 	popup(Rect2i(host.hud.dock_pane(host.hud._safe_rect())))
-	host.hud.get_viewport().size_changed.connect(_resize,CONNECT_DEFERRED)
-	_resize()
+	host.hud.get_viewport().size_changed.connect(layout,CONNECT_DEFERRED)
+	layout()
 
-func _resize() -> void:
+func layout() -> void:
 	if not visible: return
-	var safe: Rect2 = dock.hud.dock_pane(dock.hud._safe_rect())
+	gestures.bind(scroll)
+	var safe: Rect2 = dock.hud.dock_pane(dock.hud.hud_pane(dock.hud._safe_rect(), false))
 	size = Vector2i(safe.size)
 	position = Vector2i(safe.position)
 	touch = ceilf(dock.hud.min_touch_canvas())
-	point_size = roundi(clampi(roundi(minf(size.x/25.0,size.y/34.0)),18,42)*dock.hud.applied_font_scale)
+	var scale := maxf(dock.hud.applied_font_scale, 1.15 if world.access.values.large_ui else 1.0)
+	point_size = roundi(clampi(roundi(minf(size.x/25.0,size.y/34.0)),18,42)*scale)
 	rows.add_theme_constant_override("separation",roundi(point_size*0.45))
 	_refresh()
 
 func _text(copy: String, heading := false, parent: Control = rows) -> Label:
 	var line := Label.new()
+	line.set_meta(&"owns_font_scale", true)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_theme_font_override("font",TYPE)
 	line.add_theme_font_size_override("font_size",roundi(point_size * (1.2 if heading else 1.0)))
@@ -59,26 +65,35 @@ func _text(copy: String, heading := false, parent: Control = rows) -> Label:
 	return line
 
 func _columns(parent: Control, kind: String, due: String, stock: String, heading := false) -> void:
-	var row := HBoxContainer.new()
-	parent.add_child(row)
-	_text(kind,heading,row).size_flags_stretch_ratio = 1.4
-	for value in [due,stock]:
-		var line := _text(value,heading,row)
+	# Measure numeric columns across the whole table, leaving spare width
+	# for material names. Neither a number nor its unit should split.
+	var values := [kind, due, stock]
+	for column in values.size():
+		# Column labels follow the player's text scale. Reserve the extra
+		# section-title emphasis for the headings above each table.
+		var line := _text(values[column],false,parent)
+		if heading: line.add_theme_color_override("font_color", colors.accent)
+		if column == 0: continue
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.size_flags_horizontal = Control.SIZE_FILL
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-func _table() -> VBoxContainer:
+func _table() -> GridContainer:
 	var card := PanelContainer.new()
 	var face := Aurora.face(colors.surface,colors.edge)
 	face.set_content_margin_all(point_size*0.5)
 	card.add_theme_stylebox_override("panel",face)
 	rows.add_child(card)
-	var table := VBoxContainer.new()
-	table.add_theme_constant_override("separation",roundi(point_size*0.32))
+	var table := GridContainer.new()
+	table.columns = 3
+	table.add_theme_constant_override("h_separation",roundi(point_size*0.45))
+	table.add_theme_constant_override("v_separation",roundi(point_size*0.32))
 	card.add_child(table)
 	return table
 
 func _action(copy: String, run: Callable, primary := false, parent: Control = rows) -> Button:
 	var button := Button.new()
+	button.set_meta(&"owns_font_scale", true)
 	button.custom_minimum_size.y = maxf(48.0,touch)
 	button.text = copy
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -120,7 +135,7 @@ func _refresh() -> void:
 		_text(item.title,true)
 		_text("Pay in bundles from your pack and storehouse.")
 		var table := _table()
-		_columns(table,"Material","Left to pay","Available",true)
+		_columns(table,"Material","Due","Have",true)
 		var remaining := Orders.due(level,state)
 		var payable := false
 		for kind in remaining:
