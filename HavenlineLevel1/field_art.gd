@@ -310,6 +310,12 @@ class Warmup extends Node3D:
 			start_camp_art()
 		if DisplayServer.get_name() != "headless":
 			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways(world)
+			if world.resource_rock in world.surfaces:
+				var rock_part: MeshInstance3D = world.surfaces[world.resource_rock][0]
+				if rock_part.mesh:
+					for i in rock_part.mesh.get_surface_count():
+						var rm: Material = world.graphics.filtered(rock_part.get_active_material(i))
+						if rm: cutaway_queue.append([rm, rock_part.mesh] as Array)
 			if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 				if world.counter.active:
 					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
@@ -606,6 +612,9 @@ class Warmup extends Node3D:
 				basket.text = "35"
 				_show(visitor, camera, false, VARIANT_WARM_FRAMES)
 		# Spread the harvest material variants across render frames.
+		while cover != null and cutaway_queue.size() > 1:
+			var early: Array = cutaway_queue.pop_front()
+			_warm_material(early[0], camera, world.graphics.preset != world.graphics.Preset.LOW, early[1])
 		if not cutaway_queue.is_empty():
 			# A cutaway already drawn on Low needs no second Low stand-in.
 			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
