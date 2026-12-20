@@ -252,17 +252,24 @@ func _scale_display_font(control: Control) -> void:
 		control.add_theme_font_size_override("font_size", scaled)
 		if control in [chapter, chapter_detail, level_continue, level_continue_offline]: reflow.call_deferred()
 
-func _process(delta: float) -> void:
-	if not OS.has_feature("mobile"): return
-	metrics_elapsed += delta
-	if metrics_elapsed < 0.25: return
-	metrics_elapsed = 0
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and OS.has_feature("mobile") and is_inside_tree():
+		_poll_display_metrics()
+
+func _poll_display_metrics() -> void:
+	metrics_elapsed = 0.0
 	var before := [_safe_rect(), _fold_band(), min_touch_canvas()]
 	_refresh_display()
 	if before != [_safe_rect(), _fold_band(), min_touch_canvas()]:
 		if is_instance_valid(camp_dock) and camp_dock.world:
 			camp_dock.world._release_field_gestures()
 		reflow()
+
+func _process(delta: float) -> void:
+	if not OS.has_feature("mobile"): return
+	metrics_elapsed += delta
+	if metrics_elapsed < 1.5: return
+	_poll_display_metrics()
 
 func min_touch_canvas() -> float:
 	if DisplayServer.get_name() == "headless" and get_window().size == Vector2i(64, 64):

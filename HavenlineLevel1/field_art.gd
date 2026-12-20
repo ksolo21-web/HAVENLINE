@@ -604,13 +604,14 @@ class Warmup extends Node3D:
 				elif is_instance_valid(entry[0]): entry[0].queue_free()
 		# The first counter view can show both the skinned customer and their
 		# order card. Warm both on the selected preset before service starts.
-		if not customer_queue.is_empty():
+		while not customer_queue.is_empty():
 			var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
 			if visitor:
 				var order: Node3D = world.counter._order_request(visitor)
 				var basket := order.get_node("OrderBasket") as Label3D
 				basket.text = "35"
 				_show(visitor, camera, false, VARIANT_WARM_FRAMES)
+			if cover == null: break
 		# Spread the harvest material variants across render frames.
 		while cover != null and cutaway_queue.size() > 1:
 			var early: Array = cutaway_queue.pop_front()
@@ -620,14 +621,17 @@ class Warmup extends Node3D:
 			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
 			var job: Array = cutaway_queue.pop_front()
 			_warm_material(job[0], camera, warm_for_low, job[1])
-		# One live pine per frame, then its cutaway and falling-crown surfaces.
-		if not pine_queue.is_empty():
+		# Live pines and their cutaway/falling-crown surfaces: drain under the
+		# boot cover so first-launch gameplay does not stall on pine compiles.
+		while not pine_queue.is_empty():
 			_warm_live_pine(pine_queue.pop_front(), camera)
-		for i in mini(PINE_JOBS_PER_FRAME, pine_jobs.size()):
+			if cover == null: break
+		var pine_job_limit := pine_jobs.size() if cover != null else mini(PINE_JOBS_PER_FRAME, pine_jobs.size())
+		for i in pine_job_limit:
 			var pine_job: Array = pine_jobs.pop_front()
 			_warm_material(pine_job[0], camera, world.graphics.preset != world.graphics.Preset.LOW, pine_job[1])
-		# Warm one authored instanced mesh per frame before it comes into view.
-		if not instance_queue.is_empty():
+		# Warm authored instanced meshes under cover before they come into view.
+		while not instance_queue.is_empty():
 			var sample := MultiMeshInstance3D.new()
 			sample.multimesh = _warm_instance(instance_queue.pop_front())
 			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -635,6 +639,7 @@ class Warmup extends Node3D:
 			_show(sample, camera, false, VARIANT_WARM_FRAMES)
 			var size := sample.multimesh.mesh.get_aabb().size
 			sample.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
+			if cover == null: break
 		# Wait for a steady view before submitting background art and preset
 		# previews. The critical customer, pine and cutaway samples run above.
 		if DisplayServer.get_name() != "headless" and camera:
@@ -665,18 +670,12 @@ class Warmup extends Node3D:
 			warmed_break = true
 			_warm_break_materials(camera)
 			budget -= 1
-		if cover != null and main_views_drawn and warmed.size() >= PATHS.size():
+		if cover != null and main_views_drawn and warmed.size() >= PATHS.size() 				and cutaway_queue.is_empty() and instance_queue.is_empty() 				and customer_queue.is_empty() and pine_queue.is_empty() 				and pine_jobs.is_empty() and not pines_pending and showing.is_empty():
 			_drop_cover()
 		if budget > 0 and warmed.size() >= PATHS.size() and (not queue.is_empty() or not pending.is_empty()):
 			_warm_next(camera)
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
-			if not camp_art_started:
-				if _queues_drained(): _finish()
-			elif not variants_started:
-				if _queues_drained(): _start_variants()
-			elif not variant_queue.is_empty() or not low_queue.is_empty():
-				_show_variants(camera)
-			elif _queues_drained():
+			if _queues_drained():
 				_stop_low_view()
 				_finish()
 

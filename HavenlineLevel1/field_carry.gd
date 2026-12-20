@@ -687,7 +687,8 @@ func _start(unit: Node3D, kind: String, source: String, dest: String, start: Vec
 	unit.global_rotation.y = start_yaw
 	unit.show()
 	flight_sequence += 1
-	flights.append({"sequence": flight_sequence, "units": amount, "mesh": unit, "kind": kind, "from": source, "to": dest, "start": start, "index": index, "t": 0.0, "duration": duration, "start_yaw": start_yaw})
+	var arc: = 0.2 if dest == HAND else 0.4
+	flights.append({"sequence": flight_sequence, "units": amount, "mesh": unit, "kind": kind, "from": source, "to": dest, "start": start, "index": index, "resolved_index": index, "t": 0.0, "prev_t": 0.0, "duration": duration, "start_yaw": start_yaw, "sim_pos": start, "arc": arc})
 	if refresh: sync(true)
 
 func cancel_transfers() -> void :
@@ -697,6 +698,25 @@ func cancel_transfers() -> void :
 	flights.clear()
 	cooldown = 0
 	sync()
+
+static func _ease_flight(t: float) -> float:
+	return smoothstep(0.0, 1.0, t)
+
+func _process(_delta: float) -> void :
+	if flights.is_empty(): return
+	var frac: = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	for flight in flights:
+		var unit: Node3D = flight.mesh
+		if not is_instance_valid(unit) or not unit.visible: continue
+		var prev_t: = float(flight.get("prev_t", flight.t))
+		var cur_t: = float(flight.t)
+		var vis_t: = clampf(lerpf(prev_t, cur_t, frac), 0.0, 1.0)
+		var eased: = _ease_flight(vis_t)
+		var index: int = int(flight.get("resolved_index", flight.index))
+		var dest: Vector3 = flight["landing_override"] if flight.has("landing_override") else _place(flight.to, flight.kind, index)
+		var arc: = float(flight.get("arc", 0.2 if flight.to == HAND else 0.4))
+		unit.global_position = (flight.start as Vector3).lerp(dest, eased) + Vector3.UP * (4.0 * vis_t * (1.0 - vis_t) * arc)
+		unit.global_rotation.y = lerp_angle(float(flight.start_yaw), _heading(flight.to, flight.kind, index), eased)
 
 func _physics_process(delta: float) -> void :
 	advance(delta)
@@ -720,8 +740,10 @@ func advance(delta: float) -> void :
 	for flight in flights.duplicate():
 		if not flights.has(flight):
 			continue
+		flight["prev_t"] = float(flight.t)
 		flight.t = minf(1.0, float(flight.t) + delta / float(flight.duration))
 		var t: = float(flight.t)
+		var eased: = _ease_flight(t)
 		var index: int = flight.index
 		if flight.to == HAND:
 
@@ -736,11 +758,14 @@ func advance(delta: float) -> void :
 			else:
 				index = next_pickup_slot[flight.kind]
 			next_pickup_slot[flight.kind] = index + int(flight.units)
+		flight["resolved_index"] = index
 		var dest: Vector3 = flight["landing_override"] if flight.has("landing_override") else _place(flight.to,flight.kind,index)
 		var arc: = 0.2 if flight.to == HAND else 0.4
+		flight["arc"] = arc
 		var unit: Node3D = flight.mesh
-		var next: = (flight.start as Vector3).lerp(dest, t) + Vector3.UP * (4.0 * t * (1.0 - t) * arc)
-		if not _clear_segment(unit.global_position, next, flight.kind):
+		var prev_sim: Vector3 = flight.get("sim_pos", unit.global_position)
+		var next: = (flight.start as Vector3).lerp(dest, eased) + Vector3.UP * (4.0 * t * (1.0 - t) * arc)
+		if not _clear_segment(prev_sim, next, flight.kind):
 
 
 			next_pickup_slot.clear()
@@ -748,8 +773,9 @@ func advance(delta: float) -> void :
 			_release_flight(flight.kind, unit)
 			sync(true)
 			continue
+		flight["sim_pos"] = next
 		unit.global_position = next
-		unit.global_rotation.y = lerp_angle(flight.start_yaw, _heading(flight.to, flight.kind, index), t)
+		unit.global_rotation.y = lerp_angle(flight.start_yaw, _heading(flight.to, flight.kind, index), eased)
 		if t >= 1.0:
 
 			next_pickup_slot.clear()
