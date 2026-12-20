@@ -14,3 +14,11 @@ assets/field/pilferer.glb filter=lfs diff=lfs merge=lfs -text
 assets/field/pilferer_sacks.glb filter=lfs diff=lfs merge=lfs -text
 assets/field/alpha_wolf.glb filter=lfs diff=lfs merge=lfs -text
 assets/field/polar_bear.glb filter=lfs diff=lfs merge=lfs -text
+# PR #211 G2: pine_{1,2,3}_flat_normal.png are the 4x4 flat normals extracted
+# from the tracked pine GLBs. They are committed (with lossless .import sidecars)
+# so they import as FORMAT_RGB8 despite [importer_defaults] compress/mode=2.
+# Store them as plain Git blobs, not LFS pointers, so CI checkouts without LFS
+# (and git archive exports) get the real image.
+assets/reference_forest/pine_1_flat_normal.png -filter -diff -merge -text
+assets/reference_forest/pine_2_flat_normal.png -filter -diff -merge -text
+assets/reference_forest/pine_3_flat_normal.png -filter -diff -merge -text
