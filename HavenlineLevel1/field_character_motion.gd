@@ -3,7 +3,7 @@ extends RefCounted
 
 signal contact_marker(action_name: StringName, at: Vector3)
 
-const MODEL_SHA256: = "7ea6e4b45e71f2f8afe305140d33ebfca3bee7394de8f50ca1ed1c47be04f492"
+const MODEL_SHA256: = "50182f3bc0eed094103433c2a76ce3508d3d6ed5632421e1fb63577df9367723"
 const GloveClearance = preload("res://field_glove_clearance.gd")
 # Matches gait_motor.IDLE_GLOVE_WIDTH: work-action glove envelope ramps from the relaxed idle width
 # to the original 0.416 m as the action window grows, so recovery into/out of idle stays continuous.
