@@ -256,11 +256,11 @@ func _shelf_amount(kind:String)->int:
 
 func _close_to_stock(kind:String)->bool:
 	var feet:Vector3=world.actor.global_position
-	return at_loading_area() and world.depot.house.on_walkable_aisle(feet,float(world.layout.actor_radius)) and feet.distance_to(pickup_position(kind))<.72
+	return at_loading_area() and world.depot.house.on_walkable_aisle(feet,float(world.layout.actor_radius)) and feet.distance_to(pickup_position(kind)) < world.Reach.NEAR
 
 func _walk_pickup(dt:float)->void:
 	var kind:=bay_at(world.actor.global_position)
-	if kind!=sampled_bay or world.runner_requested_motion or world.actor.velocity.length_squared()>.09:
+	if kind!=sampled_bay or world.runner_requested_motion or world.actor.velocity.length_squared() > world.Progress.STOP_SPEED * world.Progress.STOP_SPEED:
 		sampled_bay=kind
 		still_seconds=0.
 		responded=false

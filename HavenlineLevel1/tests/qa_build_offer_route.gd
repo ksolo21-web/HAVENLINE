@@ -223,11 +223,12 @@ func fresh_partial() -> void:
   await purchase(id)
  verify_marker("storage_stone")
  verify("Starter has one priced upgrade and a separate place to stock",field.depot.house.tier==1 and field.depot.apron.get_node("Gray").visible==false and field.depot.upgrade_mark.visible)
- # Deposit through the real doorway then pay with both stored timber and
- # carried stone. Timber in the storehouse remains tender for this plot.
+ # Deposit through the real doorway. Since vc26 the starter storehouse stores
+ # every resource, so the carried stone is banked here too; the upgrade
+ # balances must still stay untouched until the player pays at its own pad.
  await touch_plot(field.depot.SITE+Vector3(0,0,.48),.22)
  for i in 64: await physics_frame
- verify("House loading leaves its upgrade balances available", inv.stored.wood==1 and inv.stored.meat==3 and inv.carried.stone==2 and inv.paid.storage_stone=={"wood":0,"stone":0})
+ verify("House loading leaves its upgrade balances available", inv.stored.wood==1 and inv.stored.stone==2 and inv.stored.meat==3 and inv.carried.stone==0 and inv.paid.storage_stone=={"wood":0,"stone":0})
  await touch_plot(field.depot.APRON+Vector3(0,0,-.16),.20)
  var departure := upgrade_departure()
  await walk_capsule_legs(departure, capsule_path(departure))

@@ -53,6 +53,8 @@ var elapsed := 0.0
 var duration := PERIOD
 var turn_id := 0
 var hit_this_turn := {}
+var active_slot := -1
+var slot_last_hit_angle: Array[Dictionary] = []
 var last_origin := Vector3.ZERO
 var sweep_cache := {}
 var current_tip := Vector3.ZERO
@@ -70,6 +72,7 @@ func install(scene: Node, hero: Node3D, _unused) -> bool:
 	if "field_env" in scene: perimeter = scene.field_env
 	_create_missing_slots()
 	rest()
+	_prime_pickaxe_display()
 	return locomotion.bind(hero)
 
 func _create_missing_slots() -> void:
@@ -88,7 +91,8 @@ func _create_missing_slots() -> void:
 			model_boxes.pickaxe = _bounds(pick)
 			contact_geometry.axe = _measure_contacts(axe, HeadContacts.AXE, AXE_OUTER, AXE_EDGE)
 			contact_geometry.pickaxe = _measure_contacts(pick, HeadContacts.PICKAXE, PICK_OUTER, PICK_TIP)
-		slots.append({"axe":axe,"pickaxe":pick,"trail":trail,"before":Transform3D.IDENTITY,"after":Transform3D.IDENTITY,"spokes":PackedVector3Array(),"clear":false})
+		slots.append({"axe":axe,"pickaxe":pick,"trail":trail,"before":Transform3D.IDENTITY,"after":Transform3D.IDENTITY,"spokes":PackedVector3Array(),"clear":false,"prev_phase":0.0,"curr_phase":0.0,"warped":false})
+		slot_last_hit_angle.append({})
 
 func _bounds(tool: Node3D) -> AABB:
 	var combined := AABB()
@@ -127,6 +131,30 @@ func _measure_contacts(tool: Node3D, anchors: Array, distal: Vector3, edge: Vect
 	var actual_outer: Vector3 = measured.pop_back()
 	return {"edge":actual_edge, "outer":actual_outer, "head":measured}
 
+var pickaxe_primed := false
+
+## vc26: the orbit shows the pickaxe mesh while a quarry bank is in reach.
+## Its first visible draw otherwise lands on the opening route's mine frame,
+## so draw one pickaxe once as a speck in front of the camera under the boot
+## cover. Visibility of the real slots is unchanged.
+func _prime_pickaxe_display() -> void:
+	if pickaxe_primed or DisplayServer.get_name() == "headless" or not is_instance_valid(tool_parent) or not tool_parent.is_inside_tree(): return
+	pickaxe_primed = true
+	var tree := tool_parent.get_tree()
+	var camera := tool_parent.get_viewport().get_camera_3d()
+	for i in 240:
+		if camera: break
+		await tree.process_frame
+		if not is_instance_valid(tool_parent): return
+		camera = tool_parent.get_viewport().get_camera_3d()
+	if not camera: return
+	var pick := PICK.instantiate() as Node3D
+	tree.root.add_child(pick)
+	pick.global_transform = camera.global_transform * Transform3D(Basis().scaled(Vector3.ONE * 0.004), Vector3(0, 0, -camera.near * 4.0 - 0.05))
+	for i in 3:
+		await tree.process_frame
+	if is_instance_valid(pick): pick.queue_free()
+
 func show_tools() -> void:
 	var visual := display_tool if display_tool == "axe" or display_tool == "pickaxe" else equipped
 	for i in slots.size():
@@ -139,7 +167,9 @@ func rest() -> void:
 	active=false
 	hit_geometry = null
 	equipped=""
+	active_slot = -1
 	hit_this_turn.clear()
+	for seen in slot_last_hit_angle: seen.clear()
 	for slot in slots: slot.spokes = PackedVector3Array()
 	current_tip=Vector3.ZERO
 	show_tools()
@@ -169,7 +199,9 @@ func begin(tool: String) -> void:
 	active=true
 	equipped=tool
 	turn_id+=1
+	active_slot = -1
 	hit_this_turn.clear()
+	for seen in slot_last_hit_angle: seen.clear()
 	elapsed=0
 	if first: height=desired_height()
 	pose()
@@ -338,14 +370,18 @@ func advance(dt: float, at := Vector3.INF) -> void:
 	var distal: Vector3 = contact_geometry[equipped].outer
 	for i in count:
 		var slot := slots[i]
+		var phi := TAU * (initial_time / duration + float(i) / count)
+		slot.prev_phase = phi
+		slot.curr_phase = phi + travel
 		if not slot.clear:
 			slot.spokes = PackedVector3Array()
+			slot.warped = true
 			continue
 		var fresh := warp or not bool(slot.previous_clear)
+		slot.warped = fresh
 		if fresh:
 			slot.before = slot.after
 		var points := PackedVector3Array()
-		var phi := TAU * (initial_time / duration + float(i) / count)
 		for j in range(steps+1):
 			var t := 1.0 if fresh else float(j) / steps
 			var origin := start_origin.lerp(at,t)
@@ -422,9 +458,39 @@ func _spoke_contact(mesh: TriangleMesh, part: MeshInstance3D, local: Transform3D
 		if hit.is_finite(): return hit
 	return Vector3.INF
 
-func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh, bank_pass := false) -> bool:
+func slot_angle(slot_index: int) -> float:
+	return TAU * (float(turn_id) + elapsed / duration + float(slot_index) / float(maxi(count, 1)))
+
+func slot_can_hit(slot_index: int, body: Object) -> bool:
+	if slot_index < 0 or slot_index >= slot_last_hit_angle.size(): return false
+	var seen: Dictionary = slot_last_hit_angle[slot_index]
+	if not seen.has(body): return true
+	return slot_angle(slot_index) - float(seen[body]) >= TAU * 0.85
+
+func mark_slot_hit(slot_index: int, body: Object) -> void:
+	if slot_index >= 0 and slot_index < slot_last_hit_angle.size():
+		slot_last_hit_angle[slot_index][body] = slot_angle(slot_index)
+	hit_this_turn[body] = true
+
+func _slot_swept_point(slot_index: int, world_point: Vector3) -> bool:
+	var slot := slots[slot_index]
+	if not slot.clear or bool(slot.warped): return false
+	var delta := world_point - last_origin
+	delta.y = 0.0
+	var u := delta.dot(CAMERA_RIGHT) / (RADIUS_SIDE * reach_scale)
+	var v := delta.dot(CAMERA_NEAR) / (RADIUS_DEPTH * reach_scale)
+	if u * u + v * v > 1.0: return false
+	if not _exposed(world_point): return false
+	var prev_phi := float(slot.prev_phase)
+	var travel := float(slot.curr_phase) - prev_phi
+	if travel <= 0.0: return false
+	var theta := 0.0 if delta.length() < 0.08 else atan2(u, v)
+	return fposmod(theta - prev_phi, TAU) <= travel + 0.0001
+
+func crosses_surface_slot(slot_index: int, part: MeshInstance3D, mesh: TriangleMesh, bank_pass := false, allow_radial_sweep := false) -> bool:
 	hit_geometry = null
-	if not active: return false
+	if not active or slot_index < 0 or slot_index >= count: return false
+	if not slots[slot_index].clear: return false
 	var local := part.global_transform.affine_inverse()
 	# Short banks use the original mining contact plane. Keep exposure and impact
 	# points on the bank mesh, independently of the waist-high display pose.
@@ -432,23 +498,37 @@ func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh, bank_pass := fals
 		local = local.translated_local(Vector3.DOWN * (height - 0.28))
 	var geometry: Dictionary = contact_geometry[equipped]
 	var samples: Array = geometry.head
-	for i in count:
-		if not slots[i].clear: continue
-		var before: Transform3D = local * slots[i].before
-		var after: Transform3D = local * slots[i].after
-		var points: PackedVector3Array = slots[i].spokes
-		var spoke_hit := _spoke_contact(mesh,part,local,points)
-		if spoke_hit.is_finite() and _exposed(part.to_global(spoke_hit)):
+	var before: Transform3D = local * slots[slot_index].before
+	var after: Transform3D = local * slots[slot_index].after
+	var points: PackedVector3Array = slots[slot_index].spokes
+	var spoke_hit := _spoke_contact(mesh,part,local,points)
+	if spoke_hit.is_finite() and _exposed(part.to_global(spoke_hit)):
+		hit_geometry = part
+		hit_position = part.to_global(spoke_hit)
+		hit_travel = after * geometry.edge - before * geometry.edge
+		hit_travel = part.global_basis * hit_travel
+		return true
+	for p: Vector3 in samples:
+		var intersection := mesh.intersect_segment(before*p,after*p)
+		if not intersection.is_empty() and _exposed(part.to_global(intersection.position)):
 			hit_geometry = part
-			hit_position = part.to_global(spoke_hit)
-			hit_travel = after * geometry.edge - before * geometry.edge
-			hit_travel = part.global_basis * hit_travel
+			hit_position = part.to_global(intersection.position)
+			hit_travel = part.global_basis*((after*p)-(before*p))
 			return true
-		for p: Vector3 in samples:
-			var intersection := mesh.intersect_segment(before*p,after*p)
-			if not intersection.is_empty() and _exposed(part.to_global(intersection.position)):
-				hit_geometry = part
-				hit_position = part.to_global(intersection.position)
-				hit_travel = part.global_basis*((after*p)-(before*p))
-				return true
+	if allow_radial_sweep:
+		var box: AABB = part.global_transform * contact_bounds(part)
+		var nearest := last_origin.clamp(box.position, box.end)
+		if _slot_swept_point(slot_index, nearest):
+			hit_geometry = part
+			hit_position = nearest
+			hit_travel = part.global_basis * (after * geometry.edge - before * geometry.edge)
+			return true
+	return false
+
+func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh, bank_pass := false) -> bool:
+	hit_geometry = null
+	if not active: return false
+	for i in count:
+		if crosses_surface_slot(i, part, mesh, bank_pass, false):
+			return true
 	return false

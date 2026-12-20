@@ -285,8 +285,9 @@ func storage_open(kind: String) -> bool:
 
 
 	if kind == "meat": return not staged or complete("storage_wood") or complete("storage_meat")
+	if kind == "stone" or kind in MINERALS: return not staged or complete("storage_wood") or complete("storage_stone")
 	if Kinds.is_fluid(kind): return not staged or complete("storage_wood")
-	return not staged or complete("storage_stone" if kind in MINERALS else "storage_" + kind)
+	return not staged or complete("storage_" + kind)
 
 func is_machine_owned(kind: String) -> bool:
 	return Progress.MACHINES.has(kind) and complete(Progress.MACHINES[kind])

@@ -50,10 +50,10 @@ const TOWER_RELOAD_SECONDS := 1.65
 
 # --- Deposits and plots (spec section e) ----------------------------------
 ## Capsule-edge reach from the union of the painted floor and Brackets rects.
-const PAYMENT_REACH := 0.72
+const PAYMENT_REACH := 0.95
 ## Stick magnitude under this does not count as moving for interactions.
 const INTERACTION_STICK_DEAD_ZONE := 0.15
-const STOP_SPEED := 0.20
+const STOP_SPEED := 0.85
 ## Garage footprint grown by this before the vehicle plot search.
 const VEHICLE_PLOT_GARAGE_MARGIN := 0.9
 ## Fallback vehicle plot in the garage frame: the court in front of the door.

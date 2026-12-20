@@ -116,7 +116,7 @@ func run() -> void:
 		check("visible six-material HUD and exact mineral counts",world.opening_hud.mineral_row.visible and Inventory.MINERALS.all(func(k):return int(world.opening_hud.numbers[k].text)==Rules.units(SAMPLES[k])))
 		check("pickup preserves all existing receipts",before==ledger.paid)
 		if not ledger.complete("storage_stone"):
-			check("starter alone cannot bank ore",Inventory.MINERALS.all(func(k):return not world.carry.deposit_storage(k)))
+			check("starter storehouse opens mineral storage from the beginning",Inventory.MINERALS.all(func(k):return ledger.storage_open(k)))
 			world.actor.global_position=world.depot.upgrade_approach()
 			check("tracked approach reaches the upgrade", world.depot.on_upgrade_side(world.actor.global_position))
 			var attempts := 0

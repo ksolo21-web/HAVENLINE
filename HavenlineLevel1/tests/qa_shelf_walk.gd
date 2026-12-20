@@ -156,7 +156,7 @@ func starter()->void:
 	await take_shelf("wood")
 	var held:int=bank.carried.wood
 	await walk_stop(exchange.pickup_position("stone"))
-	check("a closed mineral bay cannot dispense timber or unlock itself",not bank.storage_open("stone") and held==bank.carried.wood and bank.carried.stone==0)
+	check("an empty mineral bay is open from the start and cannot dispense timber",bank.storage_open("stone") and held==bank.carried.wood and bank.carried.stone==0)
 
 func connected_cash()->void:
 	check("connected house retained seven previously paid dollars",bank.complete(P.FOOD_LINE) and bank.complete(P.SUPPLY_LINE) and j.house_cash==7 and j.pocket_cash==0)

@@ -130,7 +130,7 @@ func target_at(at: Vector3) -> String:
 	# while the player stands on its painted print.
 	var carrying: bool = house.tier > 0 and world.context.can_unload(world, false)
 	if exchange and not exchange.bay_at(at).is_empty() and not carrying: return ""
-	var resting: bool = not world.runner_requested_motion and Vector2(world.actor.velocity.x,world.actor.velocity.z).length_squared() < .09
+	var resting: bool = not world.runner_requested_motion and Vector2(world.actor.velocity.x,world.actor.velocity.z).length_squared() < Rules.STOP_SPEED * Rules.STOP_SPEED
 	var deposit_wins: bool = carrying and loading_distance(at) <= Reach.NEAR and not _offer_needs_carried()
 	if resting and (on_upgrade_print(at) or (on_upgrade_side(at) and not deposit_wins)):
 		return offer
