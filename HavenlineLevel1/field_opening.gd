@@ -1,6 +1,8 @@
 extends "res://field_orbit_scene.gd"
 
 const Progress = preload("res://field_progression.gd")
+## Survivor work pine (Meshy squat p2, authored 3.8 m wide x 4.61 m tall, scale 1.0). Height stays inside the locked 4.60-5.40 m live-tree range (qa_w1_world_scale) while the 3.8 m crown keeps the near-wall fall fixture valid (qa_forest_perimeter_safety).
+const WORK_PINE_HEIGHT := 4.61
 const OfferFloor = preload("res://field_offer_floor.gd")
 const Inventory = preload("res://field_inventory.gd")
 const Carry = preload("res://field_carry.gd")
@@ -83,6 +85,7 @@ var player_invulnerability: = 0.0
 var reset_time: = 0.0
 var lifecycle: = preload("res://field_lifecycle.gd").new()
 var encounters: = preload("res://field_encounters.gd").new()
+var east_tower: Node3D
 var defense_tower: = preload("res://field_defense_tower.gd").new()
 var rocks: Array[Node3D] = []
 # Streamed roots are stationary. Index their full contact footprint plus the
@@ -213,12 +216,14 @@ func move_actor(input: Vector2, dt: float) -> float:
 			wish = gate.passage_heading(actor.global_position, wish)
 		encounters.prepare_gate_passage()
 		heading = Vector2(wish.dot(right), wish.dot(near))
-
-
-	if depot and depot.house and depot.house.tier > 0:
+	if depot and depot.house and depot.house.tier > 0 and heading.length_squared() > 0.0001 and actor is CharacterBody3D:
 		var local: Vector3 = depot.house.to_local(actor.global_position)
-		if absf(local.x) < 0.9 and local.z >= - 0.42 and local.z <= 2.55:
-			heading *= lerpf(0.18, 0.28, input.length())
+		if absf(local.x) < 0.9 and local.z >= -0.42 and local.z <= 2.55:
+			var right_axis: Vector3 = camera.global_basis.x
+			var near_axis: Vector3 = right_axis.cross(Vector3.UP)
+			var step: Vector3 = right_axis * heading.x + near_axis * heading.y
+			if step.length_squared() > 0.0001 and (actor as CharacterBody3D).test_move(actor.global_transform, step.normalized() * 1.2):
+				heading = heading.limit_length(0.25)
 	var carried_units: = 0
 	for count: int in inventory.carried.values():
 		carried_units += count
@@ -367,7 +372,11 @@ func _ready() -> void :
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
 	shore_catch.install(self)
 	add_child(shore_catch)
-	if inventory.world_state.is_empty():
+	# An inventory-only cloud packet may contain store and mission receipts before
+	# the first lifecycle snapshot exists.
+	var sections := int(inventory.world_state.has("missions")) + int(inventory.world_state.has(Inventory.STORE_KEY))
+	var has_lifecycle := inventory.world_state.size() > sections
+	if not has_lifecycle:
 		encounters.launch(false)
 	elif not lifecycle.restore(inventory.world_state):
 		persist_blocked = true
@@ -387,7 +396,7 @@ func _ready() -> void :
 	if not camp_layout.restore(inventory.world_state.get("layout", {}), inventory.world_state.get("previous_kitchen_site")):
 		persist_blocked = true
 		persist_error = "Saved camp layout could not be restored."
-	elif not inventory.world_state.is_empty():
+	elif has_lifecycle:
 
 
 		lifecycle._restore_actor(inventory.world_state.get("player"), int(inventory.world_state.version))
@@ -402,7 +411,7 @@ func _ready() -> void :
 			tracks.reset_actor(actor)
 	# Authored/saved placement moves both depot pads. Arm the cold-visit
 	# safeguard only after pads and the recovered actor feet are in place.
-	if not inventory.world_state.is_empty() and not persist_blocked:
+	if has_lifecycle and not persist_blocked:
 		if depot.on_upgrade_print(actor.position) or depot.on_upgrade_side(actor.position):
 			depot.pause_purchase(actor.position, depot.upgrade_mark)
 		elif depot.house.tier == 0 and depot.at_apron(actor.position):
@@ -457,6 +466,19 @@ func _ready() -> void :
 	if "--playtest-frame-trace" in OS.get_cmdline_user_args():
 		add_child(preload("res://field_playtest_trace.gd").new())
 	_apply_crowd_ranges.call_deferred()
+	if inventory.settlement.level >= 11: load("res://store/field_jobs.gd").arrive(self)
+	# Scene reloads and level transitions are not a new launch.
+	if not get_tree().has_meta("store_launch_checked"):
+		get_tree().set_meta("store_launch_checked",true)
+		if inventory.settlement.level > 5:
+			_check_launch_offer.call_deferred(field_save.revision)
+
+func _check_launch_offer(opening_revision: String) -> void:
+	# A cold reader must see the exact published checkpoint. Wait until
+	# scene setup completes, and never interrupt a transaction already begun.
+	if closing or is_queued_for_deletion() or not field_ready: return
+	if field_save.revision != opening_revision or save_scheduler.dirty or save_scheduler.busy(): return
+	load("res://store/menu.gd").at_open(self)
 
 func _notification(what: int) -> void :
 	if not field_ready or closing:
@@ -468,6 +490,9 @@ func _notification(what: int) -> void :
 		world_map.close_map.call_deferred()
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		_release_field_gestures()
+	if what == NOTIFICATION_APPLICATION_RESUMED and field_ready and inventory.settlement.level >= 11: load("res://store/field_jobs.gd").arrive(self)
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST]:
+		if field_ready and inventory.settlement.level >= 11: load("res://store/field_jobs.gd").depart(self)
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_persist_world()
 		flush_saves()
@@ -520,7 +545,7 @@ func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = 
 	if source_id.is_empty(): source_id = "pine@%d,%d" % [roundi(at.x * 1000), roundi(at.y * 1000)]
 	if height <= 0.0: height = ResourceTreeScript.height_at(hash(source_id))
 	if source_id == "survivor-work-pine":
-		tree.build(preload("res://assets/reference_forest/forester_work_pine.glb"), true, height, false)
+		tree.build(preload("res://assets/reference_forest/forester_work_pine_meshy_p2_final.glb"), true, WORK_PINE_HEIGHT, false)
 		tree.fall_reach = 3.56
 	else:
 		tree.build(scene if scene else CONIFERS[variant], true, height, false)
@@ -647,14 +672,9 @@ func selected_tool() -> String:
 	return "axe"
 
 func swirl_candidates() -> Variant:
-	# C1 gathers at the authored strike marker. Only hostiles can accept a
-	# separate orbit hit. reachable() still checks this field's registration.
-	if player_character() == 1: return get_tree().get_nodes_in_group(&"swirl_hostiles")
 	return super()
 
 func orbit_can_contact(body: Node3D) -> bool:
-	if player_character() == 1 and (body is ResourceTreeScript or body is ResourceRockScript):
-		return false
 	if roster_action.enabled(self):
 		return player_character() == 6 and body == context.field_targets.get(context.selected()) and not body is FieldEnemy
 	return character_kit.equipped == "axe"
@@ -662,7 +682,10 @@ func orbit_can_contact(body: Node3D) -> bool:
 func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
-	_step_gather_stroke(dt)
+	# Keep the approved pickaxe display while a quarry bank is in reach; the
+	# per-blade orbit itself still damages every rock and tree it sweeps.
+	character_kit.display_tool = "pickaxe" if character_kit.active and character_kit.axe_ground_pass else "axe"
+	character_kit.show_tools()
 
 func _gather_surface(body: Node3D) -> Vector3:
 	if not reachable(body): return Vector3.INF
@@ -760,12 +783,12 @@ func accept_contact(body: Node3D) -> bool:
 		var travel: Vector3 = character_kit.hit_travel if matched else Vector3.ZERO
 		var at: Vector3 = character_kit.hit_position if matched else Vector3.INF
 		character_kit.hit_geometry = null
-		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched, strength)
+		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched, strength, character_kit.active_slot >= 0)
 	elif body in rocks:
 		rock_input_sequence += 1
-		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.global_position, body.global_position - actor.global_position, character_kit.hit_geometry == surfaces[body][0], strength)
+		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.global_position, body.global_position - actor.global_position, character_kit.hit_geometry == surfaces[body][0], strength, character_kit.active_slot >= 0)
 	elif body is FieldEnemy:
-		landed = body.take_swirl_hit(character_kit.turn_id, Progress.axe_hit_damage(axes))
+		landed = body.take_swirl_hit(character_kit.turn_id, Progress.axe_hit_damage(axes), character_kit.active_slot)
 	else:
 		landed = super (body)
 	if not landed:
@@ -990,7 +1013,13 @@ func _refuse_pickup(drop: Dictionary, reason := "wall") -> void :
 func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
 	_event("defeat", at)
 	_event("meat", at)
-	if wolf.is_boss: _event("boss_defeat", at)
+	var species := wolf.pressure_type if not wolf.pressure_type.is_empty() else ("alpha_wolf" if wolf.is_boss else "wolf")
+	if inventory.campaign:
+		inventory.mission_book().discover(species)
+	if species in Inventory.Missions.catalog.elites:
+		inventory.mission_event("elite")
+	if wolf.is_boss:
+		_event("boss_defeat", at)
 	_make_drops("meat", at, HarvestYields.ALPHA_WOLF if wolf.is_boss else HarvestYields.WOLF)
 	_checkpoint_lifecycle()
 
@@ -1237,6 +1266,14 @@ func _physics_process(dt: float) -> void :
 	snow_truck.step(dt)
 	var danger: = encounters.advance(dt)
 	if reset_time > 0.0: return
+	if field_env.camp_layout_level >= 11 and not east_tower:
+		east_tower = preload("res://field_defense_tower.gd").new()
+		add_child(east_tower)
+		east_tower.setup(self)
+		var site := CampCatalog.point(CampCatalog.slot(field_env.camp_plan(), "defense.tower_east_free").xz)
+		east_tower.position = Vector3(site.x, 0, site.y)
+	if east_tower:
+		east_tower.advance(dt, field_env.camp_layout_level >= 11 and not showing_plot)
 	defense_tower.advance(dt, inventory.complete("watchtower") and not showing_plot and pending_plot_extent == 0)
 	_step_drops(dt)
 	if reveal_countdown >= 0:
@@ -1456,7 +1493,11 @@ func _capture_save() -> Dictionary:
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
 		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
 		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
+		var shop: Dictionary = inventory.world_state.get(Inventory.STORE_KEY,{})
+		var missions: Dictionary = inventory.world_state.get("missions", {})
 		inventory.world_state = lifecycle.snapshot()
+		if not shop.is_empty(): inventory.world_state[Inventory.STORE_KEY] = shop
+		if not missions.is_empty(): inventory.world_state["missions"] = missions
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
@@ -1658,7 +1699,7 @@ func _can_fund_vehicle_offer(id: String) -> bool:
 	for kind: String in bill:
 		if int(bill[kind]) <= 0: continue
 		if int(inventory.carried.get(kind, 0)) > 0: return true
-		if inventory.storage_open(kind) and int(inventory.stored[kind]) > 0: return true
+		if inventory.storage_open(kind) and int(inventory.stored.get(kind, 0)) > 0: return true
 	return false
 
 # 0.10.8 (item 3): a player pushing the stick without moving for
@@ -1852,9 +1893,11 @@ func _sync_core_pads(layout_level := 0) -> void:
 		if inventory.campaign and id not in [Progress.FIRST, Progress.SECOND]:
 			# Shelf-funded upgrades need a clear path from the storehouse.
 			preferred = CampCatalog.point(CampCatalog.data.orbit_upgrade_xz)
+		# The axe deck is 2.613 m wide. Turn its narrow edge toward the west wall.
+		var yaw := 0.0 if id in [Progress.FIRST, Progress.SECOND] else PI * .5
+		mark.set_deck_yaw(yaw)
 		var at := _campaign_payment_position(mark, preferred)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
-		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
@@ -2173,9 +2216,23 @@ func _present_paid_project(id: String, prepared := {}) -> void:
 func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepared: Dictionary) -> Node3D:
 	var row := Progress.Levels.offer_definition(id)
 	var assets: Array = row.get("station_kit", [])
+	if row.get("visible_piece", {}).get("id") == "log_stack_storehouse":
+		# The permanent storehouse represents this receipt.
+		mark.hide()
+		return depot.house
 	if assets.is_empty():
 		mark.price.hide()
 		mark.set_fill(1.0)
+		var piece_id := str(row.get("visible_piece", {}).get("id", ""))
+		if piece_id == "log_stack_storehouse":
+			# The east-wing works used to leave a stacked log pile beside the
+			# quarry drill. Wood lives in the storehouse, so the completed
+			# marker stays empty and the later tender can still tell it apart
+			# from the payment pad.
+			var bare := Node3D.new()
+			bare.name = piece_id
+			mark.add_child(bare)
+			return bare
 		return mark
 	if assets.any(func(asset): return asset != "pad_stock" and not ResourceLoader.exists(String(campaign_art[asset]))):
 		# Keep the real payment marker and receipt available while Play supplies

@@ -33,6 +33,7 @@ func setup(host: Node3D) -> void:
 	rotation.y = -.63
 	art = StagArt.instantiate()
 	add_child(art)
+	_dress_coat(art)
 	for node in art.find_children("*","Skeleton3D",true,false):
 		rig = node as Skeleton3D
 		break
@@ -158,3 +159,50 @@ func _pose(moving: bool) -> void:
 
 func _bend(bone: int, angle: float) -> void:
 	rig.set_bone_pose_rotation(bone,bone_rest_rotation[bone]*Quaternion(bone_bend_axis[bone],angle))
+
+
+# The imported stag is one unlit-looking grey albedo (roughness 1, no normal
+# map), so at the gameplay camera it washes into the snow. Give the coat a
+# real fur response: a fine procedural fur normal, matte roughness with a
+# little sheen, a soft rim for the silhouette and a slightly deeper, warmer
+# grey-brown so the animal separates from the ground.
+static var coat_materials := {}
+static var fur_normal: NoiseTexture2D
+
+static func _fur_normal() -> NoiseTexture2D:
+	if fur_normal == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 913
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		noise.frequency = 0.09
+		noise.fractal_octaves = 3
+		fur_normal = NoiseTexture2D.new()
+		fur_normal.width = 256
+		fur_normal.height = 256
+		fur_normal.seamless = true
+		fur_normal.as_normal_map = true
+		fur_normal.bump_strength = 5.0
+		fur_normal.noise = noise
+	return fur_normal
+
+static func _dress_coat(model: Node) -> void:
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh == null: continue
+		for i in part.mesh.get_surface_count():
+			var source := part.get_active_material(i) as BaseMaterial3D
+			if source == null: continue
+			if not coat_materials.has(source):
+				var coat := source.duplicate() as BaseMaterial3D
+				coat.albedo_color = source.albedo_color * Color(0.80, 0.76, 0.71)
+				coat.roughness = 0.86
+				coat.metallic = 0.0
+				coat.metallic_specular = 0.28
+				if not coat.normal_enabled:
+					coat.normal_enabled = true
+					coat.normal_texture = _fur_normal()
+					coat.normal_scale = 0.55
+				coat.rim_enabled = true
+				coat.rim = 0.38
+				coat.rim_tint = 0.45
+				coat_materials[source] = coat
+			part.set_surface_override_material(i, coat_materials[source])

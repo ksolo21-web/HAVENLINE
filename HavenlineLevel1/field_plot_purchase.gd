@@ -3,10 +3,13 @@ extends RefCounted
 ## the same camp, construction and campaign receipt as its resource bill.
 const Plots := preload("res://field_class_b_plots.gd")
 const NOT_CONNECTED := "Gems checkout is not connected yet. You can still build with resources."
+const CHECKING := "Checking the Gem price…"
+const CONFIRMING := "Confirming the Gem purchase…"
 var world
 var quote := {}
 var message := ""
 var selected_offer := ""
+var _again := Callable()
 
 func install(host) -> void:
 	world = host
@@ -40,6 +43,10 @@ func request_quote(offer_id := "") -> void:
 	if reply.get("error") == "transport_unavailable":
 		message = NOT_CONNECTED
 		return
+	if reply.get("error") == "in_flight":
+		message = CHECKING
+		_when_replied(service, func(): request_quote(selected_offer))
+		return
 	var gems: Variant = reply.get("gems")
 	var priced: bool = (gems is int or gems is float) and is_finite(float(gems)) and gems > 0 and gems == int(gems)
 	if (reply.get("status") != "ok" or reply.get("offer_id") != selected_offer
@@ -48,6 +55,19 @@ func request_quote(offer_id := "") -> void:
 		return
 	quote = {"account_id": account, "offer_id": selected_offer, "quote_id": reply.quote_id, "gems": int(reply.gems)}
 	message = "Spend %d Gems on this plot?" % quote.gems
+
+## The gateway client answers asynchronously. Re-run the same request once
+## its reply lands; the client returns the stored reply without a second POST.
+func _when_replied(service, again: Callable) -> void:
+	if not service.has_signal("reply_ready"): return
+	if service.is_connected("reply_ready", _on_reply): service.disconnect("reply_ready", _on_reply)
+	_again = again
+	service.connect("reply_ready", _on_reply, CONNECT_ONE_SHOT)
+
+func _on_reply(_action: String) -> void:
+	var again := _again
+	_again = Callable()
+	if again.is_valid(): again.call()
 
 func confirm() -> bool:
 	if quote.is_empty() or not world.settlement_loop.can_transact(): return false
@@ -61,6 +81,10 @@ func confirm() -> bool:
 	var reply: Dictionary = service.confirm_plot_gems(request)
 	if reply.get("error") == "transport_unavailable":
 		message = NOT_CONNECTED
+		return false
+	if reply.get("error") == "in_flight":
+		message = CONFIRMING
+		_when_replied(service, func(): confirm())
 		return false
 	if reply.get("status") != "ok":
 		message = "Gem purchase hasn’t been confirmed. Retry to check its status."

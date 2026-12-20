@@ -1,4 +1,4 @@
-type Principal = { id: string };
+type Principal = { id: string; linked?: boolean };
 type Call = (
   action: string,
   userId: string,
@@ -12,6 +12,9 @@ const HASH = /^[0-9a-f]{64}$/;
 const MAX_BODY = 4096;
 
 const actions = {
+  read_replica: [],
+  write_replica: ["revision", "checksum", "payload"],
+  delete_account: ["confirmation"],
   quote_plot_gems: ["offer_id"],
   confirm_plot_gems: ["offer_id", "quote_id", "gems", "idempotency_key"],
   confirm_level_complete: [
@@ -70,9 +73,15 @@ async function readJson(request: Request): Promise<unknown> {
   try {
     for (;;) {
       const chunk = await reader.read();
-      if (chunk.done) return JSON.parse(body + decoder.decode());
+      if (chunk.done) {
+        const value = JSON.parse(body + decoder.decode());
+        if (length > MAX_BODY && value?.action !== "write_replica") {
+          throw new Error("Body exceeds limit");
+        }
+        return value;
+      }
       length += chunk.value.length;
-      if (length > MAX_BODY) {
+      if (length > 2 * 1048576 + MAX_BODY) {
         await reader.cancel();
         throw new Error("Body exceeds limit");
       }
@@ -94,6 +103,27 @@ function validFields(
     keys.some((key) => !Object.hasOwn(body, key))
   ) return null;
 
+  if (action === "read_replica") return {};
+  if (action === "delete_account") {
+    return body.confirmation === "DELETE" ? {} : null;
+  }
+  if (action === "write_replica") {
+    const { revision, checksum, payload } = body;
+    if (
+      typeof revision !== "number" || !Number.isSafeInteger(revision) ||
+      revision < 0 || revision >= Number.MAX_SAFE_INTEGER ||
+      typeof checksum !== "string" || !HASH.test(checksum) ||
+      typeof payload !== "string" ||
+      new TextEncoder().encode(payload).length > 1048576
+    ) return null;
+    try {
+      const snapshot = JSON.parse(payload);
+      if (snapshot?.version !== 18 || !record(snapshot.settlement)) return null;
+    } catch {
+      return null;
+    }
+    return { revision, checksum, payload };
+  }
   if (action === "quote_plot_gems" || action === "confirm_plot_gems") {
     const offer = body.offer_id;
     if (typeof offer !== "string" || !OFFER.test(offer)) return null;
@@ -138,6 +168,7 @@ export function gateway(
   enabled: () => boolean,
   verify: (token: string) => Promise<Principal | null>,
   call: Call,
+  remove?: (id: string) => Promise<boolean>,
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     if (request.method !== "POST") return rejected("invalid_method", 405);
@@ -170,8 +201,34 @@ export function gateway(
       const action = body.action as Action;
       const fields = validFields(action, principal.id, body);
       if (!fields) return rejected("invalid_request", 400);
+      if (
+        action === "delete_account" || action === "read_replica" ||
+        action === "write_replica"
+      ) {
+        if (!principal.linked) return rejected("linked_account_required", 403);
+        if (action === "delete_account") {
+          const ready = await call(
+            "prepare_account_deletion",
+            principal.id,
+            {},
+          );
+          if (
+            !record(ready) || ready.status !== "ready" ||
+            ready.owner !== principal.id || !remove ||
+            !await remove(principal.id)
+          ) return pending(503);
+          return json({
+            status: "deleted",
+            owner: principal.id,
+            receipt: crypto.randomUUID(),
+          });
+        }
+      }
       const result = await call(action, principal.id, fields);
       if (!record(result)) return pending(503);
+      if (action === "write_replica" && result.status === "conflict") {
+        return json(result, 409);
+      }
       if (result.status === "ok") return json(result);
       if (result.status === "rejected") return json(result, 422);
       return pending(503);

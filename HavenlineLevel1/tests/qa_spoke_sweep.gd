@@ -69,15 +69,18 @@ func measure_mode(upgraded: bool) -> void:
 		var previous: int = world.contacts.size()
 		ticks(28)
 		var recorded := {}
+		var total_hits := 0
 		for impact in world.contacts.slice(previous):
 			if impact.target == body.name:
-				check(not recorded.has(impact.turn),mode+" "+kind+" once per turn")
+				total_hits += 1
+				if not upgraded:
+					check(not recorded.has(impact.turn),mode+" "+kind+" once per turn")
 				recorded[impact.turn] = true
-		check(not recorded.is_empty(),mode+" reaches inner "+kind+" geometry")
+		check(total_hits > 0,mode+" reaches inner "+kind+" geometry")
 		if kind == "wolf":
-			check(wolf.hp == wolf.max_hp() - recorded.size(),mode+" wolf loses real HP")
+			check(wolf.hp == wolf.max_hp() - total_hits,mode+" wolf loses real HP")
 		else:
-			check(body.strikes == recorded.size(),mode+" actual "+kind+" strike count")
+			check(body.strikes == total_hits,mode+" actual "+kind+" strike count")
 		if kind != "wolf":
 			ticks(85)
 			check(body.strikes == 3 and body.phase not in ["seated","rooted"],mode+" "+kind+" depletes normally from the inner sweep")

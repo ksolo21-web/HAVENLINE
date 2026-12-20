@@ -3,7 +3,7 @@ extends RefCounted
 
 signal contact_marker(action_name: StringName, at: Vector3)
 
-const MODEL_SHA256: = "7ea6e4b45e71f2f8afe305140d33ebfca3bee7394de8f50ca1ed1c47be04f492"
+const MODEL_SHA256: = "50182f3bc0eed094103433c2a76ce3508d3d6ed5632421e1fb63577df9367723"
 const GloveClearance = preload("res://field_glove_clearance.gd")
 # Matches gait_motor.IDLE_GLOVE_WIDTH: work-action glove envelope ramps from the relaxed idle width
 # to the original 0.416 m as the action window grows, so recovery into/out of idle stays continuous.
@@ -96,6 +96,9 @@ var support_motor: RefCounted
 var support_base: Dictionary = {}
 var spine: = -1
 var neck: = -1
+var chest_bone: = -1
+var clavicle_bones: Array[int] = []
+const GaitMotor = preload("res://gait_motor.gd")
 var arms: Array = []
 var original_rotations: Dictionary = {}
 var original_positions: Dictionary = {}
@@ -120,6 +123,11 @@ func bind(body: Node3D, model: Node3D, motor: RefCounted) -> bool:
 	if motor and motor.has_method("track_work_pose"): motor.track_work_pose(self)
 	spine = rig.find_bone("Spine")
 	neck = rig.find_bone("Neck")
+	chest_bone = rig.find_bone("Chest")
+	clavicle_bones.clear()
+	for side in [".L", ".R"]:
+		var clavicle: = rig.find_bone("Clavicle" + side)
+		if clavicle >= 0: clavicle_bones.append(clavicle)
 	for side in [".L", ".R"]:
 		arms.append([rig.find_bone("UpperArm" + side), rig.find_bone("Forearm" + side), rig.find_bone("Hand" + side)])
 	return mini(spine, neck) >= 0 and -1 not in arms[0] and -1 not in arms[1]
@@ -302,6 +310,14 @@ func pose(state: Dictionary, weight: = 1.0, at: = Vector3.INF, prior: = {}, fit_
 	_rotate(spine, turn * rig.get_bone_global_pose(spine).basis)
 	var glance: = Basis(axes.x, - deg_to_rad(chest.x) * window * 0.52)
 	_rotate(neck, glance * rig.get_bone_global_pose(neck).basis)
+	# Work and handoff poses keep their authored lean into the strike, but the
+	# chest never stoops or twists past the work limits. Clamp before arm IK
+	# so the gloves still reach their targets from the corrected shoulders.
+	if chest_bone >= 0:
+		if not original_rotations.has(chest_bone): original_rotations[chest_bone] = rig.get_bone_pose_rotation(chest_bone)
+		for clavicle in clavicle_bones:
+			if not original_rotations.has(clavicle): original_rotations[clavicle] = rig.get_bone_pose_rotation(clavicle)
+		GaitMotor.limit_chest_attitude(rig, actor, chest_bone, clavicle_bones, GaitMotor.WORK_CHEST_LIMITS)
 	# The relaxed Coat A Idle (re-authored Idle arm keys plus the eased rest glove envelope) is the
 	# incoming arm pose. Work-action arm IK keeps the incoming twist, so rebase the upper arm and
 	# forearm toward the #147 incoming rest by the action window: full-weight work poses then match

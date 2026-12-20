@@ -217,6 +217,9 @@ func _apply_phase(step: Dictionary) -> void:
 		clock.phase = "quiet"
 		clock.seconds_left = pressure.hold_s
 		clock.entrance = ""
+		if world.inventory.has_method("mission_event"):
+			world.inventory.mission_event("raid", {"intact":not clock.breaches_during_attack,
+				"broken": ["tower","furnace"].filter(func(site): return clock.is_down(site))})
 		clock.breaches_during_attack = false
 		world._event("raid_repelled", world.actor.position, "victory")
 		world._checkpoint_lifecycle()

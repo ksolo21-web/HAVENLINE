@@ -26,7 +26,7 @@ const LADEN_SPEED := 2.8
 const ACCELERATION := 7.2
 const BRAKING := 10.0
 const FOOT_RADIUS := .25
-const FORESTER_AXE_STANDOFF := .66
+const FORESTER_AXE_STANDOFF := 1.27  # v7 hand-keyed chop: trunk centre sits 1.27 m ahead of the rig origin at contact (bit on the right flank)
 const SUPPLIES := ["wood","stone","meat"]
 var world
 var worker_id := "forester"
@@ -204,6 +204,7 @@ func set_core_appearance(enabled: bool) -> bool:
 		actor.body_model.hide()
 	else:
 		actor.tool_pose = Callable()
+		actor.use_player_tools(false)
 		core_motion.hide()
 		core_motion.queue_free()
 		core_motion = null
@@ -1014,7 +1015,7 @@ func _defend(dt: float) -> bool:
 	var previous: PackedVector3Array = actor.blade_points()
 	defend_elapsed += dt
 	actor.pose("chop",maxf(0.0,defend_elapsed)/Human.CHOP_SECONDS)
-	if not defend_landed and defend_elapsed>=.48 and defend_elapsed<=1.14:
+	if not defend_landed and defend_elapsed>=Human.CHOP_HIT_FROM and defend_elapsed<=Human.CHOP_HIT_TO:
 		var next: PackedVector3Array = actor.blade_points()
 		for i in mini(previous.size(),next.size()):
 			if not defender.contact_segment(previous[i],next[i]): continue
@@ -1095,7 +1096,7 @@ func _advance_hunt(dt: float) -> void:
 	var previous: PackedVector3Array = actor.blade_points()
 	hunt_elapsed += dt
 	actor.pose("chop",hunt_elapsed/Human.CHOP_SECONDS)
-	if not hunt_contacted and hunt_elapsed>=.48 and hunt_elapsed<=1.14:
+	if not hunt_contacted and hunt_elapsed>=Human.CHOP_HIT_FROM and hunt_elapsed<=Human.CHOP_HIT_TO:
 		var next: PackedVector3Array = actor.blade_points()
 		for i in mini(previous.size(),next.size()):
 			var contact: Vector3 = wildlife.intersect_blade(previous[i],next[i])
@@ -1346,7 +1347,7 @@ func _step_swing(dt: float) -> void:
 	swing_time += dt
 	if core_motion or (swing_time <= Human.CHOP_SECONDS + dt and actor.mode == "chop"):
 		actor.pose("chop", swing_time/Human.CHOP_SECONDS, true)
-	if not swing_landed and swing_time>=.53 and swing_time<=1.14:
+	if not swing_landed and swing_time>=Human.CHOP_HIT_FROM and swing_time<=Human.CHOP_HIT_TO:
 		var after: PackedVector3Array = actor.blade_points()
 		var contact := _swept_contact(tree,before,after)
 		if not contact.is_empty():
@@ -1584,7 +1585,7 @@ func _face_site(site: Node3D) -> void:
 
 func _harvest_heading(site: Node3D, mining: bool) -> float:
 	var toward := site.global_position - actor.global_position
-	var offset := Human.HarvestPose.PICK_HEADING if mining else Human.HarvestPose.AXE_HEADING
+	var offset := Human.BakedSwing.PICK_HEADING if mining else Human.BakedSwing.AXE_HEADING
 	if core_motion:
 		offset = -.74 if mining else -.14
 	return atan2(toward.x, toward.z) + offset
@@ -1597,10 +1598,12 @@ func _work_face(site: Node3D, feet: Vector3, mining: bool) -> Vector3:
 	var profile: Dictionary = solver.profile(float(world.layout.actor_height),rig,actor.global_position)
 	if not is_instance_valid(core_motion):
 		# The forester carries a different shaft/grip assembly from the companion.
-		var pose = Human.HarvestPose
-		var grips: Array = pose.PICK_GRIPS if mining else pose.AXE_GRIPS
-		var tip: Vector3 = Human.WorkSwing.PICK_TIP if mining else Human.WorkSwing.AXE_EDGE
-		profile.tool_reach = minf(tip.distance_to(grips[0]),tip.distance_to(grips[1])) * (.50 if mining else .45)
+		# The baked Mixamo swing sets the reach: shoulder to blade at the contact beat.
+		var shoulder_at := maxf(Human.BakedSwing.strike_height(mining), float(profile.shoulder) - float(profile.hip) * .15)
+		var baked_reach := Vector2(Human.BakedSwing.reach(mining), shoulder_at - Human.BakedSwing.strike_height(mining)).length()
+		profile.tool_reach = maxf(baked_reach - float(profile.arm) * .90, .20)
+		# Strike where the baked blade actually lands, a chest-high bite of trunk, so the arms are extended at contact.
+		profile.strike_drop = maxf((float(profile.shoulder) - Human.BakedSwing.strike_height(mining)) / float(profile.arm), .10)
 	var toward := feet.direction_to(site.global_position).slide(Vector3.UP).normalized()
 	var hit: Dictionary = solver.solve(profile,feet,toward,{
 		"faces":world.surfaces[site][1], "bounds":geometry.get_aabb(), "transform":geometry.global_transform
@@ -1869,16 +1872,16 @@ func _step_mining(dt: float) -> void:
 		bank_swing = minf(0., bank_swing + dt)
 		actor.change_harvesting_grip(true, true, 1. + bank_swing/Human.EQUIP_SECONDS)
 		return
-	if not core_motion and bank_swing >= Human.CHOP_SECONDS and assigned_bank.phase != "seated" and bank_hit:
+	if not core_motion and bank_swing >= Human.MINE_SECONDS and assigned_bank.phase != "seated" and bank_hit:
 		bank_swing += dt
-		var progress := (bank_swing - Human.CHOP_SECONDS)/Human.STOW_SECONDS
+		var progress := (bank_swing - Human.MINE_SECONDS)/Human.STOW_SECONDS
 		actor.change_harvesting_grip(true, false, clampf(progress, 0., 1.))
 		if progress < 1.: return
 	var before: PackedVector3Array = actor.blade_points()
 	bank_swing += dt
-	if core_motion or (bank_swing <= Human.CHOP_SECONDS + dt and actor.mode == "mine"):
-		actor.pose("mine", bank_swing/Human.CHOP_SECONDS, true)
-	if not bank_hit and bank_swing>=.53 and bank_swing<=1.14 and assigned_bank.phase=="seated":
+	if core_motion or (bank_swing <= Human.MINE_SECONDS + dt and actor.mode == "mine"):
+		actor.pose("mine", bank_swing/Human.MINE_SECONDS, true)
+	if not bank_hit and bank_swing>=Human.MINE_HIT_FROM and bank_swing<=Human.MINE_HIT_TO and assigned_bank.phase=="seated":
 		var contact:=_swept_contact(assigned_bank,before,actor.blade_points())
 		if not contact.is_empty():
 			world.rock_input_sequence=maxi(world.rock_input_sequence,assigned_bank.last_sequence)+1
@@ -1892,8 +1895,8 @@ func _step_mining(dt: float) -> void:
 				if assigned_bank.phase=="mined":
 					previous_bank=String(assigned_bank.get_meta("field_source_id"))
 					world.lifecycle.finish_harvest(assigned_bank)
-	if bank_swing < Human.CHOP_SECONDS: return
-	if not core_motion and bank_swing < Human.CHOP_SECONDS + Human.STOW_SECONDS and assigned_bank.phase != "seated" and bank_hit:
+	if bank_swing < Human.MINE_SECONDS: return
+	if not core_motion and bank_swing < Human.MINE_SECONDS + Human.STOW_SECONDS and assigned_bank.phase != "seated" and bank_hit:
 		return
 	actor.work_strike_point=Vector3.INF
 	if assigned_bank.phase!="seated":

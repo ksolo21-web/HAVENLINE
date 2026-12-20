@@ -1,6 +1,10 @@
 extends Control
 
 
+const Account = preload("res://account/account_session.gd")
+const Replica = preload("res://account/account_replica.gd")
+var account_notice := ""
+var replica
 const P = preload("res://field_progression.gd")
 const Crew = preload("res://field_crew.gd")
 const Aurora = preload("res://field_aurora.gd")
@@ -226,6 +230,9 @@ func _plot_options(list: Array) -> void:
 		list.append(_entry(label + "  ·  " + world.CampCatalog.LOCKED_COPY, "plot_gems:" + str(plot.offer_id)))
 
 
+static func counted_goods(amount: int, one: String, many: String) -> String:
+	return "%d %s" % [amount, one if amount == 1 else many]
+
 func _raw_balance_lines(book, balances: Dictionary, width: = INF) -> PackedStringArray:
 	var lines: = PackedStringArray()
 	var counts: = PackedStringArray()
@@ -254,8 +261,12 @@ func refresh() -> void :
 			var available_width: = minf(465.0, hud._safe_rect().size.x - 8.0) - 40.0
 			var lines: = _raw_balance_lines(book, world.carry.carried_raw(), available_width)
 			var hand: Dictionary = book.hand_goods()
-			lines.append("%d planks   ·   %d blocks" % [hand.planks, hand.blocks])
-			lines.append("%d cooked meat   ·   $%d" % [hand.meal, hand.money])
+			lines.append("%s   ·   %s" % [counted_goods(hand.planks, "plank", "planks"), counted_goods(hand.blocks, "block", "blocks")])
+			# No currency symbol. A zero balance is omitted so the sheet never reads as a store price.
+			var meal_line := "%d cooked meat" % hand.meal
+			if int(hand.money) != 0:
+				meal_line += "   ·   %d marks" % int(hand.money)
+			lines.append(meal_line)
 			lines.append("Axe damage %d" % P.axe_hit_damage(book.equipped_axes()))
 			var truck: Dictionary = world.snow_truck.visible_cargo()
 			if not truck.is_empty():
@@ -265,6 +276,8 @@ func refresh() -> void :
 			if compass and compass.can_offer_cargo_choice(): lines.append(compass.CARGO_CHOICE)
 			description = "\n".join(lines)
 			list.append(_entry("Storage details", "storage_details"))
+			list.append(_entry("Store", "store"))
+			list.append(_entry("Missions", "Missions"))
 		"Accessibility":
 			title.text = "Accessibility"
 			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
@@ -276,6 +289,19 @@ func refresh() -> void :
 			list.append(_entry("Joystick side  ·  " + ("Right" if world.access.values.right_stick else "Left"), "access:right_stick"))
 			list.append(_entry("Appearance  ·  " + world.access.appearance, "appearance"))
 			list.append(_entry("Replay tips", "tutorial_replay"))
+			if Account.shared().config.can_link(): list.append(_entry("Account", "account"))
+		"Account":
+			title.text = "Account"
+			var account = Account.shared()
+			description = account_notice
+			if description.is_empty() and _cloud_choice_pending(account):
+				description = "Cloud progress found. Restore it, or keep this device."
+			list.append_array(_account_entries(account))
+		"Delete account":
+			title.text = "Delete online account?"
+			description = "Permanently delete the online account and cloud progress. Local progress stays on this device."
+			list.append(_entry("Cancel", "account"))
+			list.append(_entry("Delete permanently", "account_confirm"))
 		"Tutorial skip":
 			title.text = "Skip tutorial?"
 			description = "You can replay tips in Accessibility."
@@ -475,7 +501,88 @@ func refresh() -> void :
 			row.focus_neighbor_bottom = row.focus_next
 		focus_row.grab_focus()
 
+func _account_entries(account) -> Array:
+	var rows: Array = []
+	if account.state() == "linked_google":
+		if account.replica_adapter != null:
+			if _cloud_choice_pending(account):
+				rows.append(_entry("Restore cloud progress", "account_restore_cloud"))
+				rows.append(_entry("Keep this device", "account_keep_device"))
+			else:
+				rows.append(_entry("Sync progress", "account_sync"))
+		rows.append(_entry("Sign out", "account_out"))
+		rows.append(_entry("Delete online account", "account_delete"))
+	elif account.signed_out:
+		rows.append(_entry("Play as guest", "account_guest"))
+	else:
+		rows.append(_entry("Link Google", "account_link"))
+	rows.append(_entry("Back", "accessibility"))
+	return rows
+
+func _replica():
+	var account = Account.shared()
+	if not replica and account.replica_adapter != null:
+		replica = Replica.new(account, account.replica_adapter)
+	return replica
+
+## A cloud copy was staged and the player has not chosen yet.
+func _cloud_choice_pending(account) -> bool:
+	return account.state() == "linked_google" and _replica() != null and _replica().pending_choice(account.user_id()) > 0
+
+func _sync_progress() -> void:
+	var account = Account.shared()
+	if account.replica_adapter == null or account.state() != "linked_google": return
+	_replica().sync(world.inventory, _account_reply)
+
+func _resolve_cloud(choice: String) -> void:
+	var account = Account.shared()
+	if account.state() != "linked_google" or _replica() == null: return
+	_replica().resolve(world.inventory, choice, _apply_cloud_state, _account_reply)
+
+## Writes the verified cloud state through the normal save and migration path
+## and reloads the camp from it. The running scene holds the old state, so its
+## autosave is switched off first.
+func _apply_cloud_state(state: Dictionary) -> bool:
+	if not world.persist_requested or world.persist_blocked: return false
+	if world.has_method("flush_saves"): world.flush_saves()
+	if not Replica.commit_to_save(world.field_save, world.inventory.configured_costs, state): return false
+	world.persist_requested = false
+	var tree = world.get_tree()
+	if tree != null and tree.current_scene != null: tree.reload_current_scene.call_deferred()
+	return true
+
+func _account_reply(reply: Dictionary) -> void:
+	account_notice = {"deleted":"Online account and cloud progress deleted.", "deleted_cleanup_failed":"Account deleted. Clear app data to remove stored credentials.", "synced":"Progress synced.", "conflict":"Cloud and this device differ. Choose which to keep.", "restore_ready":"Cloud progress found. Choose which to keep.", "restored":"Cloud progress restored.", "kept_device":"Keeping this device. Next sync replaces the cloud copy.", "stale_remote":"Cloud progress changed. Sync again to choose.", "invalid_staged":"Cloud copy could not be verified. Sync again.", "restore_failed":"Could not restore. Local progress is unchanged.", "signed_out":"Signed out on this device.", "linked":"Google linked.", "opened":"Finish in your browser.", "requested":"Deletion request received.", "ready":"Guest session ready.", "unsupported":"Deletion requests are unavailable. No request was sent."}.get(reply.result, "Could not finish. Local progress is unchanged.")
+	if tab == "Account": refresh()
+	if reply.result == "linked": _sync_progress()
+
 func choose(id: String) -> void :
+	if id == "store":
+		dismiss(false)
+		load("res://store/menu.gd").open_store(world)
+		return
+	if id == "Missions":
+		dismiss(false)
+		preload("res://mission_panel.gd").new().open(self, world.inventory)
+		return
+	if id == "account" or id.begins_with("account_"):
+		var account = Account.shared()
+		if not account.config.can_link(): return
+		if not account.flow_finished.is_connected(_account_reply): account.flow_finished.connect(_account_reply)
+		match id:
+			"account": toggle("Account")
+			"account_link": account.begin_link_google(_account_reply)
+			"account_sync": _sync_progress()
+			"account_restore_cloud": _resolve_cloud(Replica.CLOUD)
+			"account_keep_device": _resolve_cloud(Replica.KEEP_DEVICE)
+			"account_guest": account.resume_guest(_account_reply)
+			"account_out": _account_reply(account.sign_out())
+			"account_delete": toggle("Delete account")
+			"account_confirm":
+				if tab != "Delete account": return
+				toggle("Account")
+				account.request_deletion(true, _account_reply)
+		return
 	if id.begins_with("plot_gems:"):
 		world.plot_purchase.request_quote(id.get_slice(":", 1))
 		toggle("Gems")

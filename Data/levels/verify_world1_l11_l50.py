@@ -22,7 +22,7 @@ from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CONTRACT_SHA256 = "700288e02ff315eed817f89a7e10931a110dcb08885e8cfce7fb776f2f055d1b"
+CONTRACT_SHA256 = "ed02ed1315a0a0059ee90727085077b8398a495bb8375a32eb38900620c90f23"
 KINDS = "wood stone meat planks blocks coal fuel slate metal steel frame rubber".split()
 RAW_FACTOR = dict.fromkeys(KINDS, 1) | {"steel": 3, "frame": 6}
 NAMED = {12: ("orbit_upgrade_9", {"stone": 18, "meat": 8}),

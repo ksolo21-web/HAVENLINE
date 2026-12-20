@@ -69,6 +69,13 @@ static func _bake(node:Node,outer:Transform3D,combined:ArrayMesh,entry:Dictionar
 				mat.set_shader_parameter("tint",original.albedo_color)
 				mat.set_shader_parameter("metalness",original.metallic)
 				mat.set_shader_parameter("roughness",original.roughness)
+				var orm:Texture2D=original.roughness_texture if original.roughness_texture else original.metallic_texture
+				if orm:
+					mat.set_shader_parameter("orm_map",orm)
+					mat.set_shader_parameter("has_orm_map",true)
+				if original.normal_enabled and original.normal_texture:
+					mat.set_shader_parameter("normal_map",original.normal_texture)
+					mat.set_shader_parameter("has_normal_map",true)
 			mat.set_shader_parameter("socket_width",Gauge.SOCKET)
 			mat.set_shader_parameter("width_step",Gauge.WIDTH_STEP)
 			mat.set_shader_parameter("foot_piece",support)
@@ -159,7 +166,7 @@ func place_span(a:Vector3,b:Vector3,clear_pier:Callable) -> bool:
 	var nominal:float=float(specs[family].end[2])*WIDTH/float(specs[family].width)
 	# Freight coming out of the paid cooker changes height over a shortened
 	# adapter. The socket width and its roller contact height stay fixed.
-	var minimum_run:=maxf(.46,nominal*.28) if family=="incline" else maxf(.37,nominal*.43)
+	var minimum_run:=maxf(.32,nominal*.25)
 	if length<minimum_run:return false
 	var modules:=maxi(1,roundi(length/nominal))
 	var forward:=_dir(delta/length)

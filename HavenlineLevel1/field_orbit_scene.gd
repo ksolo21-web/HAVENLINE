@@ -231,14 +231,21 @@ func swirl_candidates() -> Variant:
 
 func _resolve_swirl_contacts() -> void:
 	for body: Node3D in swirl_candidates():
-		if character_kit.hit_this_turn.has(body) or not reachable(body):
-			continue
-		if not orbit_can_contact(body):
+		if not reachable(body) or not orbit_can_contact(body):
 			continue
 		var part: MeshInstance3D = surfaces[body][0]
 		var mesh: TriangleMesh = surfaces[body][1]
-		var bank_pass: bool = body is ResourceRockScript and (character_kit.axe_ground_pass or character_kit.equipped == "pickaxe")
-		if character_kit.crosses_surface(part, mesh, bank_pass) and accept_contact(body):
-			character_kit.hit_this_turn[body] = true
-			_record_swirl_contact(body)
-		character_kit.hit_geometry = null
+		var bank_pass: bool = body is ResourceRockScript
+		for i in character_kit.count:
+			if not reachable(body):
+				break
+			if not character_kit.slot_can_hit(i, body):
+				continue
+			if character_kit.crosses_surface_slot(i, part, mesh, bank_pass, true):
+				character_kit.active_slot = i
+				var accepted := accept_contact(body)
+				character_kit.active_slot = -1
+				if accepted:
+					character_kit.mark_slot_hit(i, body)
+					_record_swirl_contact(body)
+			character_kit.hit_geometry = null

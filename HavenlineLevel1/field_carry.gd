@@ -87,6 +87,7 @@ var visit_started: = 0.0
 var scheduled: Array[Dictionary] = []
 var next_piece: = 0
 var release_group: = 1
+var payment_release_window := 0.0
 var worksite_demand: Callable
 var worksite_land: Callable
 var _landing_at_worksite: = {}
@@ -373,18 +374,28 @@ func _take_flight(kind: String) -> Node3D:
 		return spare.pop_back() as Node3D
 	return _piece(kind)
 
+func _payment_at_capacity(kind: String) -> bool:
+	if kind == "rubber": return false
+	var active := 0
+	for flight in flights:
+		if flight.kind != kind: continue
+		active += 1
+		if active == PICKUP_PIECES_PER_KIND: return true
+	return false
+
 func _release_flight(kind: String, unit: Node3D) -> void :
-	unit.hide()
 	if not spare_flights.has(kind):
 		spare_flights[kind] = []
 	var spare: Array = spare_flights[kind]
-	if spare.size() < PICKUP_PIECES_PER_KIND:
-		if unit.get_parent() == null:
-			add_child(unit)
-		spare.append(unit)
-	else:
-		# 0.10.8: overflow returns to the shared FieldArt pool.
-		FieldArt.give(unit)
+	if spare.size() >= PICKUP_PIECES_PER_KIND:
+		# These are visual-only models. Release them when their flight ends so
+		# a bulk delivery cannot leave a second cleanup batch for the tree.
+		unit.free()
+		return
+	unit.hide()
+	if unit.get_parent() == null:
+		add_child(unit)
+	spare.append(unit)
 
 func _piece(kind: String) -> Node3D:
 	var node: Node3D = factory.call(kind, float(FieldArt.WIDTHS[kind]))
@@ -588,7 +599,7 @@ func contribute(id: String) -> bool:
 		return false
 	var needs: = inventory.remaining(id)
 	for kind: String in Inventory.PAYMENT_KINDS + inventory.Settlement.HAND_PRODUCTS.keys():
-		if needs.get(kind, 0) <= _outstanding(kind, id, false):
+		if needs.get(kind, 0) <= _outstanding(kind, id, false) or _payment_at_capacity(kind):
 			continue
 		for origin: String in [HAND, STOCK]:
 			if origin == STOCK and not _can_send_from_shelf(kind):
@@ -676,7 +687,8 @@ func _start(unit: Node3D, kind: String, source: String, dest: String, start: Vec
 	unit.global_rotation.y = start_yaw
 	unit.show()
 	flight_sequence += 1
-	flights.append({"sequence": flight_sequence, "units": amount, "mesh": unit, "kind": kind, "from": source, "to": dest, "start": start, "index": index, "t": 0.0, "duration": duration, "start_yaw": start_yaw})
+	var arc: = 0.2 if dest == HAND else 0.4
+	flights.append({"sequence": flight_sequence, "units": amount, "mesh": unit, "kind": kind, "from": source, "to": dest, "start": start, "index": index, "resolved_index": index, "t": 0.0, "prev_t": 0.0, "duration": duration, "start_yaw": start_yaw, "sim_pos": start, "arc": arc})
 	if refresh: sync(true)
 
 func cancel_transfers() -> void :
@@ -686,6 +698,25 @@ func cancel_transfers() -> void :
 	flights.clear()
 	cooldown = 0
 	sync()
+
+static func _ease_flight(t: float) -> float:
+	return smoothstep(0.0, 1.0, t)
+
+func _process(_delta: float) -> void :
+	if flights.is_empty(): return
+	var frac: = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	for flight in flights:
+		var unit: Node3D = flight.mesh
+		if not is_instance_valid(unit) or not unit.visible: continue
+		var prev_t: = float(flight.get("prev_t", flight.t))
+		var cur_t: = float(flight.t)
+		var vis_t: = clampf(lerpf(prev_t, cur_t, frac), 0.0, 1.0)
+		var eased: = _ease_flight(vis_t)
+		var index: int = int(flight.get("resolved_index", flight.index))
+		var dest: Vector3 = flight["landing_override"] if flight.has("landing_override") else _place(flight.to, flight.kind, index)
+		var arc: = float(flight.get("arc", 0.2 if flight.to == HAND else 0.4))
+		unit.global_position = (flight.start as Vector3).lerp(dest, eased) + Vector3.UP * (4.0 * vis_t * (1.0 - vis_t) * arc)
+		unit.global_rotation.y = lerp_angle(float(flight.start_yaw), _heading(flight.to, flight.kind, index), eased)
 
 func _physics_process(delta: float) -> void :
 	advance(delta)
@@ -709,8 +740,10 @@ func advance(delta: float) -> void :
 	for flight in flights.duplicate():
 		if not flights.has(flight):
 			continue
+		flight["prev_t"] = float(flight.t)
 		flight.t = minf(1.0, float(flight.t) + delta / float(flight.duration))
 		var t: = float(flight.t)
+		var eased: = _ease_flight(t)
 		var index: int = flight.index
 		if flight.to == HAND:
 
@@ -725,11 +758,14 @@ func advance(delta: float) -> void :
 			else:
 				index = next_pickup_slot[flight.kind]
 			next_pickup_slot[flight.kind] = index + int(flight.units)
+		flight["resolved_index"] = index
 		var dest: Vector3 = flight["landing_override"] if flight.has("landing_override") else _place(flight.to,flight.kind,index)
 		var arc: = 0.2 if flight.to == HAND else 0.4
+		flight["arc"] = arc
 		var unit: Node3D = flight.mesh
-		var next: = (flight.start as Vector3).lerp(dest, t) + Vector3.UP * (4.0 * t * (1.0 - t) * arc)
-		if not _clear_segment(unit.global_position, next, flight.kind):
+		var prev_sim: Vector3 = flight.get("sim_pos", unit.global_position)
+		var next: = (flight.start as Vector3).lerp(dest, eased) + Vector3.UP * (4.0 * t * (1.0 - t) * arc)
+		if not _clear_segment(prev_sim, next, flight.kind):
 
 
 			next_pickup_slot.clear()
@@ -737,8 +773,9 @@ func advance(delta: float) -> void :
 			_release_flight(flight.kind, unit)
 			sync(true)
 			continue
+		flight["sim_pos"] = next
 		unit.global_position = next
-		unit.global_rotation.y = lerp_angle(flight.start_yaw, _heading(flight.to, flight.kind, index), t)
+		unit.global_rotation.y = lerp_angle(flight.start_yaw, _heading(flight.to, flight.kind, index), eased)
 		if t >= 1.0:
 
 			next_pickup_slot.clear()
@@ -821,12 +858,12 @@ func visit(dest: String) -> void :
 	if next_piece >= scheduled.size():
 		_plan_visit(dest)
 	var interval: = _release_interval(dest)
+	var payment := dest != STOCK and not dest.begins_with("work:")
 	while next_piece < scheduled.size():
 		if _departure_room() <= 0: break
 		var wave: = floori(float(next_piece) / release_group)
 		if clock - visit_started + 1e-05 < wave * interval: break
 		var row: = scheduled[next_piece]
-		next_piece += 1
 		var qty: = mini(int(row.units), _available(row.kind, row.source))
 		if dest == STOCK:
 			qty = mini(qty, _available(row.kind, HAND) - int(storage_protected.get(row.kind, 0)))
@@ -834,6 +871,8 @@ func visit(dest: String) -> void :
 			qty = mini(qty, int(worksite_demand.call(dest.trim_prefix("work:"), row.kind)) - _outstanding(row.kind, dest, false))
 		elif dest != STOCK:
 			qty = mini(qty, int(inventory.remaining(dest).get(row.kind, 0)) - _outstanding(row.kind, dest, false)) if inventory.offer_open(dest) else 0
+		if payment and qty > 0 and _payment_at_capacity(row.kind): break
+		next_piece += 1
 		if qty <= 0: continue
 		var index: = int(inventory.stored[row.kind]) + _outstanding(row.kind, STOCK, false) if dest == STOCK else 0
 		_send(row.kind, row.source, dest, index, qty)
@@ -844,6 +883,8 @@ func _last_release_wave() -> int:
 func _release_interval(dest: String) -> float:
 	if dest in ["work:wood", "work:stone", "work:meat"]:
 		return HOPPER_SPACING
+	if payment_release_window > 0.0:
+		return payment_release_window / maxi(1, _last_release_wave())
 	var window: = RELEASE_WINDOW if dest == STOCK else PLOT_RELEASE
 	var interval: = window / maxi(1, _last_release_wave())
 	return minf(0.1, interval) if release_group == 1 else interval
@@ -866,6 +907,7 @@ func _plan_visit(dest: String) -> void :
 	scheduled.clear()
 	next_piece = 0
 	release_group = 1
+	payment_release_window = 0.0
 	visit_started = clock
 	var rows: Array[Dictionary] = []
 	var total: = 0
@@ -885,12 +927,19 @@ func _plan_visit(dest: String) -> void :
 		else:
 			due = maxi(0, int(needs.get(kind, 0)) - _outstanding(kind, dest, false))
 		var from_hand: = mini(available, due)
-		if from_hand > 0: rows.append({"kind": kind, "source": HAND, "units": from_hand})
-		total += from_hand
-		if work or dest == STOCK or not _can_send_from_shelf(kind): continue
-		var from_shelf: = mini(due - from_hand, _available(kind, STOCK))
-		if from_shelf > 0: rows.append({"kind": kind, "source": STOCK, "units": from_shelf})
-		total += from_shelf
+		var from_shelf := 0
+		var shelf_funded := (not work and dest != STOCK) or dest == "work:survivor_plot"
+		if shelf_funded and _can_send_from_shelf(kind):
+			from_shelf = mini(due - from_hand, _available(kind, STOCK))
+		var hand_pieces := from_hand
+		var shelf_pieces := from_shelf
+		if shelf_funded and kind != "rubber" and (dest != "work:survivor_plot" or from_shelf > 0):
+			# Keep pack and shelf debits separate and fit their models in the reusable pool.
+			hand_pieces = mini(from_hand, PICKUP_PIECES_PER_KIND - mini(from_shelf, 1))
+			shelf_pieces = mini(from_shelf, PICKUP_PIECES_PER_KIND - hand_pieces)
+		if from_hand > 0: rows.append({"kind": kind, "source": HAND, "units": from_hand, "pieces": hand_pieces})
+		if from_shelf > 0: rows.append({"kind": kind, "source": STOCK, "units": from_shelf, "pieces": shelf_pieces})
+		total += from_hand + from_shelf
 	if total == 0: return
 
 
@@ -906,8 +955,12 @@ func _plan_visit(dest: String) -> void :
 	var remaining: = total
 	while remaining > 0:
 		for row in rows:
-			var amount: = mini(row.units, group)
-			if amount == 0: continue
+			if row.units == 0: continue
+			var amount := mini(row.units, maxi(group, ceili(float(row.units) / int(row.pieces))))
 			scheduled.append({"kind": row.kind, "source": row.source, "units": amount})
 			row.units -= amount
+			row.pieces -= 1
 			remaining -= amount
+	if not work and dest != STOCK and scheduled.size() < total:
+		# Preserve the original first release and total stream window for grouped payments.
+		payment_release_window = minf(PLOT_RELEASE, 0.1 * (total - 1))

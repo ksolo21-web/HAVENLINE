@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 from grant_export import check_presets, release_preset
+import oauth_android
 
 import shlex
 import zipfile
@@ -97,6 +98,9 @@ exec "$build/gradlew.original" "$@"
     preset = release_preset(preset)
     preset = preset.replace("package/signed=true", "package/signed=false", 1)
     (project / "export_presets.cfg").write_text(preset)
+    # Opt-in: only a supplied HAVENLINE_REDIRECT_URI adds internet, the
+    # callback alias and the auth bridges. Otherwise the export is unchanged.
+    oauth_android.configure(project, build, project / "export_presets.cfg")
     check_presets([project / "export_presets.cfg"])
     setting = Path(os.environ["XDG_CONFIG_HOME"]) / "godot/editor_settings-4.7.tres"
     setting.parent.mkdir(parents=True, exist_ok=True)

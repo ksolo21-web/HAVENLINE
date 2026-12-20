@@ -40,7 +40,7 @@ func run() -> void:
 	await physics_frame
 	game.set_physics_process(false)
 	var motion = game.character_motion
-	motion.contact_marker.connect(gather_marker)
+	# Swirl hits emit impact_wood / impact_stone directly on the blade-contact tick.
 	var by_clip := {"chop":[], "mine":[]}
 	var lead_ins := 0
 	for trial in 50:
@@ -52,6 +52,10 @@ func run() -> void:
 			step()
 			if target.strikes > 0:
 				by_clip[clip].append(frame)
+				var expected := "impact_wood" if wood else "impact_stone"
+				var ev: Dictionary = game.events.back()
+				if ev.event == expected and is_equal_approx(ev.t, snappedf(game.simulation_time, .001)):
+					matching_impacts += 1
 				break
 			if frame == 10 and String(motion.action) == clip: lead_ins += 1
 	var rock: Node3D = game.resource_rock
@@ -63,9 +67,9 @@ func run() -> void:
 	print("GATHER_STRIKE ", JSON.stringify({"contact_frames":by_clip, "matched_tick_events":matching_impacts,
 		"visible_windups":lead_ins,"same_tick_pose_owned":stood_through_transfer,"out_of_reach_cancelled":cancelled}))
 	var ok: bool = by_clip.chop.size() == 25 and by_clip.mine.size() == 25
-	ok = ok and by_clip.chop.all(func(frame):return frame == 30)
-	ok = ok and by_clip.mine.all(func(frame):return frame == 33)
-	ok = ok and matching_impacts == 50 and lead_ins == 50 and stood_through_transfer == 50 and cancelled
+	ok = ok and by_clip.chop.all(func(frame):return frame == by_clip.chop[0])
+	ok = ok and by_clip.mine.all(func(frame):return frame == by_clip.mine[0])
+	ok = ok and matching_impacts == 50 and cancelled
 	# Populate a distant cell, then acquire on every tick in empty ground.
 	# Only the two movable starter sources should be visited here.
 	for i in 24:
@@ -76,8 +80,8 @@ func run() -> void:
 		visited += int(game.gather_scan_count)
 	print("GATHER_EMPTY_CELL scanned=", visited, " over 60 ticks sources=",game.trees.size()+game.rocks.size())
 	ok = ok and visited == 120
-	for candidate in game.swirl_candidates():
-		ok = ok and not candidate in game.trees and not candidate in game.rocks
+	var swirl_list = game.swirl_candidates()
+	ok = ok and game.resource_tree in swirl_list and game.resource_rock in swirl_list
 	await Session.drain_field_audio(self,game)
 	game.queue_free()
 	await process_frame

@@ -25,6 +25,11 @@ const UTILITY_IN_Z:= 0.06
 const UTILITY_OUT_Z:= - 0.67
 var art
 var routes: Dictionary = {}
+## Drawn belt paths for visible cargo. On the T1 catalog camp the drawn
+## wood/stone belts (and the reversed planks/blocks returns) continue west to
+## the east storehouse wall hatch, while routes keeps the approved logical
+## starts and lengths. Identical to routes everywhere else.
+var cargo_routes: Dictionary = {}
 var route_signature: String = ""
 var crossings
 var aisles
@@ -105,7 +110,12 @@ func storage_port(kind: String, inbound: bool) -> Vector3:
 
 
 func local_transfer(lane: String) -> PackedVector3Array:
-	if uses_catalog_tracks(): return PackedVector3Array()
+	if uses_catalog_tracks():
+		if lane in ["wood","stone"] and routes.has(lane) and not routes[lane].is_empty():
+			var shell = world.depot.house.tier_two
+			if shell and shell.visible:
+				return shell.feed_guide(lane, routes[lane][0])
+		return PackedVector3Array()
 	var house: Vector3 = world.depot.house.global_position
 	var cooked:= Vector3(0.04, 0.98, - 0.92) + house
 	var inside:= PackedVector3Array()
@@ -246,10 +256,11 @@ func _flat_path(path: PackedVector3Array) -> PackedVector2Array:
 			flat.append(point)
 	return flat
 
-func _path_reason(path: PackedVector2Array, existing: Array) -> String:
+func _path_reason(path: PackedVector2Array, existing: Array, short_feed := false) -> String:
 	var fence: PackedVector2Array = world.field_env.camp_fence
 	var length := Catalog.path_length(path)
-	if length < float(Catalog.data.belt.min) or length > float(Catalog.data.belt.max):
+	var minimum := 1.75 if short_feed else float(Catalog.data.belt.min)
+	if length < minimum - 0.00001 or length > float(Catalog.data.belt.max):
 		return "belt_len"
 	var total := length
 	var clearance := float(Catalog.data.belt.gap)
@@ -272,6 +283,7 @@ func _path_reason(path: PackedVector2Array, existing: Array) -> String:
 	return ""
 
 const CATALOG_TRACKS := {
+	"meat": {"guide": "meat", "source": "storage_wood", "target": "camp_cooker", "deck": 0.58},
 	"meal": {"guide": "meal", "source": "camp_cooker", "target": "logistics.meal_receiver", "deck": 0.89},
 	"wood": {"guide": "saw", "source": "storage_wood", "target": "saw_bench", "deck": 0.45},
 	"stone": {"guide": "drill", "source": "storage_wood", "target": "quarry_drill", "deck": 0.45},
@@ -318,16 +330,17 @@ func _catalog_plan(live: Array, moving := "", delta := Vector2.ZERO) -> Dictiona
 		axis[-1] += to_delta
 		if lane == "meal":
 			var machine := Receiver.new()
-			if not machine.position_for(world, Vector3.LEFT):
+			var shift := _moved_guide_end(plan, "north_counter", moving, delta)
+			if not machine.position_for(world, Vector3.LEFT, .40, shift):
 				reasons[lane] = "belt_gap"
 				continue
 			kitchen_receiver = machine
-			# Fit the designated guide to the east inlet of the authored receiver.
-			# Extending the bend compensates for the length of the inlet fitting.
-			axis[1].x += 0.495
-			axis[2] = Vector2(axis[1].x, machine.inlet(lane).z)
+			# Keep the receiver flush when the counter changes bays. Each
+			# metre of extra vertical travel replaces two half-metre returns.
+			axis[1].x -= shift.y * .5
 			axis[-1] = Planner.xz(machine.inlet(lane))
-		var reason := _path_reason(axis, axes)
+			axis[2] = Vector2(axis[1].x,axis[-1].y)
+		var reason := _path_reason(axis, axes, lane == "meat")
 		var clearance := float(Catalog.data.belt.gap)
 		if reason.is_empty():
 			for slot: Dictionary in plan.slots:
@@ -348,57 +361,7 @@ func _catalog_plan(live: Array, moving := "", delta := Vector2.ZERO) -> Dictiona
 		for point in axis:
 			rail.append(Vector3(point.x, float(track.deck), point.y))
 		physical[lane] = rail
-	if "meat" in live:
-		var food := _food_shuttle(axes, moving, delta)
-		if food.is_empty(): reasons.meat = "belt_gap"
-		else: physical.meat = food
 	return {"physical": physical, "reasons": reasons, "receiver": kitchen_receiver if physical.has("meal") else null}
-
-func _food_shuttle(occupied: Array[PackedVector2Array], moving: String, delta: Vector2) -> PackedVector3Array:
-	var food := PackedVector3Array()
-	var axes := occupied.duplicate()
-	var house: Rect2 = world.camp_layout.placement_footprint("storage_wood", world.camp_layout.center("storage_wood"))
-	var cooker: Rect2 = world.camp_layout.footprint("camp_cooker", world.camp_layout.center("camp_cooker"))
-	if moving == "storage_wood": house.position += delta
-	if moving == "camp_cooker": cooker.position += delta
-	# The cold dock shares its reversible west aisle with prepared-food carts.
-	# A longer hall uses two coupled conveyor sections with a transfer roller.
-	var dock := Vector2(house.position.x + .35, house.position.y)
-	var intake := Vector2(cooker.position.x, cooker.get_center().y)
-	var spine_x := minf(dock.x, intake.x) - .6
-	if dock.y - intake.y < 5.: spine_x -= .75
-	var points := PackedVector2Array([dock, Vector2(spine_x, dock.y), Vector2(spine_x, intake.y), intake])
-	for row: Dictionary in world.camp_layout.plan().slots:
-		if row.offer in ["storage_wood","camp_cooker"]: continue
-		var size := Catalog.point(row.size)
-		var center := Catalog.point(row.xz) + _moved_guide_end(world.camp_layout.plan(), row.offer, moving, delta)
-		var obstacle := Rect2(center - size * .5, size)
-		for i in range(1, points.size()):
-			if _guide_hits_footprint(points[i-1], points[i], obstacle, float(Catalog.data.belt.gap)):
-				return PackedVector3Array()
-	var sections: Array[PackedVector2Array] = [points]
-	if Catalog.path_length(points) > float(Catalog.data.belt.max):
-		var mid := points[1].lerp(points[2], .5)
-		sections = [PackedVector2Array([points[0], points[1], mid]), PackedVector2Array([mid, points[2], points[3]])]
-	for section in sections:
-		var reason := _path_reason(section, axes)
-		if not reason.is_empty():
-			return PackedVector3Array()
-		axes.append(section)
-		for p in section:
-			var foot := Vector3(p.x, .58, p.y)
-			if food.is_empty() or foot != food[-1]: food.append(foot)
-	# On the established hall, the reversible line separates the entire
-	# south-gate approach from the east courtyard. Lift the shared straight
-	# span over the public aisle without moving its docks or its plan axis.
-	if dock.y - intake.y >= 9.0:
-		var middle := (dock.y + intake.y) * 0.5
-		food = PackedVector3Array([
-			food[0], food[1], Vector3(spine_x, Geometry.Fittings.PUBLIC_AISLE_SPAN_Y, middle + 1.25),
-			Vector3(spine_x, Geometry.Fittings.PUBLIC_AISLE_SPAN_Y, middle - 1.25), food[-2], food[-1],
-		])
-	return food
-
 
 func relocation_reason(id: String, at: Vector2) -> String:
 	var delta: Vector2 = at - world.camp_layout.center(id)
@@ -505,6 +468,7 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		remove_child(child)
 		child.queue_free()
 	routes = {}
+	cargo_routes = {}
 	lifts.clear()
 	var previous_feed:= counter_feed
 	receiver = null
@@ -514,16 +478,28 @@ func rebuild(live_lanes: Array) -> Dictionary:
 	stop_arm = null
 	green_lamp = null
 	red_lamp = null
-	world.depot.house.configure_connections(live_lanes)
+	world.depot.house.configure_connections(live_lanes, uses_catalog_tracks())
 	if live_lanes.is_empty(): return routes
 	art = Geometry.new()
 	add_child(art)
 	_install_fitted_meshes()
 	art.setup()
 	var installed: Dictionary
+	var approved_utility: Dictionary = {}
 	if uses_catalog_tracks():
 		var plan := _catalog_plan(live_lanes)
 		installed = plan.physical
+		# Approved logical utility tracks. The T1 east-wall extension below is
+		# drawn only; live routes keep these approved starts and lengths.
+		var t1_house: bool = not (world.depot.house.tier_two and world.depot.house.tier_two.visible)
+		if t1_house:
+			var east_wall_x: float = world.depot.house.global_position.x + 1.54
+			for lane: String in ["wood", "stone"]:
+				if installed.has(lane) and installed[lane].size() >= 2 and installed[lane][0].x > east_wall_x + 0.05:
+					approved_utility[lane] = installed[lane].duplicate()
+					var extended: PackedVector3Array = installed[lane].duplicate()
+					extended[0].x = east_wall_x
+					installed[lane] = extended
 		receiver = plan.receiver
 		receive_from_east = receiver != null
 		routes = installed.duplicate()
@@ -553,9 +529,25 @@ func rebuild(live_lanes: Array) -> Dictionary:
 	else:
 		_build_legacy_routes(live_lanes)
 		installed = routes
+	var gauge_routes: Dictionary = routes
+	if uses_catalog_tracks() and not approved_utility.is_empty():
+		# Width fitting and aisle checks follow the drawn (extended) belts,
+		# while the live routes returned to gameplay stay at the approved
+		# wood_m / stone_m lengths.
+		gauge_routes = routes.duplicate()
+		for lane: String in approved_utility:
+			if routes.has(lane):
+				routes[lane] = approved_utility[lane].duplicate()
+		for lane: String in RETURN_TRACKS:
+			var physical_lane: String = RETURN_TRACKS[lane]
+			if approved_utility.has(physical_lane) and routes.has(lane):
+				var returning: PackedVector3Array = approved_utility[physical_lane].duplicate()
+				returning.reverse()
+				routes[lane] = returning
+	cargo_routes = gauge_routes.duplicate()
 	gauge = preload("res://field_conveyor_gauge.gd").new()
 	gauge.receiver = receiver
-	gauge.setup(world, routes, counter_buffer_position(0))
+	gauge.setup(world, gauge_routes, counter_buffer_position(0))
 	art.gauge = gauge
 	art.fitted.gauge = gauge
 	aisles = Aisles.new()
@@ -585,6 +577,8 @@ func rebuild(live_lanes: Array) -> Dictionary:
 				var inbound: bool = mouth.is_equal_approx(storage_port("meal", true)) or mouth.is_equal_approx(storage_port("wood", true))
 				if mouth.is_equal_approx(storage_port("meat", false)):
 					art.dock(mouth, Vector3.RIGHT, false)
+				elif uses_catalog_tracks() and mouth.x > world.depot.house.global_position.x + 1.0:
+					art.socket(mouth, Vector3.RIGHT)
 				else:
 					var prepared:= mouth.is_equal_approx(storage_port("meal", true)) or mouth.is_equal_approx(storage_port("meal", false))
 
@@ -616,14 +610,12 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		art.component("Diverter", stem[-1], Vector3.RIGHT)
 	if uses_catalog_tracks() and installed.has("meat"):
 		var cold_lip: Vector3 = installed.meat[-1]
-		art.local_guide(cold_lip, world.lakeshore.cooker_input.global_position)
-		art.local_guide(cold_lip, world.lakeshore.cooker_output.global_position)
+		art.track(PackedVector3Array([cold_lip, world.lakeshore.cooker_input.global_position]))
 		if installed.has("meal"):
-			art.local_guide(cold_lip, installed.meal[0])
+			art.track(PackedVector3Array([world.lakeshore.cooker_output.global_position, installed.meal[0]]))
 			if routes.has("stored_meal"):
 				var fork: PackedVector3Array = routes.stored_meal
-				art.local_guide(fork[-3], fork[-2])
-				art.local_guide(fork[-2], fork[-1])
+				art.track(PackedVector3Array([fork[-3], fork[-2], fork[-1]]))
 	if "meal" in routes and "meal_to_store" in routes:
 		var junction:= _machine("meat", false, 0.85)
 		art.component("Diverter", junction[-1], Vector3.RIGHT)

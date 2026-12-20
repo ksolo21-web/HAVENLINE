@@ -65,6 +65,8 @@ func build() -> void:
 	if _mesh == null:
 		_mesh = stone.find_children("*","MeshInstance3D",true,false)[0]
 	set_size(1.0)
+	var warm_kind: String = get_meta("resource_kind", "stone") if has_meta("resource_kind") else "stone"
+	fracture.prime(_mesh, warm_kind)
 
 func can_address(feet: Vector3, facing: Vector3) -> bool:
 	if phase != "seated":
@@ -77,11 +79,11 @@ func can_address(feet: Vector3, facing: Vector3) -> bool:
 	var dist := to_target.length()
 	return dist >= MIN_REACH and dist <= float(get_meta("orbit_reach", MAX_REACH)) and planar.normalized().dot(to_target.normalized()) >= MIN_FACING_DOT
 
-func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, surface_contact := false, strength := 1) -> bool:
+func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, surface_contact := false, strength := 1, ignore_cooldown := false) -> bool:
 	if source != ROCK_ID or sequence <= last_sequence:
 		return false
 	last_sequence = sequence
-	if (cooldown > 0.0 and strength < 3) or phase != "seated" or (not surface_contact and not can_address(feet, facing)):
+	if (not ignore_cooldown and cooldown > 0.0 and strength < 3) or phase != "seated" or (not surface_contact and not can_address(feet, facing)):
 		return false
 	cooldown = CONTACT_COOLDOWN
 	strikes = mini(3,strikes + clampi(strength,1,3))

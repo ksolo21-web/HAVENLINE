@@ -9,13 +9,16 @@ var cutouts: Array[Rect2] = []
 var fold := Rect2()
 var mobile := false
 var foldable := false
+var _foldable_checked := false
 var bridge
 var activity
 
 func read(window: Window) -> void:
 	mobile = OS.has_feature("mobile")
 	if not mobile: return
-	foldable = OS.get_model_name().to_upper().begins_with("SM-F9")
+	if not _foldable_checked:
+		foldable = OS.get_model_name().to_upper().begins_with("SM-F9")
+		_foldable_checked = true
 	density = maxf(0.1, DisplayServer.screen_get_dpi(window.current_screen) / 160.0)
 	physical_density = density
 	var origin := Vector2(window.position)

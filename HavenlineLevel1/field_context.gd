@@ -3,7 +3,7 @@ extends RefCounted
 
 const Director = preload("res://field_context_director.gd")
 const PLAYER: = "player_lead"
-const NEAR: = 0.72
+const NEAR: float = preload("res://field_reach.gd").NEAR
 var director: = Director.new()
 var descriptor: Dictionary = {}
 var depot_target: = ""
@@ -278,7 +278,7 @@ func feedback(world) -> String:
 		return world.build_hint(plot) if state != "blocked_movement" else "Stop beside the plot to build"
 	if id.begins_with("work:"):
 		var work: = id.trim_prefix("work:")
-		activity = {"wood": "Use the saw", "stone": "Use the drill", "meat": "Use the cooker", "survivor_plot": "Fund the rescue"}.get(work, "")
+		activity = {"wood": "Use the saw", "stone": "Use the drill", "meat": "Use the cooker", "survivor_plot": "Pay the rescue"}.get(work, "")
 	elif id == "shelf": activity = "Collect from the shelf"
 	elif kind == "enemy": return "Defending"
 	elif id == world.fuel_salvage.ID: activity = "Extract crude oil"

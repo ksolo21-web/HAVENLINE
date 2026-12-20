@@ -38,8 +38,8 @@ func _unit_checks() -> void:
 	var behind := _option("deposit","behind",Vector2(0,-.3))
 	_check("facing resolves equal eligible distances",Director.preview(at,facing,role,[behind,twin]).id=="b")
 	_check("nonfinite preview fails closed",Director.preview(Vector2.INF,facing,role,[near]).state=="blocked_input")
-	_check("ordinary context waits stopped dwell",goal.call(.06,[near,twin]).state=="acquiring")
-	var locked: Dictionary = goal.call(.06,[near,twin])
+	_check("ordinary context waits stopped dwell",goal.call(Director.ACQUIRE_DWELL_SECONDS * 0.5,[near,twin]).state=="acquiring")
+	var locked: Dictionary = goal.call(Director.ACQUIRE_DWELL_SECONDS * 0.6,[near,twin])
 	_check("stopped dwell activates one canonical task",locked.actionable and locked.kind=="deposit" and locked.id=="a" and locked.position==near.position and locked.progress==.3)
 	_check("once active, the same request cannot earn dwell twice",goal.call(.025,[near,twin]).activation_credit_seconds==0.)
 	twin.position.y = .05

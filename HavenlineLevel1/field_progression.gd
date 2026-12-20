@@ -50,10 +50,10 @@ const TOWER_RELOAD_SECONDS := 1.65
 
 # --- Deposits and plots (spec section e) ----------------------------------
 ## Capsule-edge reach from the union of the painted floor and Brackets rects.
-const PAYMENT_REACH := 0.72
+const PAYMENT_REACH := 0.95
 ## Stick magnitude under this does not count as moving for interactions.
 const INTERACTION_STICK_DEAD_ZONE := 0.15
-const STOP_SPEED := 0.20
+const STOP_SPEED := 0.85
 ## Garage footprint grown by this before the vehicle plot search.
 const VEHICLE_PLOT_GARAGE_MARGIN := 0.9
 ## Fallback vehicle plot in the garage frame: the court in front of the door.
@@ -79,6 +79,14 @@ const SECOND := "expansion_2"
 const TOWER := "watchtower"
 const AXES := "orbit_upgrade"
 const ADDITIONAL_AXES := ["orbit_upgrade_5", "orbit_upgrade_7", "orbit_upgrade_9"]
+## Full receipts issued before the 2026-12-11 Level 1 demand shift.
+## A save that paid one of these exactly still owns that plot.
+const PREVIOUS_L1_BILLS := {
+	"expansion_1": {"wood": 12, "stone": 6},
+	"storage_stone": {"wood": 8, "stone": 6},
+	"storage_meat": {"wood": 7, "meat": 5},
+	"expansion_2": {"wood": 15, "stone": 10},
+}
 static var MACHINES: Dictionary = _l1.legacy_progression().machines
 const FOOD_LINE := "meal_conveyor"
 const SUPPLY_LINE := "supply_conveyors"

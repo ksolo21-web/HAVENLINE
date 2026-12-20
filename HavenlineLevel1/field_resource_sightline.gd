@@ -21,8 +21,25 @@ var combat_ids: Array[int] = [0, 0, 0, 0]
 var combat_rims := Vector4.ZERO
 const COMBAT_FADE_SECONDS := 0.22
 const CHARACTER_RIM := .66
-const WOLF_RIM := 1.15
+const WOLF_RIM := 1.28
 const ALPHA_RIM := 1.78
+## Sample the wolf at chest height. A feet-level aperture left the head and
+## haunches in the dither band, so less than three quarters of the body stayed
+## fully clear of the pines.
+const COMBAT_SAMPLE_LIFT := 0.55
+
+static func wolf_body_clear_fraction(rim: float) -> float:
+	var clear_radius := rim - 0.14
+	var chest := Vector3(0.0, COMBAT_SAMPLE_LIFT, 0.0)
+	var inside := 0
+	var total := 0
+	for x in [-0.28, 0.0, 0.28]:
+		for y in [0.05, 0.48, 0.9]:
+			for z in [-0.8, 0.0, 0.8]:
+				total += 1
+				if Vector3(x, y, z).distance_to(chest) <= clear_radius:
+					inside += 1
+	return float(inside) / float(total)
 
 static func _channel_weights(channel: int) -> Vector4:
 	const WEIGHTS := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0),
@@ -72,6 +89,12 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		if emission_map != null:
 			paint.set_shader_parameter("emission_map", emission_map)
 			paint.set_shader_parameter("multiply_emission", source.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY)
+		paint.set_shader_parameter("needle_underside", source.resource_name.to_lower() in ["crown", "lip"])
+		paint.set_shader_parameter("triplanar", source.uv1_triplanar)
+		if source.uv1_triplanar:
+			paint.set_shader_parameter("triplanar_scale", source.uv1_scale)
+			paint.set_shader_parameter("triplanar_offset", source.uv1_offset)
+			paint.set_shader_parameter("triplanar_sharpness", source.uv1_triplanar_sharpness)
 		material_variants[source] = paint
 	return material_variants[source]
 
@@ -90,9 +113,15 @@ func warm_opaque_cutaways(world: Node3D) -> Array[Array]:
 		for i in part.mesh.get_surface_count():
 			var source := world.graphics.filtered(part.get_active_material(i)) as BaseMaterial3D
 			if not source: continue
-			var key := Vector2i(source.cull_mode, int(source.disable_receive_shadows))
+			# Compressed (VRAM) textures make the renderer's first draw of a
+			# cutaway with a new mesh/texture set expensive on software GL, so
+			# prime every distinct harvest mesh and texture set, not only every
+			# cull/shadow shader variant.
+			var variant := Vector2i(source.cull_mode, int(source.disable_receive_shadows))
+			var key: Array = [variant, part.mesh, source.albedo_texture, source.normal_texture]
 			if represented.has(key): continue
 			represented[key] = true
+			represented[variant] = true
 			jobs.append([_cutaway(source), part.mesh])
 	for cull: int in [BaseMaterial3D.CULL_BACK, BaseMaterial3D.CULL_DISABLED]:
 		for shadowless: bool in [false, true]:
@@ -140,7 +169,11 @@ func _combatants(world: Node3D) -> Array[Node3D]:
 		var at: Vector3 = enemy.global_position
 		var reach: float = enemy.STRIKE_START + (0.54 if enemy.is_boss else 0.0) + 0.025
 		var distance := feet.distance_squared_to(at)
+		var on_screen: bool = world.camera.is_position_in_frustum(at + Vector3.UP * COMBAT_SAMPLE_LIFT)
 		var involved := distance <= reach * reach or tower_targets.has(enemy.get_instance_id())
+		# 8 m is the existing far-wolf cutoff. Closer on-screen wolves still
+		# open a cutaway so pines cannot hide the body under the camera.
+		involved = involved or (on_screen and distance < 49.0)
 		involved = involved or (world.snow_truck.mounted and world.snow_truck.blade_hits.has(enemy.get_instance_id()))
 		if not involved and enemy.aim_role != "player" and is_instance_valid(enemy.target):
 			var defender: bool = enemy.aim_role == "survivor" or String(enemy.aim_role).begins_with("gate-")
@@ -155,9 +188,12 @@ func _combatants(world: Node3D) -> Array[Node3D]:
 			nearby.resize(COMBAT_APERTURES.size())
 	return nearby
 
+func combat_sample(enemy: Node3D) -> Vector3:
+	return enemy.global_position + Vector3.UP * COMBAT_SAMPLE_LIFT
+
 func combat_observers(world: Node3D) -> PackedVector3Array:
 	var positions := PackedVector3Array()
-	for enemy in _combatants(world): positions.append(enemy.global_position)
+	for enemy in _combatants(world): positions.append(combat_sample(enemy))
 	return positions
 
 func observers(world: Node3D) -> PackedVector3Array:
@@ -193,7 +229,7 @@ func _update_combat(world: Node3D, delta: float) -> PackedVector3Array:
 		var at := Vector3(old.x, old.y, old.z)
 		if wanted.has(id):
 			var enemy = wanted[id]
-			at = enemy.global_position
+			at = combat_sample(enemy)
 			rims[i] = ALPHA_RIM if enemy.is_boss else WOLF_RIM
 		elif id == 0:
 			rims[i] = 0.0
@@ -314,6 +350,28 @@ func update(world: Node3D, delta := 1.0 / 60.0) -> void:
 			override_modes.erase(part)
 
 
+# Material jobs for one live pine part: every surface as the player sees it
+# standing, behind the sightline, and (crowns) as the two-sided falling crown.
+func live_surface_jobs(world: Node3D, part: MeshInstance3D) -> Array[Array]:
+	var jobs: Array[Array] = []
+	if not part.mesh: return jobs
+	for i in part.mesh.get_surface_count():
+		var material := world.graphics.filtered(part.get_active_material(i)) as BaseMaterial3D
+		if not material: continue
+		jobs.append([_cutaway(material), part.mesh])
+		if material.resource_name.to_lower() in ["crown", "lip"]:
+			jobs.append([_two_sided(world, material), part.mesh])
+			jobs.append([_cutaway(_two_sided(world, material)), part.mesh])
+	return jobs
+
+func _two_sided(world: Node3D, material: BaseMaterial3D) -> BaseMaterial3D:
+	if not two_sided.has(material):
+		var underside := material.duplicate() as BaseMaterial3D
+		underside.texture_filter = world.graphics.originals.get(material, material.texture_filter)
+		underside.cull_mode = BaseMaterial3D.CULL_DISABLED
+		two_sided[material] = world.graphics.filtered(underside)
+	return two_sided[material]
+
 func _apply_mode(world: Node3D, part: MeshInstance3D, mode: int) -> void:
 	if mode == override_modes.get(part, 0):
 		return
@@ -332,12 +390,7 @@ func _apply_mode(world: Node3D, part: MeshInstance3D, mode: int) -> void:
 		if not material:
 			continue
 		if mode & FALLING_CROWN and material.resource_name.to_lower() in ["crown", "lip"]:
-			if not two_sided.has(material):
-				var underside := material.duplicate() as BaseMaterial3D
-				underside.texture_filter = world.graphics.originals.get(material, material.texture_filter)
-				underside.cull_mode = BaseMaterial3D.CULL_DISABLED
-				two_sided[material] = world.graphics.filtered(underside)
-			material = two_sided[material]
+			material = _two_sided(world, material)
 		part.set_surface_override_material(i, _cutaway(material) if mode & (FIRST_SIGHTLINE_SURFACE << i) else material)
 	opened[part] = originals
 	override_modes[part] = mode

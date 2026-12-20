@@ -34,7 +34,7 @@ func run() -> void:
 			return
 		# The earned L10 fixture has seven axes. The approved damage ladder
 		# lets two of its 4-damage hits kill this 8 HP hunter before a bite.
-		# Keep the pursuit fixture live with the preceding paid rung.
+		# Keep the pursuit fixture live with a lower paid rung.
 		if expect_early_kill:
 			checks["the runner uses the seven-axe loadout"] = field.inventory.equipped_axes() == 7
 		else:
@@ -42,8 +42,15 @@ func run() -> void:
 			for kind: String in field.inventory.paid[upgrade]:
 				field.inventory.paid[upgrade][kind] = 0
 			field.inventory.build_order.erase(upgrade)
+			# vc26 (Kaleb): each orbiting blade now hits independently, so the five-axe
+			# rung kills this 8 HP hunter before its first bite. Step down to the
+			# preceding three-axe rung to keep this a live pursuit-and-bite fixture.
+			var previous_rung: String = Progress.ADDITIONAL_AXES[0]
+			for kind: String in field.inventory.paid[previous_rung]:
+				field.inventory.paid[previous_rung][kind] = 0
+			field.inventory.build_order.erase(previous_rung)
 			field.character_kit.set_count(field.inventory.equipped_axes())
-			checks["the runner uses the five-axe loadout"] = field.inventory.equipped_axes() == 5
+			checks["the runner uses the three-axe loadout"] = field.inventory.equipped_axes() == 3
 	var gate = field.gates[1 if want_east else 0]
 	# The square alpha footprint now needs its corners clear. At 2.10 m
 	# encounter restore silently discarded the alpha, leaving a regular wolf.
@@ -76,6 +83,13 @@ func run() -> void:
 		witnessed_bites += 1
 		bite_cost += maxi(0, previously_healthy - int(field.player_hp)))
 	checks["hunter starts legally outside sanctuary"] = field.encounters.outside(hunter_at,hunter.sanctuary_margin()) and hunter.global_position.is_equal_approx(hunter_at)
+	if want_east:
+		# Both square towers now cover the east exit. Use a raid-damaged
+		# tower site for both loadouts so only the runner can kill the
+		# hunter. Otherwise two bolts plus a single axe hit end pursuit.
+		var raid = field.encounters.raids
+		checks["east pursuit starts with the tower site down"] = raid.damage_site(
+				"tower", raid.clock.hp("tower"), true) and raid.clock.is_down("tower")
 	var start: Vector3 = gate.to_global(Vector3(0,0,-2.6))
 	field.actor.global_position = start
 	field.previous_dry_position = start

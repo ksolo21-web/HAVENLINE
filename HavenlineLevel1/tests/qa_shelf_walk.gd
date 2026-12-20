@@ -156,7 +156,7 @@ func starter()->void:
 	await take_shelf("wood")
 	var held:int=bank.carried.wood
 	await walk_stop(exchange.pickup_position("stone"))
-	check("a closed mineral bay cannot dispense timber or unlock itself",not bank.storage_open("stone") and held==bank.carried.wood and bank.carried.stone==0)
+	check("an empty mineral bay is open from the start and cannot dispense timber",bank.storage_open("stone") and held==bank.carried.wood and bank.carried.stone==0)
 
 func connected_cash()->void:
 	check("connected house retained seven previously paid dollars",bank.complete(P.FOOD_LINE) and bank.complete(P.SUPPLY_LINE) and j.house_cash==7 and j.pocket_cash==0)
@@ -199,6 +199,16 @@ func cold_cash()->void:
 	await enter()
 	var at:Vector3=exchange.pickup_position("wood")
 	check("live connected timber rack can be approached on foot",await walk_stop(at))
+	# Verify the split immediately, then follow the reserved load across the
+	# 11.35 m square saw run. The player reaches the shelf before the saw.
+	var held: int = bank.carried.wood
+	check("withdrawal excludes the live saw reservation",held > 0 and held < 18 and j.withdrawn.get("wood",0)==held and (j.line_load.wood>0 or j.hoppers.wood>0 or j.processed_wood>finished_before))
+	var belts = field.settlement_loop.conveyors
+	var cycle: float = belts.lengths.wood / belts.SPEED + field.inventory.Settlement.CYCLE_SECONDS.wood
+	for frame in ceili(60.0 * cycle):
+		if j.processed_wood > finished_before: break
+		await physics_frame
+	check("saw completion preserves the player's exact withdrawal",bank.carried.wood == held)
 	check("player and autonomous saw receive disjoint parts of the same real load",j.withdrawn.get("wood",0)==bank.carried.wood and bank.carried.wood>0 and bank.carried.wood<18 and j.processed_wood>finished_before)
 
 func run()->void:

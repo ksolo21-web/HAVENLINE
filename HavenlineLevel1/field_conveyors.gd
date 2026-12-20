@@ -117,7 +117,13 @@ func refresh_paths()->void:
 		world.clear_installed_floor(network.aisles)
 	blocked_lane=""
 	for lane:String in LANES:
-		var route:PackedVector3Array=physical.get(lane,PackedVector3Array()).duplicate()
+		# Visible cargo follows the drawn belt. On the T1 catalog camp the
+		# drawn wood/stone and planks/blocks belts reach the east storehouse
+		# wall hatch, while network.routes keeps the approved logical lengths.
+		var drawn:Dictionary=physical
+		if network.uses_catalog_tracks() and not network.cargo_routes.is_empty():
+			drawn=network.cargo_routes
+		var route:PackedVector3Array=drawn.get(lane,physical.get(lane,PackedVector3Array())).duplicate()
 		if route.size()>=2:
 			var local:PackedVector3Array=network.local_transfer(lane)
 			if local.size()>1:

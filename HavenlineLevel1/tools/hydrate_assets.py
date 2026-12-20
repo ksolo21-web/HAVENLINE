@@ -1,6 +1,9 @@
 """Restore versioned Level 1 assets before importing the Godot project."""
 import argparse
 import hashlib
+import json
+import struct
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 from pathlib import Path
@@ -24,6 +27,7 @@ EXPECTED = {
 
 # The W1 portrait and launch icons are LFS objects in #170. CI checks out
 # the studio assets directly and fetches this small, pinned set separately.
+STORE_RENDER_REF = "2f13cbfcc5579ad78a3b869ec1b92806fdd81efc"
 W1_ART_REF = "b8970f04c88af6adef57d2c40470cf0135d4b857"
 W1_ART = (
     "assets/field_ui/c1_coatA190_portrait.png",
@@ -33,7 +37,12 @@ W1_ART = (
     "assets/app_icon/main_192x192.png",
     "assets/app_icon/monochrome_432x432_alt_firebox_cutout.png",
 )
-W1_MODELS_REF = "d4cc9546a6b3d71e6e5fbf81117e8e2c3466bfcf"
+W1_MODELS_REF = "3aa8918327ba8937173018691a57061415bd4759"
+# Software-GL profiles hydrate the PR base and pre-scale checkouts with THIS
+# script (--w1-art-only). Those checkouts still carry the pre-v8 forester
+# pointer, so fall back to the older pinned revision when the pointer's digest
+# does not match the primary revision. The digest/size check itself is unchanged.
+W1_MODELS_FALLBACK_REFS = ("d4cc9546a6b3d71e6e5fbf81117e8e2c3466bfcf",)
 W1_MODELS = (
     "assets/settlement_people/crew_forester_m.glb",
     "assets/settlement_people/crew_hauler_f.glb",
@@ -56,6 +65,33 @@ def hydrate_w1_art(project=None):
     project = PROJECT if project is None else project
     _hydrate_lfs(project, W1_ART_REF, W1_ART)
     _hydrate_lfs(project, W1_MODELS_REF, W1_MODELS)
+    hydrate_store_renders(project)
+    # The square and paired historical revisions carry different mesh pointers.
+    panel = "assets/field_camp/snowbound_palisade.obj"
+    source = project / panel
+    if source.is_file() and source.stat().st_size <= 256:
+        pointer = LFS_POINTER.fullmatch(source.read_bytes())
+        if pointer and pointer[1] == b"d3a32e2a487becd91b33755e8e5b065bc83b840c1282b01d3eaab16de9588f8a":
+            _hydrate_lfs(project, "b8a690cf8ba0a4bec8b8fd62646313e07b607d96", (panel,))
+
+
+def hydrate_store_renders(project):
+    directory = project / "store" / "renders"
+    manifest = directory / "manifest.json"
+    if not manifest.is_file():  # Historical comparison checkouts predate the store.
+        return
+    slots = json.loads(manifest.read_text(encoding="utf-8"))["slots"]
+
+    def fetch(slot):
+        entry = slots[slot]
+        if not re.fullmatch(r"[a-z0-9_-]+", slot) or entry["file"] != slot + ".png":
+            raise SystemExit(f"Invalid store render path for {slot}")
+        path = directory / entry["file"]
+        _hydrate_lfs(project, STORE_RENDER_REF, [path.relative_to(project).as_posix()])
+        verify(path, entry["sha256"])
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(fetch, [slot for slot in slots if slots[slot]["file"]]))
 
 
 def _hydrate_lfs(project, revision, assets):
@@ -71,10 +107,18 @@ def _hydrate_lfs(project, revision, assets):
         size = int(size_bytes)
         if not 0 < size <= 16 * 1024 * 1024:
             raise SystemExit(f"Invalid LFS byte count: {relative}")
-        url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{revision}/HavenlineLevel1/{relative}"
-        with urlopen(url, timeout=30) as response:
-            payload = response.read(size + 1)
-        if len(payload) != size or hashlib.sha256(payload).hexdigest().encode("ascii") != digest:
+        candidates = [revision]
+        if revision == W1_MODELS_REF:
+            candidates += [r for r in W1_MODELS_FALLBACK_REFS if r != revision]
+        payload = None
+        for candidate in candidates:
+            url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{candidate}/HavenlineLevel1/{relative}"
+            with urlopen(url, timeout=30) as response:
+                fetched = response.read(size + 1)
+            if len(fetched) == size and hashlib.sha256(fetched).hexdigest().encode("ascii") == digest:
+                payload = fetched
+                break
+        if payload is None:
             raise SystemExit(f"LFS object does not match its pointer: {relative}")
         fd, tmp_name = tempfile.mkstemp(prefix=".w1-art-", dir=target.parent)
         temporary = Path(tmp_name)
@@ -92,8 +136,32 @@ def verify(path, expected):
     if actual != expected:
         raise SystemExit(f"Checksum mismatch: {path.name}")
 
+def stage_embedded_images():
+    # A fresh import may resolve extracted textures before the editor has
+    # written them. Seed only the embedded, named images from this mesh.
+    path = PROJECT / "assets/tools/axe-meshy.glb"
+    if not path.exists():
+        return
+    raw = path.read_bytes()
+    size, kind = struct.unpack_from("<I4s", raw, 12)
+    if raw[:4] != b"glTF" or kind != b"JSON":
+        raise ValueError("Expected the hydrated axe mesh")
+    doc = json.loads(raw[20:20+size])
+    for image in doc["images"]:
+        name = image["name"]
+        if name not in {"normal", "Image_0", "Image_1"}:
+            raise ValueError("Unrecognized embedded image")
+        ext = {"image/png": "png", "image/jpeg": "jpg"}[image["mimeType"]]
+        target = path.with_name(f"{path.stem}_{name}.{ext}")
+        if not target.exists():
+            view = doc["bufferViews"][image["bufferView"]]
+            start = 28 + size + view.get("byteOffset", 0)
+            target.write_bytes(raw[start:start + view["byteLength"]])
+
+
 def main():
     hydrate_w1_art()
+    stage_embedded_images()
     for name, digest in EXPECTED.items():
         if name != FURNACE:
             verify(STUDIO / name, digest)

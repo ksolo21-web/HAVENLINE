@@ -9,7 +9,13 @@ const PORTRAITS := {
 	"cust_bun_f": preload("res://assets/settlement_people/cust_bun_f.glb"),
 }
 const WORK_SPACE_SCALE := 1.90 / 1.50
-const CHOP_SECONDS := 1.55
+const CHOP_SECONDS := 1.0
+## v7 hand-keyed clips: chop loop 1.0 s (contact 0.50 s, lodged to 0.70 s), mine loop 1.1 s (contact 0.53 s, lodged to 0.83 s).
+const MINE_SECONDS := 1.1
+const CHOP_HIT_FROM := .40
+const CHOP_HIT_TO := .75
+const MINE_HIT_FROM := .43
+const MINE_HIT_TO := .85
 const EQUIP_SECONDS := .54
 const STOW_SECONDS := .48
 const PARKED_TOOL := Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)
@@ -17,8 +23,10 @@ const RESTING_SLEEVE := .27
 const ApprovedTools := preload("res://weapon_orbit.gd")
 const ToolStaging := preload("res://forester_tool_staging.gd")
 const HarvestPose := preload("res://forester_harvest_pose.gd")
+const BakedSwing := preload("res://forester_baked_swing.gd")
 const WorkSwing := preload("res://forester_work_swing.gd")
 const ToolContacts := preload("res://orbit_head_contacts.gd")
+const SurvivorTools := preload("res://survivor_tools.gd")
 var skeleton: Skeleton3D
 var mining_tool: Node3D
 var tool: Node3D
@@ -52,10 +60,10 @@ func configure(id: String) -> void:
 		forester_gait.bind(skeleton)
 		forester_gait.calibrate_soles(surface)
 		forester_gait.tread.bind(surface,skeleton)
-		tool = ApprovedTools.AXE.instantiate()
+		tool = SurvivorTools.AXE.instantiate()
 		add_child(tool)
 		tool.hide()
-		mining_tool = ApprovedTools.PICK.instantiate()
+		mining_tool = SurvivorTools.PICK.instantiate()
 		add_child(mining_tool)
 		mining_tool.hide()
 		bundle = preload("res://field_art.gd").make("wood")
@@ -147,7 +155,7 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 		var bark := to_local(work_strike_point).slide(Vector3.UP)
 		var direction := bark.normalized()
 		var edge := -INF
-		for vertex: Vector3 in ToolContacts.AXE:
+		for vertex: Vector3 in axe_hull():
 			edge = maxf(edge, (tool_transform * vertex).dot(direction))
 		tool_transform.origin -= direction * maxf(0.0, edge - bark.length() + .06)
 	var gear_axis := tool_transform.basis.orthonormalized()
@@ -172,6 +180,8 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 		skeleton.set_bone_pose(joint, ordinary[i].interpolate_with(skeleton.get_bone_pose(joint), grasp_weight))
 	held.transform = tool_transform
 	held.visible = amount >= stage_edge if drawing else amount < stage_edge
+	if tool and tool != held: tool.visible = false
+	if mining_tool and mining_tool != held: mining_tool.visible = false
 	if amount >= 1.:
 		pose(action if drawing else "idle", 0., drawing)
 
@@ -182,16 +192,16 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	if action != mode:
 		skeleton.reset_bone_poses()
 		mode = action
-		if tool: tool.visible = mode == "chop"
-		if mining_tool: mining_tool.visible = mode == "mine"
-		if bundle: bundle.visible = mode == "carry"
+	if tool: tool.visible = mode == "chop"
+	if mining_tool: mining_tool.visible = mode == "mine"
+	if bundle: bundle.visible = mode == "carry"
 	var angle := fposmod(phase,1.0)*TAU
 	if mode in ["chop","mine"]:
 		if not forester_gait: return
 		var mining := mode == "mine"
 		var held := mining_tool if mining else tool
 		if harvesting and not tool_pose.is_valid():
-			HarvestPose.drive(self, held, phase, mining)
+			BakedSwing.drive(self, held, phase, mining)
 		else:
 			if not work_strike_point.is_finite(): return
 			var target := to_local(work_strike_point)
@@ -290,7 +300,27 @@ func _keep_chest_above_hips() -> void:
 func blade_points() -> PackedVector3Array:
 	var result := PackedVector3Array()
 	if mode=="mine" and mining_tool:
-		for vertex: Vector3 in ToolContacts.PICKAXE: result.append(mining_tool.global_transform*vertex)
+		for vertex: Vector3 in pick_hull(): result.append(mining_tool.global_transform*vertex)
 	elif mode=="chop" and tool:
-		for vertex: Vector3 in ToolContacts.AXE: result.append(tool.global_transform*vertex)
+		for vertex: Vector3 in axe_hull(): result.append(tool.global_transform*vertex)
 	return result
+
+## Survivors hold the survivor-sized tools; the Character 1 companion display swaps in the player's approved tools.
+func use_player_tools(enabled: bool) -> void:
+	if not tool or not mining_tool: return
+	var axe_scene: PackedScene = ApprovedTools.AXE if enabled else SurvivorTools.AXE
+	if tool.scene_file_path == axe_scene.resource_path: return
+	for pair in [["tool", axe_scene], ["mining_tool", ApprovedTools.PICK if enabled else SurvivorTools.PICK]]:
+		var previous: Node3D = get(pair[0])
+		var fresh: Node3D = (pair[1] as PackedScene).instantiate()
+		add_child(fresh)
+		fresh.transform = previous.transform
+		fresh.visible = previous.visible
+		set(pair[0], fresh)
+		previous.queue_free()
+
+func axe_hull() -> Array:
+	return ToolContacts.AXE if tool and tool.scene_file_path == ApprovedTools.AXE.resource_path else SurvivorTools.AXE_HULL
+
+func pick_hull() -> Array:
+	return ToolContacts.PICKAXE if mining_tool and mining_tool.scene_file_path == ApprovedTools.PICK.resource_path else SurvivorTools.PICK_HULL

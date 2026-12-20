@@ -2,6 +2,11 @@ extends RefCounted
 
 const PREVIEW_TOP_SPEED := 2.80
 const MAX_SPEED := 6.25
+const BRAKE_SETTLE_S := 0.04
+const BRAKE_RELEASE_S := 0.12
+# Run stop: the second boot reaches the stopping point instead of trailing.
+const BRAKE_SWING_REACH := 0.90
+const BRAKE_SWING_EASE := 4.0
 const DEAD_ZONE := 0.035
 const MOVING_TURN := 5.9
 const PIVOT_TURN := 10.8
@@ -55,7 +60,15 @@ var field_run_brake := false
 var brake_stance := {}
 var brake_stance_origin := Vector3.INF
 var brake_stance_yaw := 0.0
+# Seconds the braked stance has been held with the body stopped. After a
+# short settle beat the held legs ease back into the sampled idle pose.
+var brake_hold_time := 0.0
 var lock_brake_after_settle := false
+# The travel torso limit moves the Spine origin. No locomotion clip keys that
+# position, so the mixer never restores it and the run offset would persist
+# into idle. The brake release eases it back to the rest origin.
+var brake_spine_position := Vector3.INF
+var spine_position_keyed := -1
 var neutral_ankles: Array[Transform3D] = []
 var boot_from: Array[Transform3D] = []
 var toe_from: Array[Transform3D] = []
@@ -79,6 +92,23 @@ const IDLE_GLOVE_WIDTH := 0.55
 const RUN_GLOVE_WIDTH := 0.62
 const RUN_ARM_FLOOR_DEGREES := 14.0
 const UPPER_SCALE_TOLERANCE := 0.02
+# Chest attitude relative to the actor, in degrees: pitch (forward/back),
+# yaw (counter-sway twist about the spine) and roll (side bend). Travel keeps
+# a light natural yaw counter-sway; pitch and roll stay near upright. Work and
+# handoff poses keep the authored lean into a strike, but never a stoop.
+const TRAVEL_CHEST_LIMITS := Vector3(3.5, 8.0, 3.5)
+# Forward pitch allowance while travelling (degrees). A runner leans slightly
+# into the run; qa_field_run_input needs the Neck-Pelvis line ahead of the
+# hips (base +1.37 deg). Backward pitch keeps the tight TRAVEL_CHEST_LIMITS.x.
+const TRAVEL_FORWARD_PITCH := 8.0
+const TRAVEL_LEAN_FULL_SPEED := 3.2
+const RUN_TORSO_FORWARD := 1.0
+const WORK_CHEST_LIMITS := Vector3(6.0, 14.0, 4.0)
+# Share of the remaining chest pitch and roll that the clavicles take back,
+# so the shoulder line stays level and the collar does not hunch forward.
+const CLAVICLE_COMPENSATION := 0.55
+var clavicles: Array[int] = []
+var last_chest_attitude := Vector3.ZERO
 var scale_recoveries := 0
 var guarded_upper_bones: Array[int] = []
 var arm_pose_owners: Array[WeakRef] = []
@@ -88,6 +118,17 @@ func track_work_pose(owner: RefCounted) -> void:
 		if not is_instance_valid(tracked): arm_pose_owners.remove_at(i)
 		elif tracked == owner: return
 	arm_pose_owners.append(weakref(owner))
+
+# True while a work clip (chop, mine, build...) owns the arms, even on the
+# ticks where its pose has been cleared and not yet re-applied: the mixer runs
+# between clear_pose and the next advance.
+func work_action_active() -> bool:
+	for reference in arm_pose_owners:
+		var owner = reference.get_ref()
+		if not is_instance_valid(owner): continue
+		if not owner.original_rotations.is_empty(): return true
+		if "visual_weight" in owner and owner.visual_weight > .001: return true
+	return false
 
 func work_pose_active() -> bool:
 	for reference in arm_pose_owners:
@@ -138,6 +179,9 @@ func _toe_relative(side: int) -> Transform3D:
 
 
 func _prepare_steps(mode: String, heading: float) -> void:
+	lock_brake_after_settle = false
+	if not brake_stance.is_empty():
+		_clear_brake_stance()
 	if mode == "brake" and special != "brake":
 		brake_hip_offset = Vector3.ZERO
 		field_run_brake = top_speed == MAX_SPEED and last_travel_speed >= RUN_REDIRECT_MIN_SPEED and ground_grade.is_zero_approx()
@@ -470,6 +514,12 @@ func _play_steps(dt: float) -> void:
 	var last_beat := releasing or beat >= (turn_beats - 1 if special == "turn" else 1)
 	var t := clampf(beat_time / beat_duration, 0.0, 1.0)
 	var u := smoothstep(0.0, 1.0, t)
+	if finish_run_brake:
+		# Plant the stopping boot early. A slow, centered swing leaves both
+		# boots trailing the decelerating body and reads as a forward pitch.
+		# Count this tick so the boot already leaves on the first braking frame.
+		t = clampf((beat_time + dt) / beat_duration, 0.0, 1.0)
+		u = 1.0 - pow(1.0 - t, BRAKE_SWING_EASE)
 	if special == "turn":
 		# Accelerate into lift-off and brake into touchdown while maintaining
 		# an even speed through the airborne middle of the step.
@@ -518,7 +568,7 @@ func _play_steps(dt: float) -> void:
 		to = latest
 	if finish_run_brake:
 		var swing_delta := (to.origin - from.origin).slide(Vector3.UP)
-		to.origin = from.origin + swing_delta.limit_length(.26) + Vector3.UP * (to.origin.y - from.origin.y)
+		to.origin = from.origin + swing_delta.limit_length(BRAKE_SWING_REACH) + Vector3.UP * (to.origin.y - from.origin.y)
 	var moving := from.interpolate_with(to, u)
 	moving.origin.y += (.035 if finish_run_brake else .090) * sin(PI * t)
 	var yaw: float = contact_world.actor.rotation.y
@@ -588,8 +638,57 @@ func _play_steps(dt: float) -> void:
 	_brief_targets()
 
 
+func _clear_brake_stance() -> void:
+	brake_stance.clear()
+	brake_hold_time = 0.0
+	brake_spine_position = Vector3.INF
+
+# True when some locomotion clip animates the Spine origin, so the mixer
+# already writes it every frame.
+func _spine_position_animated() -> bool:
+	if spine_position_keyed < 0:
+		spine_position_keyed = 0
+		var spine_name := skeleton.get_bone_name(spine_index)
+		for clip_name: StringName in gait_tree.get_animation_list():
+			var clip := gait_tree.get_animation(clip_name)
+			for track in clip.get_track_count():
+				if clip.track_get_type(track) == Animation.TYPE_POSITION_3D and String(clip.track_get_path(track).get_concatenated_subnames()) == spine_name:
+					spine_position_keyed = 1
+	return spine_position_keyed == 1
+
+# Blend the held brake legs into the pose the mixer is sampling for idle, then
+# drop the hold so the normal contact solve takes over. Returns true once the
+# release has finished.
+func _release_brake_stance(dt: float) -> bool:
+	brake_hold_time += dt
+	var weight := smoothstep(BRAKE_SETTLE_S, BRAKE_SETTLE_S + BRAKE_RELEASE_S, brake_hold_time)
+	for bone: int in brake_stance:
+		var held: Array = brake_stance[bone]
+		# The mixer has already written this frame's idle sample into the bone.
+		var idle_position := skeleton.get_bone_pose_position(bone)
+		var idle_rotation := skeleton.get_bone_pose_rotation(bone)
+		var idle_scale := skeleton.get_bone_pose_scale(bone)
+		skeleton.set_bone_pose_position(bone, (held[0] as Vector3).lerp(idle_position, weight))
+		skeleton.set_bone_pose_rotation(bone, (held[1] as Quaternion).slerp(idle_rotation, weight))
+		skeleton.set_bone_pose_scale(bone, (held[2] as Vector3).lerp(idle_scale, weight))
+	if spine_index >= 0 and brake_spine_position.is_finite() and not _spine_position_animated():
+		var rest := skeleton.get_bone_rest(spine_index).origin
+		skeleton.set_bone_pose_position(spine_index, brake_spine_position.lerp(rest, weight))
+	# Blending two grounded poses can still dip a sole under the snow.
+	var heights := _heights()
+	for side in 2:
+		var lift: float = contact_world.actor.global_position.y - heights[side] + .0002
+		if lift > .0005:
+			_adjust_leg(leg_chains[side], Vector3.UP * lift, 0.0)
+	if weight < 1.0: return false
+	_clear_brake_stance()
+	# Let the contact solve pick fresh tread vertices from the idle pose.
+	stance_vertices.fill(-1)
+	return true
+
 func _lock_brake_stance() -> void:
 	lock_brake_after_settle = false
+	brake_hold_time = 0.0
 	brake_stance_origin = contact_world.actor.global_position
 	brake_stance_yaw = contact_world.actor.rotation.y
 	var joints: Array = [pelvis_index]
@@ -598,6 +697,8 @@ func _lock_brake_stance() -> void:
 	for bone: int in joints:
 		brake_stance[bone] = [skeleton.get_bone_pose_position(bone),
 			skeleton.get_bone_pose_rotation(bone), skeleton.get_bone_pose_scale(bone)]
+	if spine_index >= 0:
+		brake_spine_position = skeleton.get_bone_pose_position(spine_index)
 
 func _release_last_foot(dt: float) -> void:
 	var live := _boot_world(bridge_side)
@@ -698,6 +799,10 @@ func _bind_soles(world: Node3D, visual: Node3D = null) -> void:
 		spine_index = skeleton.find_bone("Spine")
 		chest_index = skeleton.find_bone("Chest")
 		neck_index = skeleton.find_bone("Neck")
+		clavicles.clear()
+		for side: String in [".L", ".R"]:
+			var clavicle := skeleton.find_bone("Clavicle" + side)
+			if clavicle >= 0: clavicles.append(clavicle)
 		for bone_name: String in ["Spine", "Chest", "Neck", "Head"]:
 			var bone := skeleton.find_bone(bone_name)
 			if bone >= 0: guarded_upper_bones.append(bone)
@@ -865,6 +970,10 @@ func _adjust_leg(chain: Array, delta: Vector3, turn: float, target_toe := Vector
 
 
 func _settle_authored_contacts() -> void:
+	var stopped := travel_speed <= .001 and last_travel_speed < .05
+	var settling_to_idle: bool = stopped and float(contact_world.character_kit.locomotion.moving_weight) > .01
+	if settling_to_idle:
+		stance_vertices.fill(-1)
 	var points := _contacts()
 	var lowest := PackedInt32Array([-1, -1])
 	for i in points.size():
@@ -877,16 +986,20 @@ func _settle_authored_contacts() -> void:
 		if index < 0: continue
 		var lift := floor_y + .0002 - points[index].y
 		var correction := Vector3.UP * maxf(0.0, lift)
-		var planted := stance_vertices[side]
-		# Let the sole roll through heel strike and toe-off. Hold the same
-		# tread vertex only while it remains part of the loaded contact patch.
-		if planted >= 0 and points[planted].y <= floor_y + .005 and points[planted].y <= points[index].y + .004:
-			correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(.12)
-		elif points[index].y <= floor_y + .003:
-			stance_vertices[side] = index
-			stance_anchors[side] = points[index]
-		else:
-			stance_vertices[side] = -1
+		if not settling_to_idle:
+			var planted := stance_vertices[side]
+			if stopped and planted >= 0 and (stance_anchors[side] - points[planted]).slide(Vector3.UP).length_squared() > .0004:
+				stance_vertices[side] = -1
+				planted = -1
+			# Let the sole roll through heel strike and toe-off. Hold the same
+			# tread vertex only while it remains part of the loaded contact patch.
+			if planted >= 0 and points[planted].y <= floor_y + .005 and points[planted].y <= points[index].y + .004:
+				correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(.12)
+			elif points[index].y <= floor_y + .003:
+				stance_vertices[side] = index
+				stance_anchors[side] = points[index]
+			else:
+				stance_vertices[side] = -1
 		if correction.length_squared() > .00000025:
 			_adjust_leg(leg_chains[side], correction, 0.0)
 
@@ -915,8 +1028,17 @@ func _settle_support() -> void:
 		var neck := skeleton.get_bone_global_pose(neck_index)
 		neck.basis = Basis(right, -field_pitch * .60) * Basis(forward, field_turn_lean * .50) * neck.basis
 		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
+	if brake_stance.is_empty() and special.is_empty() and not bridge and travel_speed <= .001 and last_travel_speed < .05 and spine_index >= 0 and not _spine_position_animated():
+		var rest := skeleton.get_bone_rest(spine_index).origin
+		var current_spine := skeleton.get_bone_pose_position(spine_index)
+		var step_dt := 1.0 / Engine.physics_ticks_per_second
+		if current_spine.distance_squared_to(rest) > .00000004:
+			skeleton.set_bone_pose_position(spine_index, current_spine.lerp(rest, minf(1.0, step_dt * 16.0)))
+		else:
+			skeleton.set_bone_pose_position(spine_index, rest)
 	if not work_pose_active():
 		_limit_travel_torso()
+		last_chest_attitude = limit_chest_attitude(skeleton, contact_world.actor, chest_index, clavicles, TRAVEL_CHEST_LIMITS, travel_forward_pitch())
 	if field_arm_weight > .001:
 		var axes: Basis = skeleton.global_basis.inverse() * contact_world.actor.global_basis
 		var up := axes.y.normalized()
@@ -954,14 +1076,16 @@ func _settle_support() -> void:
 			sampled_scales[bone] = skeleton.get_bone_pose_scale(bone)
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	var protected_step := procedural_steps_active
-	if not brake_stance.is_empty():
+	if not brake_stance.is_empty() and work_action_active():
+		# Chopping or working after a stop must not keep the stride legs.
+		_clear_brake_stance()
+		stance_vertices.fill(-1)
+	var released_brake := not brake_stance.is_empty()
+	if released_brake:
 		# The mixer keeps sampling idle after touchdown. Preserve the loaded
-		# leg poses until the capsule moves, rather than re-solving held feet.
-		for bone: int in brake_stance:
-			var pose: Array = brake_stance[bone]
-			skeleton.set_bone_pose_position(bone, pose[0])
-			skeleton.set_bone_pose_rotation(bone, pose[1])
-			skeleton.set_bone_pose_scale(bone, pose[2])
+		# leg poses through a short settle beat, then ease them back into the
+		# idle stance, unless the capsule moves first (see step).
+		_release_brake_stance(dt)
 	elif authored_flat:
 		_settle_authored_contacts()
 	elif not special.is_empty():
@@ -1001,8 +1125,17 @@ func _settle_support() -> void:
 			elif lifted[side] and heights[side] <= ground + .008:
 				lifted[side] = false
 				support_step_serial += 1
+	# Stance, brake and grade solves can re-seat the pelvis after the arms.
+	# Re-check the chest so the final travel pose keeps the same limits.
+	if not work_pose_active():
+		if released_brake:
+			_limit_travel_torso()
+		limit_chest_attitude(skeleton, contact_world.actor, chest_index, [], TRAVEL_CHEST_LIMITS, travel_forward_pitch())
 	if lock_brake_after_settle:
-		_lock_brake_stance()
+		if travel_speed <= .001:
+			_lock_brake_stance()
+		else:
+			lock_brake_after_settle = false
 
 
 var slide_body: Callable
@@ -1024,7 +1157,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		or absf(angle_difference(brake_stance_yaw, body.rotation.y)) > .001
 		or not ground_grade.is_zero_approx()
 	):
-		brake_stance.clear()
+		_clear_brake_stance()
 	if requested > 0.0:
 		var view_right: Vector3 = world.camera.global_basis.x
 		var view_near: Vector3 = view_right.cross(Vector3.UP)
@@ -1167,7 +1300,14 @@ func _limit_travel_torso() -> void:
 	var height := maxf(torso.y, 0.001)
 	var max_offset := height * tan(deg_to_rad(1.95))
 	var upright := Vector3.UP * height
+	# While running, let the chest sit slightly ahead of the hips (within the
+	# 1.95 deg axis limit) so the Neck-Pelvis line keeps a small forward lean
+	# without a hunched chest rotation.
+	var run_lean := max_offset * RUN_TORSO_FORWARD * smoothstep(.3, TRAVEL_LEAN_FULL_SPEED, absf(last_travel_speed))
 	upright += forward * clampf(torso.dot(forward), -max_offset, max_offset)
+	# Only lift the chest forward to the run lean; never pull it back.
+	if run_lean > 0.0 and upright.dot(forward) < run_lean:
+		upright += forward * (run_lean - upright.dot(forward))
 	upright += right * clampf(torso.dot(right), -max_offset, max_offset)
 	if torso.is_equal_approx(upright): return
 	# Correct the imported upper-chain motion around the pelvis. The support
@@ -1178,3 +1318,47 @@ func _limit_travel_torso() -> void:
 	spine.origin = pelvis + rotation * (spine.origin - pelvis)
 	spine.basis = rotation * spine.basis
 	skeleton.set_bone_global_pose(spine_index, spine)
+
+
+## Measure the Chest bone's attitude against its rest, in the actor's frame.
+## Returns Vector3(pitch, yaw, roll) in degrees (YXZ order, Y up, Z forward).
+static func chest_attitude(rig: Skeleton3D, actor: Node3D, chest: int) -> Vector3:
+	if rig == null or actor == null or chest < 0: return Vector3.ZERO
+	var axes := (rig.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()).orthonormalized()
+	var pose := rig.get_bone_global_pose(chest).basis.orthonormalized()
+	var rest := rig.get_bone_global_rest(chest).basis.orthonormalized()
+	var delta := axes.inverse() * (pose * rest.inverse()) * axes
+	var euler := delta.orthonormalized().get_euler(EULER_ORDER_YXZ)
+	return Vector3(rad_to_deg(euler.x), rad_to_deg(euler.y), rad_to_deg(euler.z))
+
+## Travel limits with a forward-pitch ceiling that grows from the upright
+## limit at a stand to TRAVEL_FORWARD_PITCH at a run.
+func travel_forward_pitch() -> float:
+	return lerpf(TRAVEL_CHEST_LIMITS.x, TRAVEL_FORWARD_PITCH, smoothstep(.3, TRAVEL_LEAN_FULL_SPEED, absf(last_travel_speed)))
+
+## Clamp the Chest swing (pitch, roll) and twist (yaw) after clips, bends and
+## the travel lean, then let the clavicles take back part of what remains so
+## the shoulders stay level. Rotation-only writes: no scale or shear can leak
+## into Chest, Neck or Head. Returns the attitude before the clamp (degrees).
+static func limit_chest_attitude(rig: Skeleton3D, actor: Node3D, chest: int, clavicle_bones: Array[int], limits: Vector3, forward_pitch := -1.0) -> Vector3:
+	if rig == null or actor == null or chest < 0: return Vector3.ZERO
+	var measured := chest_attitude(rig, actor, chest)
+	# limits.x bounds backward pitch; forward_pitch, when >= 0, is a separate
+	# forward-pitch ceiling (travel passes its speed-based run lean allowance).
+	var forward_limit := forward_pitch if forward_pitch >= 0.0 else limits.x
+	var clamped := Vector3(clampf(measured.x, -limits.x, forward_limit), clampf(measured.y, -limits.y, limits.y), clampf(measured.z, -limits.z, limits.z))
+	var axes := (rig.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()).orthonormalized()
+	if not measured.is_equal_approx(clamped):
+		var wanted := Basis.from_euler(clamped * (PI / 180.0), EULER_ORDER_YXZ)
+		var current := Basis.from_euler(measured * (PI / 180.0), EULER_ORDER_YXZ)
+		var correction := axes * (wanted * current.inverse()) * axes.inverse()
+		var pose := rig.get_bone_global_pose(chest)
+		preload("res://field_glove_clearance.gd").set_joint_rotation(rig, chest, correction * pose.basis.orthonormalized())
+	if clavicle_bones.is_empty(): return measured
+	# Counter the residual side bend and forward hunch at the collar.
+	var level := Basis(axes.z.normalized(), -deg_to_rad(clamped.z) * CLAVICLE_COMPENSATION)
+	level = Basis(axes.x.normalized(), -deg_to_rad(clamped.x) * CLAVICLE_COMPENSATION * .5) * level
+	for clavicle in clavicle_bones:
+		var collar := rig.get_bone_global_pose(clavicle)
+		preload("res://field_glove_clearance.gd").set_joint_rotation(rig, clavicle, level * collar.basis.orthonormalized())
+	return measured

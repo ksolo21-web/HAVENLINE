@@ -1,6 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D pigment_map : source_color, filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D orm_map : hint_default_white, filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic,repeat_enable;
+uniform bool has_orm_map=false;
+uniform bool has_normal_map=false;
 uniform vec4 tint : source_color=vec4(1.);
 uniform float roughness:hint_range(0.,1.)=1.;
 uniform float metalness:hint_range(0.,1.)=0.;
@@ -9,14 +13,14 @@ uniform bool end_supports=false;
 uniform vec2 support_center=vec2(0.);
 uniform bool rail_shell=false;
 uniform vec2 transition=vec2(0.,1.);
-uniform float source_width=.48;
+uniform float source_width=.94;
 uniform float source_run=1.;
 uniform float source_rise=0.;
-uniform float source_foot=-.38;
+uniform float source_foot=-.39581;
 uniform bool receiving_machine=false;
 uniform bool curved=false;
 uniform bool left_handed=false;
-uniform float source_radius=.45;
+uniform float source_radius=1.175;
 uniform float socket_width=.484;
 uniform float width_step=.10;
 varying float cut_foot;
@@ -60,13 +64,13 @@ vec3 fitted(vec3 p,vec4 equipment) {
 	float original_surface=source_rise*clamp((forward_progress-transition.x)/(transition.y-transition.x),0.,1.);
 	float surface=mix(begin,end,forward_progress);
 	float width=mix(width_from,width_to,forward_progress);
-	float depth=(p.y-original_surface)*socket_width/source_width;
+	float depth=p.y-original_surface;
 	if(rail_shell) {
 		float outside=smoothstep(.35,.42,lateral/width);
 		float guard=smoothstep(-.24,-.165,depth);
 		depth-=min(max(-depth,0.)*.39,.049)*outside*guard;
 	}
-	float original_floor=(source_foot-original_surface)*socket_width/source_width;
+	float original_floor=source_foot-original_surface;
 	float sleeve=foot_piece?clamp((-depth-.135)/max(.035,-original_floor-.135),0.,1.):0.;
 	float floor_height=flags>=128.?max(.025,surface-.19):.015;
 	float y=surface+depth+(floor_height-(surface+original_floor))*sleeve;
@@ -86,6 +90,16 @@ void vertex() {
 void fragment(){
 	if(cut_foot<0.)discard;
 	vec3 pigment=texture(pigment_map,UV).rgb*tint.rgb;
+	float r_val=roughness;
+	float m_val=metalness;
+	if(has_orm_map){
+		vec3 orm=texture(orm_map,UV).rgb;
+		r_val*=orm.g;
+		m_val*=orm.b;
+	}
+	if(has_normal_map){
+		NORMAL_MAP=texture(normal_map,UV).rgb;
+	}
 	float orange=smoothstep(.055,.34,pigment.r-pigment.g)
 		*smoothstep(.018,.17,pigment.g-pigment.b);
 	float cobalt=smoothstep(.012,.16,pigment.b-max(pigment.r,pigment.g)*1.10);
@@ -100,6 +114,6 @@ void fragment(){
 	// Reflectance keeps readably painted hardware in camp shadow without
 	// flattening the black deck, fasteners or colored details.
 	EMISSION=paint*orange*.20+zinc*feet*.16;
-	ROUGHNESS=mix(roughness,.47,max(orange,feet*.65));
-	METALLIC=mix(mix(metalness,.06,orange),.18,feet);
+	ROUGHNESS=mix(r_val,.47,max(orange,feet*.65));
+	METALLIC=mix(mix(m_val,.06,orange),.18,feet);
 }

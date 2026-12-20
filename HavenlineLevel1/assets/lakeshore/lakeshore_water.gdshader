@@ -20,7 +20,15 @@ void fragment(){
  base+=vec3(.027,.041,.045)*stroke*world_river_style;
  float shoreline=1.-smoothstep(.0,.12,edge);
  base=mix(base,vec3(.49,.87,.95),shoreline*(.055 + world_river_style*.20));
- ALBEDO=OUTPUT_IS_SRGB?base:pow(base,vec3(2.2));ROUGHNESS=.54;SPECULAR=.12;
+ // Shore ice shelf for the still lake: a broken, frosted band that blends the
+ // open water into the snow bank instead of a flat blue-to-white edge.
+ float lake=1.-world_river_style;
+ float crack=sin(f.x*9.+sin(f.y*31.)*1.3)*.6+sin(f.y*53.+f.x*4.)*.4;
+ float shelf=1.-smoothstep(.05+crack*.012,.15+crack*.02,edge);
+ vec3 ice=mix(vec3(.46,.70,.82),vec3(.76,.88,.93),1.-smoothstep(.0,.08,edge));
+ base=mix(base,ice,shelf*lake*.85);
+ ALBEDO=OUTPUT_IS_SRGB?base:pow(base,vec3(2.2));
+ ROUGHNESS=mix(.54,.30+.18*(.5+.5*crack),shelf*lake);SPECULAR=mix(.12,.30,shelf*lake);
  EMISSION=vec3(.006,.022,.032)*world_river_style;
  float nx=cos(f.x*18.0+f.y*5.0-sim_time*.95)*.035;
  float ny=cos(f.x*11.0-f.y*8.0-sim_time*.56)*.045;

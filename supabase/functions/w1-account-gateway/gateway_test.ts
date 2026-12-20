@@ -159,3 +159,65 @@ Deno.test("server failure stays pending and returns no internal error or token",
   const denied = setup(true, "rejected");
   assert((await denied.handle(request(quote))).status === 422);
 });
+
+Deno.test("linked owner only, bounded replica, conflict and confirmed Auth deletion", async () => {
+  let removed = 0;
+  const handle = gateway(
+    () => true,
+    () => Promise.resolve({ id: owner, linked: true }),
+    (action, id, fields) => {
+      assert(id === owner);
+      if (action === "prepare_account_deletion") {
+        return Promise.resolve({
+          status: "ready",
+          owner,
+        });
+      }
+      if (action === "read_replica") {
+        return Promise.resolve({
+          status: "ok",
+          owner,
+          revision: 2,
+        });
+      }
+      assert(action === "write_replica" && fields.revision === 1);
+      return Promise.resolve({ status: "conflict", owner, revision: 2 });
+    },
+    (id) => {
+      assert(id === owner);
+      return Promise.resolve(++removed === 2);
+    },
+  );
+  const read = { account_id: owner, action: "read_replica" };
+  const write = {
+    ...read,
+    action: "write_replica",
+    revision: 1,
+    checksum: "a".repeat(64),
+    payload: JSON.stringify({
+      version: 18,
+      settlement: {},
+      text: "a".repeat(6000),
+    }),
+  };
+  assert((await handle(request(read))).status === 200);
+  assert((await handle(request(write))).status === 409);
+  assert((await handle(request({ ...write, revision: -1 }))).status === 400);
+  assert((await handle(request({ ...write, payload: "{}" }))).status === 400);
+  const del = { ...read, action: "delete_account", confirmation: "DELETE" };
+  assert((await handle(request({ ...del, confirmation: "" }))).status === 400);
+  assert(
+    (await handle(request({ ...del, account_id: "other" }))).status === 403,
+  );
+  assert((await handle(request(del))).status === 503);
+  const receipt = await (await handle(request(del))).json();
+  assert(removed === 2 && receipt.status === "deleted" && receipt.receipt);
+  const guest = gateway(
+    () => true,
+    () => Promise.resolve({ id: owner }),
+    () => Promise.reject(),
+  );
+  for (const body of [read, write, del]) {
+    assert((await guest(request(body))).status === 403);
+  }
+});

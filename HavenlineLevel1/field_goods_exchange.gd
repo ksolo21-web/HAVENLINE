@@ -113,6 +113,7 @@ func _launch(stream: Dictionary) -> void:
 		var flight := stream.duplicate()
 		flight.mesh = mesh
 		flight.t = -RELEASE_SECONDS*i/maxi(1,count-1)
+		flight.prev_t = flight.t
 		@warning_ignore("integer_division")
 		var units: int = int(stream.amount)/count
 		flight.amount = units + (1 if i < int(stream.amount)%count else 0)
@@ -170,6 +171,22 @@ func cancel_visuals() -> void:
 	pending.clear()
 	_refresh_packs()
 
+func _process(_delta: float) -> void:
+	if flights.is_empty(): return
+	var frac := clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	for f: Dictionary in flights:
+		var unit: Node3D = f.mesh
+		if not is_instance_valid(unit) or not is_instance_valid(f.actor) or not f.actor.is_visible_in_tree():
+			continue
+		var vis_t := lerpf(float(f.get("prev_t", f.t)), float(f.t), frac)
+		if vis_t < 0.0: continue
+		unit.show()
+		var u := clampf(vis_t / FLY_SECONDS, 0.0, 1.0)
+		var target: Vector3 = _pack_point(f.kind, f.actor) if f.to_pack else f.dock
+		var start: Vector3 = f.from
+		unit.global_position = start.lerp(target, smoothstep(0.0, 1.0, u)) + Vector3.UP * 0.95 * u * (1.0 - u)
+		unit.rotation.y = 0.35 + 0.7 * u
+
 func advance(dt: float) -> void:
 	stored_notice_left = maxf(0.,stored_notice_left-dt)
 	if awaiting_shelf_receipt and GOODS.all(func(kind): return incoming_at("shelf",kind)==0):
@@ -187,6 +204,7 @@ func advance(dt: float) -> void:
 			_recycle(f.kind,unit)
 			flights.remove_at(i)
 			continue
+		f.prev_t = f.t
 		f.t+=dt
 		if f.t<0.:continue
 		unit.show()
@@ -238,11 +256,11 @@ func _shelf_amount(kind:String)->int:
 
 func _close_to_stock(kind:String)->bool:
 	var feet:Vector3=world.actor.global_position
-	return at_loading_area() and world.depot.house.on_walkable_aisle(feet,float(world.layout.actor_radius)) and feet.distance_to(pickup_position(kind))<.72
+	return at_loading_area() and world.depot.house.on_walkable_aisle(feet,float(world.layout.actor_radius)) and feet.distance_to(pickup_position(kind)) < world.Reach.NEAR
 
 func _walk_pickup(dt:float)->void:
 	var kind:=bay_at(world.actor.global_position)
-	if kind!=sampled_bay or world.runner_requested_motion or world.actor.velocity.length_squared()>.09:
+	if kind!=sampled_bay or world.runner_requested_motion or world.actor.velocity.length_squared() > world.Progress.STOP_SPEED * world.Progress.STOP_SPEED:
 		sampled_bay=kind
 		still_seconds=0.
 		responded=false
