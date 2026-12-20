@@ -672,14 +672,9 @@ func selected_tool() -> String:
 	return "axe"
 
 func swirl_candidates() -> Variant:
-	# C1 gathers at the authored strike marker. Only hostiles can accept a
-	# separate orbit hit. reachable() still checks this field's registration.
-	if player_character() == 1: return get_tree().get_nodes_in_group(&"swirl_hostiles")
 	return super()
 
 func orbit_can_contact(body: Node3D) -> bool:
-	if player_character() == 1 and (body is ResourceTreeScript or body is ResourceRockScript):
-		return false
 	if roster_action.enabled(self):
 		return player_character() == 6 and body == context.field_targets.get(context.selected()) and not body is FieldEnemy
 	return character_kit.equipped == "axe"
@@ -687,11 +682,7 @@ func orbit_can_contact(body: Node3D) -> bool:
 func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
-	_step_gather_stroke(dt)
-	# The orbit keeps the axe contact that mining and door clearance were
-	# tuned for. The visible mesh follows the gather target.
-	var gathering: Node3D = character_motion.gather_target
-	character_kit.display_tool = "pickaxe" if is_instance_valid(gathering) and gathering is ResourceRockScript else "axe"
+	character_kit.display_tool = "axe"
 	character_kit.show_tools()
 
 func _gather_surface(body: Node3D) -> Vector3:
@@ -790,12 +781,12 @@ func accept_contact(body: Node3D) -> bool:
 		var travel: Vector3 = character_kit.hit_travel if matched else Vector3.ZERO
 		var at: Vector3 = character_kit.hit_position if matched else Vector3.INF
 		character_kit.hit_geometry = null
-		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched, strength)
+		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched, strength, character_kit.active_slot >= 0)
 	elif body in rocks:
 		rock_input_sequence += 1
-		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.global_position, body.global_position - actor.global_position, character_kit.hit_geometry == surfaces[body][0], strength)
+		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.global_position, body.global_position - actor.global_position, character_kit.hit_geometry == surfaces[body][0], strength, character_kit.active_slot >= 0)
 	elif body is FieldEnemy:
-		landed = body.take_swirl_hit(character_kit.turn_id, Progress.axe_hit_damage(axes))
+		landed = body.take_swirl_hit(character_kit.turn_id, Progress.axe_hit_damage(axes), character_kit.active_slot)
 	else:
 		landed = super (body)
 	if not landed:

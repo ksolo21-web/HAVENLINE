@@ -72,6 +72,7 @@ func _recovery_duration() -> float:
 var hp: = MAX_HEALTH
 var state: = "guard"
 var last_turn: = -1
+var last_blade_turns: = {}
 var timer: = 0.0
 var hurt_timer: = 0.0
 var body: AnimatableBody3D
@@ -408,8 +409,14 @@ func contact_mesh() -> MeshInstance3D:
 func can_receive_swirl() -> bool:
 	return active and configured and hp > 0 and is_visible_in_tree() and is_instance_valid(surface)
 
-func take_swirl_hit(turn: int, amount: int = 1) -> bool:
-	if turn <= last_turn or not can_receive_swirl(): return false
+func take_swirl_hit(turn: int, amount: int = 1, blade: int = -1) -> bool:
+	if not can_receive_swirl(): return false
+	if blade >= 0:
+		if int(last_blade_turns.get(blade, -1)) >= turn: return false
+		last_blade_turns[blade] = turn
+		last_turn = maxi(last_turn, turn)
+		return receive_hit(amount)
+	if turn <= last_turn: return false
 	last_turn = turn
 	return receive_hit(amount)
 
@@ -669,6 +676,7 @@ func reset_encounter() -> void :
 	hp = max_hp()
 	state = "guard"
 	last_turn = -1
+	last_blade_turns.clear()
 	timer = 0.0
 	hurt_timer = 0.0
 	poison_ticks = 0

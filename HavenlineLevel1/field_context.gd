@@ -3,7 +3,7 @@ extends RefCounted
 
 const Director = preload("res://field_context_director.gd")
 const PLAYER: = "player_lead"
-const NEAR: = 0.72
+const NEAR: float = preload("res://field_reach.gd").NEAR
 var director: = Director.new()
 var descriptor: Dictionary = {}
 var depot_target: = ""
