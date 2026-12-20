@@ -72,6 +72,7 @@ func install(scene: Node, hero: Node3D, _unused) -> bool:
 	if "field_env" in scene: perimeter = scene.field_env
 	_create_missing_slots()
 	rest()
+	_prime_pickaxe_display()
 	return locomotion.bind(hero)
 
 func _create_missing_slots() -> void:
@@ -129,6 +130,30 @@ func _measure_contacts(tool: Node3D, anchors: Array, distal: Vector3, edge: Vect
 	var actual_edge: Vector3 = measured.pop_back()
 	var actual_outer: Vector3 = measured.pop_back()
 	return {"edge":actual_edge, "outer":actual_outer, "head":measured}
+
+var pickaxe_primed := false
+
+## vc26: the orbit shows the pickaxe mesh while a quarry bank is in reach.
+## Its first visible draw otherwise lands on the opening route's mine frame,
+## so draw one pickaxe once as a speck in front of the camera under the boot
+## cover. Visibility of the real slots is unchanged.
+func _prime_pickaxe_display() -> void:
+	if pickaxe_primed or DisplayServer.get_name() == "headless" or not is_instance_valid(tool_parent) or not tool_parent.is_inside_tree(): return
+	pickaxe_primed = true
+	var tree := tool_parent.get_tree()
+	var camera := tool_parent.get_viewport().get_camera_3d()
+	for i in 240:
+		if camera: break
+		await tree.process_frame
+		if not is_instance_valid(tool_parent): return
+		camera = tool_parent.get_viewport().get_camera_3d()
+	if not camera: return
+	var pick := PICK.instantiate() as Node3D
+	tree.root.add_child(pick)
+	pick.global_transform = camera.global_transform * Transform3D(Basis().scaled(Vector3.ONE * 0.004), Vector3(0, 0, -camera.near * 4.0 - 0.05))
+	for i in 3:
+		await tree.process_frame
+	if is_instance_valid(pick): pick.queue_free()
 
 func show_tools() -> void:
 	var visual := display_tool if display_tool == "axe" or display_tool == "pickaxe" else equipped
