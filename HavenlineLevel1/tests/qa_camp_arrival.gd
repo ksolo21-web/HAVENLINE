@@ -65,9 +65,13 @@ func optional_choice()->void:
 		field._finish_purchase(id)
 	field.depot.refresh(true)
 	place(field.gates[0].global_position+Vector3.BACK*3.)
-	field.inventory.collect("arrival-locked-bay","metal")
 	field.carry.sync(false)
-	verify("a locked bay or empty pack does not offer a return",not compass.can_offer_cargo_choice())
+	# vc26 (Kaleb): the storehouse stores every resource from the beginning, so a
+	# pack holding only metal ore can be returned to its open mineral bay.
+	verify("an empty pack does not offer a return",not compass.can_offer_cargo_choice())
+	field.inventory.collect("arrival-held-metal","metal")
+	field.carry.sync(false)
+	verify("held metal ore in an open mineral bay gives the option",compass.can_offer_cargo_choice())
 	field.inventory.collect("arrival-held-wood","wood")
 	field.carry.sync(false)
 	verify("actual held wood and a reachable wood bay give the option",compass.can_offer_cargo_choice())
@@ -122,7 +126,7 @@ func landed_feedback()->void:
 	var final:String=depot.delivery_feedback()
 	var depot_pos:Vector3=depot.apron.global_position
 	verify("a pending store visit announces unloading and only landed types",began and partial and not early_done)
-	verify("the settled raw receipt names exact wood and crude oil deltas",final.begins_with("Delivered") and final.contains("10 wood") and final.contains("1 crude oil") and not final.contains("metal"))
+	verify("the settled raw receipt names exact wood, metal ore and crude oil deltas",final.begins_with("Delivered") and final.contains("10 wood") and final.contains("10 metal ore") and final.contains("1 crude oil"))
 	place(field.gates[0].global_position+Vector3.BACK*3.)
 	depot.step(field.actor.global_position,"")
 	verify("leaving the store clears the previous delivery confirmation",depot.delivery_feedback().is_empty())

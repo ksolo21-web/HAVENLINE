@@ -50,7 +50,7 @@ const TOWER_RELOAD_SECONDS := 1.65
 
 # --- Deposits and plots (spec section e) ----------------------------------
 ## Capsule-edge reach from the union of the painted floor and Brackets rects.
-const PAYMENT_REACH := 1.05
+const PAYMENT_REACH := 0.95
 ## Stick magnitude under this does not count as moving for interactions.
 const INTERACTION_STICK_DEAD_ZONE := 0.15
 const STOP_SPEED := 0.85

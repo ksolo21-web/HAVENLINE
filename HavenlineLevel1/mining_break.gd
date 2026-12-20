@@ -50,6 +50,58 @@ var shards := []
 var age := 0.
 var puffs := []
 
+static var primed := {}
+
+## vc26: the per-blade orbit can finish a bank right after its first
+## contacts, before the background art pass draws that kind's break pieces.
+## Draw the finished break pieces once, as a speck in front of the camera,
+## when the bank is built so the break itself does not pay their first draw.
+func prime(part: MeshInstance3D, kind: String) -> void:
+	if primed.has(kind) or not is_instance_valid(part) or not part.is_inside_tree(): return
+	if DisplayServer.get_name() == "headless": return
+	primed[kind] = true
+	var pieces: Node3D = PIECES.get(kind, PIECES.stone).instantiate()
+	var interior := Finish.paint(FRESH_FACE.get(kind, FRESH_FACE.stone), .96)
+	for shard: MeshInstance3D in pieces.find_children("*", "MeshInstance3D", true, false):
+		for surface in shard.mesh.get_surface_count():
+			var slot := shard.mesh.surface_get_material(surface).resource_name
+			var material: Material = interior
+			if slot.begins_with("bank_surface_") and part.mesh:
+				material = part.mesh.surface_get_material(int(slot.trim_prefix("bank_surface_")))
+			shard.set_surface_override_material(surface, material)
+	var camera := part.get_viewport().get_camera_3d()
+	for i in 240:
+		if camera: break
+		await part.get_tree().process_frame
+		if not is_instance_valid(part):
+			pieces.queue_free()
+			return
+		camera = part.get_viewport().get_camera_3d()
+	part.get_tree().root.add_child(pieces)
+	var tint: Color = DUST_TINT.get(kind, DUST_TINT.stone)
+	for spec in [[_dust_material(tint), _dust_mesh()], [_dust_material(tint.darkened(.08)), _dust_mesh()], [_chip_material(FRESH_FACE.get(kind, FRESH_FACE.stone)), _chip_mesh()]]:
+		var e := CPUParticles3D.new()
+		e.amount = 4
+		e.material_override = spec[0]
+		e.mesh = spec[1]
+		e.emitting = true
+		pieces.add_child(e)
+	var art: GDScript = load("res://field_art.gd")
+	var drop: Node3D = art.take(kind, float(art.GROUND_WIDTHS.get(kind, 0.0)))
+	if drop:
+		pieces.add_child(drop)
+		drop.scale = Vector3.ONE
+	if camera:
+		pieces.global_transform = camera.global_transform * Transform3D(Basis().scaled(Vector3.ONE * 0.004), Vector3(0, 0, -camera.near * 4.0 - 0.05))
+	else:
+		pieces.scale = Vector3.ONE * 0.004
+	for i in 3:
+		await part.get_tree().process_frame
+	if is_instance_valid(drop):
+		if drop.get_parent(): drop.get_parent().remove_child(drop)
+		art.give(drop)
+	if is_instance_valid(pieces): pieces.queue_free()
+
 func show_contacts(part: MeshInstance3D, count: int) -> void:
 	if count < 1 or count > 2:
 		if exposed_seam: exposed_seam.hide()

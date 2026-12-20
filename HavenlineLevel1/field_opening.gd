@@ -682,7 +682,9 @@ func orbit_can_contact(body: Node3D) -> bool:
 func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
-	character_kit.display_tool = "axe"
+	# Keep the approved pickaxe display while a quarry bank is in reach; the
+	# per-blade orbit itself still damages every rock and tree it sweeps.
+	character_kit.display_tool = "pickaxe" if character_kit.active and character_kit.axe_ground_pass else "axe"
 	character_kit.show_tools()
 
 func _gather_surface(body: Node3D) -> Vector3:

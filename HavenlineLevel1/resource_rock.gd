@@ -65,6 +65,8 @@ func build() -> void:
 	if _mesh == null:
 		_mesh = stone.find_children("*","MeshInstance3D",true,false)[0]
 	set_size(1.0)
+	var warm_kind: String = get_meta("resource_kind", "stone") if has_meta("resource_kind") else "stone"
+	fracture.prime(_mesh, warm_kind)
 
 func can_address(feet: Vector3, facing: Vector3) -> bool:
 	if phase != "seated":
