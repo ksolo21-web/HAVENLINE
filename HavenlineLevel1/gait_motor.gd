@@ -2,8 +2,8 @@ extends RefCounted
 
 const PREVIEW_TOP_SPEED := 2.80
 const MAX_SPEED := 6.25
-const BRAKE_SETTLE_S := 0.12
-const BRAKE_RELEASE_S := 0.15
+const BRAKE_SETTLE_S := 0.04
+const BRAKE_RELEASE_S := 0.12
 # Run stop: the second boot reaches the stopping point instead of trailing.
 const BRAKE_SWING_REACH := 0.90
 const BRAKE_SWING_EASE := 4.0
@@ -179,6 +179,9 @@ func _toe_relative(side: int) -> Transform3D:
 
 
 func _prepare_steps(mode: String, heading: float) -> void:
+	lock_brake_after_settle = false
+	if not brake_stance.is_empty():
+		_clear_brake_stance()
 	if mode == "brake" and special != "brake":
 		brake_hip_offset = Vector3.ZERO
 		field_run_brake = top_speed == MAX_SPEED and last_travel_speed >= RUN_REDIRECT_MIN_SPEED and ground_grade.is_zero_approx()
@@ -967,6 +970,10 @@ func _adjust_leg(chain: Array, delta: Vector3, turn: float, target_toe := Vector
 
 
 func _settle_authored_contacts() -> void:
+	var stopped := travel_speed <= .001 and last_travel_speed < .05
+	var settling_to_idle: bool = stopped and float(contact_world.character_kit.locomotion.moving_weight) > .01
+	if settling_to_idle:
+		stance_vertices.fill(-1)
 	var points := _contacts()
 	var lowest := PackedInt32Array([-1, -1])
 	for i in points.size():
@@ -979,16 +986,20 @@ func _settle_authored_contacts() -> void:
 		if index < 0: continue
 		var lift := floor_y + .0002 - points[index].y
 		var correction := Vector3.UP * maxf(0.0, lift)
-		var planted := stance_vertices[side]
-		# Let the sole roll through heel strike and toe-off. Hold the same
-		# tread vertex only while it remains part of the loaded contact patch.
-		if planted >= 0 and points[planted].y <= floor_y + .005 and points[planted].y <= points[index].y + .004:
-			correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(.12)
-		elif points[index].y <= floor_y + .003:
-			stance_vertices[side] = index
-			stance_anchors[side] = points[index]
-		else:
-			stance_vertices[side] = -1
+		if not settling_to_idle:
+			var planted := stance_vertices[side]
+			if stopped and planted >= 0 and (stance_anchors[side] - points[planted]).slide(Vector3.UP).length_squared() > .0004:
+				stance_vertices[side] = -1
+				planted = -1
+			# Let the sole roll through heel strike and toe-off. Hold the same
+			# tread vertex only while it remains part of the loaded contact patch.
+			if planted >= 0 and points[planted].y <= floor_y + .005 and points[planted].y <= points[index].y + .004:
+				correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(.12)
+			elif points[index].y <= floor_y + .003:
+				stance_vertices[side] = index
+				stance_anchors[side] = points[index]
+			else:
+				stance_vertices[side] = -1
 		if correction.length_squared() > .00000025:
 			_adjust_leg(leg_chains[side], correction, 0.0)
 
@@ -1017,6 +1028,14 @@ func _settle_support() -> void:
 		var neck := skeleton.get_bone_global_pose(neck_index)
 		neck.basis = Basis(right, -field_pitch * .60) * Basis(forward, field_turn_lean * .50) * neck.basis
 		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
+	if brake_stance.is_empty() and special.is_empty() and not bridge and travel_speed <= .001 and last_travel_speed < .05 and spine_index >= 0 and not _spine_position_animated():
+		var rest := skeleton.get_bone_rest(spine_index).origin
+		var current_spine := skeleton.get_bone_pose_position(spine_index)
+		var step_dt := 1.0 / Engine.physics_ticks_per_second
+		if current_spine.distance_squared_to(rest) > .00000004:
+			skeleton.set_bone_pose_position(spine_index, current_spine.lerp(rest, minf(1.0, step_dt * 16.0)))
+		else:
+			skeleton.set_bone_pose_position(spine_index, rest)
 	if not work_pose_active():
 		_limit_travel_torso()
 		last_chest_attitude = limit_chest_attitude(skeleton, contact_world.actor, chest_index, clavicles, TRAVEL_CHEST_LIMITS, travel_forward_pitch())
@@ -1061,7 +1080,8 @@ func _settle_support() -> void:
 		# Chopping or working after a stop must not keep the stride legs.
 		_clear_brake_stance()
 		stance_vertices.fill(-1)
-	if not brake_stance.is_empty():
+	var released_brake := not brake_stance.is_empty()
+	if released_brake:
 		# The mixer keeps sampling idle after touchdown. Preserve the loaded
 		# leg poses through a short settle beat, then ease them back into the
 		# idle stance, unless the capsule moves first (see step).
@@ -1108,9 +1128,14 @@ func _settle_support() -> void:
 	# Stance, brake and grade solves can re-seat the pelvis after the arms.
 	# Re-check the chest so the final travel pose keeps the same limits.
 	if not work_pose_active():
+		if released_brake:
+			_limit_travel_torso()
 		limit_chest_attitude(skeleton, contact_world.actor, chest_index, [], TRAVEL_CHEST_LIMITS, travel_forward_pitch())
 	if lock_brake_after_settle:
-		_lock_brake_stance()
+		if travel_speed <= .001:
+			_lock_brake_stance()
+		else:
+			lock_brake_after_settle = false
 
 
 var slide_body: Callable
