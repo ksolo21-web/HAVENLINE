@@ -216,7 +216,8 @@ func _present(step: String, node: Node = null) -> void:
 	var hud = world.opening_hud
 	if step != active_step:
 		active_step = step
-		hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions)
+		# P1-2: hide "Skip tutorial" once Level 1 / Level 2 is complete.
+		hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions, step not in ["continue", "L2_continue"])
 	target = node
 	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
 	if line != caption:
@@ -231,11 +232,21 @@ func _position_marker() -> void:
 	if not is_instance_valid(target) or not target.is_visible_in_tree():
 		marker.hide()
 		return
+	var hud = world.opening_hud
 	var center: Vector2
 	if target is Node3D:
 		center = world.camera.unproject_position(target.global_position)
 	else:
-		center = target.get_global_rect().get_center()
-	var safe: Rect2 = world.opening_hud._safe_rect().grow(-marker.size.x * 0.5)
+		var rect: Rect2 = target.get_global_rect()
+		# P1-1: keep star glint off button label text (e.g. "Continue to Level 2") by pinning it to the top-right badge.
+		if target == hud.thumbstick:
+			center = rect.get_center()
+		else:
+			center = Vector2(rect.end.x - 4.0, rect.position.y - 4.0)
+	var safe: Rect2 = hud._safe_rect().grow(-marker.size.x * 0.5)
 	marker.position = center.clamp(safe.position, safe.end) - marker.size * 0.5
+	# P1-1: never allow the star glint to leak onto the CAMP OBJECTIVE card.
+	if target is Node3D and hud.objective.visible and Rect2(marker.position, marker.size).intersects(hud.objective.get_global_rect().grow(4.0)):
+		marker.hide()
+		return
 	marker.show()

@@ -380,7 +380,16 @@ func _place_event_caption() -> void :
 	if camp_dock and camp_dock.sheet.visible:
 		var panel: Rect2 = camp_dock.sheet.get_rect()
 		if Rect2(spot, event_caption.size).intersects(panel):
-			spot.y = maxf(safe.position.y, panel.position.y - event_caption.size.y - 10.0)
+			# P1-3: place toast cleanly above sheet or beside it without overlapping sheet or objective.
+			var above_y := panel.position.y - event_caption.size.y - 10.0
+			if above_y >= safe.position.y + 68.0:
+				spot.y = above_y
+			elif panel.end.x + 12.0 + event_caption.size.x <= safe.end.x:
+				spot.x = panel.end.x + 12.0
+			elif panel.position.x - 12.0 - event_caption.size.x >= safe.position.x:
+				spot.x = panel.position.x - 12.0 - event_caption.size.x
+			else:
+				spot.y = maxf(safe.position.y, above_y)
 	for action_button in [level_continue, level_continue_offline]:
 		if is_instance_valid(action_button) and action_button.visible:
 			var action_rect: Rect2 = action_button.get_rect()
@@ -904,15 +913,16 @@ func _objective_copy() -> void :
 	prompt.text = message
 	objective.accessibility_name = message
 
-func set_tutorial_prompt(message: String, announce: bool) -> void:
+func set_tutorial_prompt(message: String, announce: bool, allow_skip := true) -> void:
 	var live := AccessibilityServer.LIVE_POLITE if announce else AccessibilityServer.LIVE_OFF
 	if tutorial_prompt.accessibility_live != live:
 		tutorial_prompt.accessibility_live = live
-	if tutorial_prompt.text == message: return
+	var want_skip := (not message.is_empty()) and allow_skip
+	if tutorial_prompt.text == message and tutorial_skip.visible == want_skip: return
 	tutorial_prompt.text = message
 	tutorial_prompt.accessibility_name = message
 	tutorial_prompt.visible = not message.is_empty()
-	tutorial_skip.visible = tutorial_prompt.visible
+	tutorial_skip.visible = want_skip
 	reflow()
 
 func field_status(counts: Dictionary, message: String, activity := "", offer := "") -> void :
@@ -1130,7 +1140,9 @@ func reflow() -> void :
 	threat_text.add_theme_color_override("font_color", Color("#ffddb0"))
 	threat_text.add_theme_color_override("font_outline_color", Color("#79363a"))
 	threat_text.add_theme_constant_override("outline_size", 0)
-	damage_text.position = top + Vector2(maxf(hero_width - 62.0, threat_chip.position.x - top.x + threat_chip.size.x + 8.0), 80.0 + extra_height)
+	# P1-3: keep damage/gain badge cleanly separated from "Wolf attacking" threat chip.
+	var threat_right := (threat_chip.position.x - top.x + threat_chip.size.x + 12.0) if threat_chip.visible else 0.0
+	damage_text.position = top + Vector2(maxf(hero_width - 62.0, threat_right), 80.0 + extra_height)
 	damage_text.add_theme_constant_override("outline_size", 0)
 	var map_node: = get_node_or_null("WorldMap")
 	if map_node: map_node.reflow()

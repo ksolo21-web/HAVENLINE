@@ -404,7 +404,8 @@ func draw_plot(surface: Control, miniature: bool) -> void :
 	if ford.size() == 2 and span < 350.0:
 		var a: = _as_point(area, ford[0], origin, factor)
 		var b: = _as_point(area, ford[1], origin, factor)
-		surface.draw_line(a, b, colors.solid, maxf(2.0, factor * river.CROSSING_HALF_WIDTH * 1.6), true)
+		# P1-8: use warm muted ford color and bounded width so the crossing never reads as a white cutout on the mobile lake.
+		surface.draw_line(a, b, Color("#9c856c"), clampf(factor * river.CROSSING_HALF_WIDTH * 1.15, 2.0, 9.0), true)
 	if world.camp_active:
 		var bounds: Rect2 = world.camp_layout.bounds()
 		surface.draw_rect(Rect2(_as_point(area, bounds.position, origin, factor), bounds.size * factor), colors.trail, false, 1.5)
@@ -451,10 +452,10 @@ func draw_plot(surface: Control, miniature: bool) -> void :
 ## triangulation valid), drawn through a canvas transform.
 func _draw_fill(surface: Control, shape: PackedVector2Array, offset: Vector2, factor: float, color: Color) -> void :
 	var key: = [shape.size(), shape[0], shape[shape.size() - 1]]
-	var cached: Array = fill_indices.get(shape.size(), [])
-	if cached.is_empty() or cached[0] != key:
+	var cached: Array = fill_indices.get(key, [])
+	if cached.is_empty():
 		cached = [key, Geometry2D.triangulate_polygon(shape)]
-		fill_indices[shape.size()] = cached
+		fill_indices[key] = cached
 	var indices: PackedInt32Array = cached[1]
 	if indices.is_empty(): return
 	surface.draw_set_transform(offset, 0.0, Vector2(factor, factor))

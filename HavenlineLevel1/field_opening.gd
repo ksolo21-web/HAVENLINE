@@ -1081,8 +1081,17 @@ func _wolf_damage_feedback(amount: int, wolf: FieldEnemy) -> void :
 	at += camera.global_basis.x.normalized() * shift
 	_combat_number(at, "−%d" % amount, Color("#ffebaf"), wolf, -1.0 if shift < 0.0 else 1.0)
 
+## P0-1: Shield player from wolf ambushes/damage during early tutorial spawn or while fullscreen menus are open.
+func is_player_menu_shielded() -> bool:
+	if is_instance_valid(world_map) and world_map.expanded: return true
+	if is_instance_valid(camp_layout) and camp_layout.active: return true
+	if is_instance_valid(opening_hud) and is_instance_valid(opening_hud.camp_dock) and not opening_hud.camp_dock.tab.is_empty(): return true
+	var store_menu := get_node_or_null("StoreMenu") as CanvasLayer
+	if store_menu and store_menu.visible: return true
+	return false
+
 func _player_hit(amount: int, attacker: Node3D = null) -> void :
-	if amount <= 0 or player_invulnerability > 0.0 or reset_time > 0 or persist_blocked: return
+	if amount <= 0 or player_invulnerability > 0.0 or reset_time > 0 or persist_blocked or is_player_menu_shielded(): return
 	if field_env.is_inside_camp(actor.position):
 		if not is_instance_valid(attacker) or not encounters.has_method("allows_inside_contact") or not encounters.allows_inside_contact(attacker, actor.global_position): return
 	if snow_truck.mounted:

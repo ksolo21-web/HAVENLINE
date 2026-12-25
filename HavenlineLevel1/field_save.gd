@@ -286,7 +286,8 @@ func load_into(inventory: Inventory) -> Error:
 	var current := _read(inventory,path,"",false) if dir.file_exists(PRIMARY) else {}
 	if current.get("version",-1) > Inventory.SAVE_VERSION: return _refuse_newer()
 	if not current.has("state"):
-		if not dir.file_exists(PRIMARY):
+		# P0-2: recover automatically from a verified .bak backup when primary is missing.
+		if not dir.file_exists(PRIMARY) and not dir.file_exists(BACKUP):
 			revision = ""
 			return ERR_FILE_NOT_FOUND
 		# An active journal must surface external replacement instead of
@@ -478,7 +479,9 @@ func _write_locked(inventory: Inventory) -> Error:
 	elif dir.file_exists(BACKUP) and (not previous_primary or _last_backup_sha.is_empty() or FileAccess.get_sha256(directory.path_join(BACKUP)) != _last_backup_sha):
 		var previous_backup := _read(inventory,directory.path_join(BACKUP),"",false)
 		if previous_backup.get("version",-1) > Inventory.SAVE_VERSION: error = _refuse_newer()
-		elif not previous_primary or not previous_backup.has("state"): error = _preserve_locked(directory.path_join(BACKUP))
+		# A fresh writer must load a surviving verified backup before overwriting it.
+		elif not previous_primary and previous_backup.has("state"): error = ERR_BUSY
+		elif not previous_backup.has("state"): error = _preserve_locked(directory.path_join(BACKUP))
 	if error == OK:
 		error = _copy_locked(path if previous_primary else stage,BACKUP)
 		if error == OK: _last_backup_sha = FileAccess.get_sha256(directory.path_join(BACKUP))

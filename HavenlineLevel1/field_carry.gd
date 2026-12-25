@@ -103,6 +103,8 @@ func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objecti
 	factory = item_factory
 	rack = Node3D.new()
 	rack.name = "FieldPack"
+	# P1-5: lift the carry sled/rack assembly cleanly above the snow while preserving exact brace-to-frame contact.
+	rack.position.y = 0.08
 	actor.add_child(rack)
 	rack.child_entered_tree.connect(_dress_carried_resource)
 	var scene: = load(FRAME_PATH) as PackedScene
@@ -146,7 +148,8 @@ func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objecti
 		_add_fuel_strap(Vector3(0.0, 0.22, - 0.112), Vector3(0.45, 0.055, 0.024), strap)
 		for side in [-1.0, 1.0]:
 			_add_fuel_strap(Vector3(side * 0.21, 0.22, 0.052), Vector3(0.025, 0.055, 0.33), strap)
-		rack.add_child(finished_goods)
+		# P1-5: parent finished goods & cash bundle cleanly to the sled frame bed so cash never floats detached.
+		frame.add_child(finished_goods)
 		finished_goods.configure(inventory, frame, shelves[0], transfer_incoming)
 	sync()
 

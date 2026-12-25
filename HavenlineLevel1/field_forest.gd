@@ -226,6 +226,12 @@ func refresh_camp(_animate: bool) -> void :
 		var occupied: bool = world.field_env.occupies_camp_ground(at.origin, radius)
 		if (world.lakeshore and world.lakeshore.reserves(row.transform.origin)) or (world.processors and world.processors.reserves(row.transform.origin)):
 			occupied = true
+		# P1-5: enforce pine tree clearance around unrescued survivor spawn and tundra stag home.
+		if not occupied and world.survivor:
+			if at.origin.distance_to(world.survivor.RESCUE) < 1.15:
+				occupied = true
+			elif is_instance_valid(world.survivor.wildlife) and at.origin.distance_to(world.survivor.wildlife.HOME) < 1.65:
+				occupied = true
 		if occupied == row.get("occupied", false): continue
 		row["occupied"] = occupied
 		if occupied: occupied_sources[row.id] = true

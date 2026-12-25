@@ -737,14 +737,22 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 	if drawn:
 		lines.surface_end()
 		var overlay := MeshInstance3D.new()
+		overlay.name = "LockedPlotOutline"
 		overlay.mesh = lines
 		overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		locked_plots.add_child(overlay)
+	locked_plots.visible = false
 
 ## A locked-area caption shows only while all of it fits on screen. One that
 ## runs past a screen edge hides until the camera brings it fully back.
 func _fit_locked_labels(camera: Camera3D) -> void:
 	if locked_plots.get_child_count() == 0: return
+	# P1-6: hide debug-style ImmediateMesh wireframe rectangles & micro-text on snow outside Build mode.
+	var build_mode := false
+	if world:
+		build_mode = (world.get("camp_layout") != null and world.camp_layout.active) or (world.get("opening_hud") != null and world.opening_hud.camp_dock.tab == "Build")
+	locked_plots.visible = build_mode
+	if not build_mode: return
 	var view := camera.get_viewport().get_visible_rect()
 	for child in locked_plots.get_children():
 		var label := child as Label3D

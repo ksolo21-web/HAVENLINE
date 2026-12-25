@@ -4,9 +4,10 @@ extends Node3D
 const Art = preload("res://field_art.gd")
 const Kinds = preload("res://field_resource_kinds.gd")
 const BAYS := Kinds.PACK_BAYS
-const FLOOR := .585
-const CEILING := .888
-const DEPTH := -.72
+# P1-5: local coordinates seated flush on the parented carry sled bed (never floating detached).
+const FLOOR := 0.08
+const CEILING := 0.48
+const DEPTH := -0.02
 var ledger
 var transfer_incoming: Dictionary
 var support: MeshInstance3D
