@@ -917,7 +917,8 @@ func set_tutorial_prompt(message: String, announce: bool, allow_skip := true) ->
 	var live := AccessibilityServer.LIVE_POLITE if announce else AccessibilityServer.LIVE_OFF
 	if tutorial_prompt.accessibility_live != live:
 		tutorial_prompt.accessibility_live = live
-	var want_skip := (not message.is_empty()) and allow_skip
+	var completion_showing := (is_instance_valid(level_continue) and level_continue.visible) or (is_instance_valid(level_continue_offline) and level_continue_offline.visible) or (is_instance_valid(level_complete_panel) and level_complete_panel.visible)
+	var want_skip := (not message.is_empty()) and allow_skip and not completion_showing
 	if tutorial_prompt.text == message and tutorial_skip.visible == want_skip: return
 	tutorial_prompt.text = message
 	tutorial_prompt.accessibility_name = message

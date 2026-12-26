@@ -115,10 +115,28 @@ func handle_touch(event: InputEvent) -> bool:
 
 var planned_hint := ""
 
+func _level_completion_visible() -> bool:
+	var hud = world.opening_hud
+	if is_instance_valid(hud.level_continue) and hud.level_continue.visible:
+		return true
+	if is_instance_valid(hud.level_continue_offline) and hud.level_continue_offline.visible:
+		return true
+	if is_instance_valid(hud.level_complete_panel) and hud.level_complete_panel.visible:
+		return true
+	return false
+
 func refresh() -> void:
 	var hud = world.opening_hud
 	if finished() or world.persist_blocked or world.closing or world.reset_time > 0.0 or world.player_hp <= 0 or world.world_map.expanded or world.camp_layout.active or not hud.camp_dock.tab.is_empty():
 		_present("")
+		return
+	# Level 1/2 completion owns the objective card: hide Skip and show the completion copy
+	# even if the tutorial step has not advanced yet.
+	if int(world.inventory.settlement.level) <= 2 and _level_completion_visible():
+		var done_step := "L2_continue" if int(world.inventory.settlement.level) >= 2 else "continue"
+		var done_target: Node = hud.level_continue if is_instance_valid(hud.level_continue) and hud.level_continue.visible else null
+		_present(done_step, done_target)
+		hud.tutorial_skip.hide()
 		return
 	var journal: Dictionary = world.inventory.settlement
 	if journal.level > 2:
@@ -214,10 +232,12 @@ func objective_message(default_message: String) -> String:
 
 func _present(step: String, node: Node = null) -> void:
 	var hud = world.opening_hud
-	if step != active_step:
+	var allow_skip := step not in ["continue", "L2_continue"] and not _level_completion_visible()
+	var prompt: String = PROMPTS.get(step, "")
+	if step != active_step or hud.tutorial_prompt.text != prompt or (hud.tutorial_skip.visible and not allow_skip):
 		active_step = step
 		# P1-2: hide "Skip tutorial" once Level 1 / Level 2 is complete.
-		hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions, step not in ["continue", "L2_continue"])
+		hud.set_tutorial_prompt(prompt, world.access.values.captions, allow_skip)
 	target = node
 	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
 	if line != caption:

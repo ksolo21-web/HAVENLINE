@@ -79,6 +79,23 @@ func run() -> void:
 	game.opening_hud.set_tutorial_prompt("Tap Continue to enter Level 2.", false, false)
 	check(not game.opening_hud.tutorial_skip.visible, "P1-2: Skip tutorial hidden on Level 1 complete")
 
+	# P1-1 r2: whenever Continue is visible, Skip stays hidden and the objective is the Level Complete copy.
+	game.tutorial.active_step = "move"
+	game.tutorial.learned_movement = false
+	game.opening_hud.level_continue.text = "Continue to Level 2"
+	game.opening_hud.level_continue.show()
+	game.opening_hud.set_tutorial_prompt("Drag the movement stick to walk.", false, true)
+	check(not game.opening_hud.tutorial_skip.visible, "P1-1: Skip tutorial hidden while level_continue is visible")
+	game.tutorial.refresh()
+	game._refresh_field()
+	for i in 4:
+		await process_frame
+	check(not game.opening_hud.tutorial_skip.visible, "P1-1: Skip tutorial stays hidden after tutorial refresh")
+	check(game.tutorial.active_step == "continue", "P1-1: tutorial step switches to continue while level_continue is visible")
+	check(game.opening_hud.tutorial_prompt.text == "Tap Continue to enter Level 2.", "P1-1: tutorial prompt is the Level 1 complete prompt")
+	check(game.opening_hud.objective_message.begins_with("Level 1 complete"), "P1-1: objective card shows Level 1 complete, not Learn the controls")
+	game.opening_hud.level_continue.hide()
+
 	# P2-1: Singular delivery pluralization
 	game.inventory.settlement.rescued = true
 	game.inventory.settlement.worker_deliveries = 1

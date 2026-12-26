@@ -291,7 +291,8 @@ func banner(parent, slot: String) -> void:
 		view.custom_minimum_size.y = 210 if wide else 176
 
 func masthead() -> void:
-	banner(page,"banner_masthead")
+	# The masthead banner is a narrow cropped hearth strip that floats above the
+	# title and repeats the hearth art shown in the featured card. Keep the title row only.
 	var header = box(page,true)
 	var brand = box(header)
 	brand.add_theme_constant_override("separation",-7)
@@ -422,9 +423,12 @@ func draw_page() -> void:
 		return
 	if section != 0: label(list,Catalog.SECTIONS[section],34)
 	if section == 0 and shop.level <= 5 and not shop.owner():
-		label(list,"Deals open after Level 5.",25)
-		action(list,"Browse Gems",go.bind(1),SEA)
-		banner(list,"banner_hearth")
+		var deals = card(list)
+		deals.name = "DealsNotice"
+		var deals_label := label(deals,"Deals open after Level 5.",25)
+		deals_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		action(deals,"Browse Gems",go.bind(1),SEA)
+		banner(deals,"banner_hearth")
 	if section in [5,6,7,8]:
 		label(list,"Collection preview   ·   No combat or production bonuses.",21,MIST)
 	if section == 5: banner(list,"banner_pets")
