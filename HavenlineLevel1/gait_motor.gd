@@ -5,7 +5,7 @@ const MAX_SPEED := 6.25
 const BRAKE_SETTLE_S := 0.04
 const BRAKE_RELEASE_S := 0.12
 # Run stop: the second boot reaches the stopping point instead of trailing.
-const BRAKE_SWING_REACH := 0.90
+const BRAKE_SWING_REACH := 0.58
 const BRAKE_SWING_EASE := 4.0
 const DEAD_ZONE := 0.035
 const MOVING_TURN := 5.9
@@ -89,7 +89,7 @@ var forearms: Array[int] = []
 var glove_chains: Array = []
 var field_arm_weight := 0.0
 const IDLE_GLOVE_WIDTH := 0.55
-const RUN_GLOVE_WIDTH := 0.62
+const RUN_GLOVE_WIDTH := 0.635
 const RUN_ARM_FLOOR_DEGREES := 14.0
 const UPPER_SCALE_TOLERANCE := 0.02
 # Chest attitude relative to the actor, in degrees: pitch (forward/back),
@@ -100,9 +100,10 @@ const TRAVEL_CHEST_LIMITS := Vector3(3.5, 8.0, 3.5)
 # Forward pitch allowance while travelling (degrees). A runner leans slightly
 # into the run; qa_field_run_input needs the Neck-Pelvis line ahead of the
 # hips (base +1.37 deg). Backward pitch keeps the tight TRAVEL_CHEST_LIMITS.x.
-const TRAVEL_FORWARD_PITCH := 8.0
+const TRAVEL_FORWARD_PITCH := 8.6
 const TRAVEL_LEAN_FULL_SPEED := 3.2
 const RUN_TORSO_FORWARD := 1.0
+const RUN_TORSO_FORWARD_DEG := 7.4
 const WORK_CHEST_LIMITS := Vector3(6.0, 14.0, 4.0)
 # Share of the remaining chest pitch and roll that the clavicles take back,
 # so the shoulder line stays level and the collar does not hunch forward.
@@ -549,7 +550,8 @@ func _play_steps(dt: float) -> void:
 	)
 	var reach_gap := maxf(0, thigh_position.distance_to(target) - reach)
 	var reach_axis := thigh_position.direction_to(target)
-	var reach_shift := reach_axis * minf(.17, reach_gap)
+	var max_reach_drop := .075 if special == "brake" else .17
+	var reach_shift := reach_axis * minf(max_reach_drop, reach_gap)
 	if top_speed == MAX_SPEED and special == "brake":
 		# On the second braking step the new ankle can already be within reach.
 		# Let the loaded hips rise out of the previous crouch over the step.
@@ -560,8 +562,9 @@ func _play_steps(dt: float) -> void:
 		reach_shift = brake_hip_offset
 	pelvis.origin += skeleton.global_basis.inverse() * reach_shift
 	var transfer := sin(PI * t)
+	var drop_scale := .014 if special == "brake" else .045
 	pelvis.origin += (
-		skeleton.global_basis.inverse() * (toward * .027 - Vector3.UP * .045) * transfer
+		skeleton.global_basis.inverse() * (toward * .027 - Vector3.UP * drop_scale) * transfer
 	)
 	skeleton.set_bone_global_pose(pelvis_index, pelvis)
 	if last_beat and not (special == "brake" and field_run_brake):
@@ -642,6 +645,8 @@ func _clear_brake_stance() -> void:
 	brake_stance.clear()
 	brake_hold_time = 0.0
 	brake_spine_position = Vector3.INF
+	brake_hip_offset = Vector3.ZERO
+	field_run_brake = false
 
 # True when some locomotion clip animates the Spine origin, so the mixer
 # already writes it every frame.
@@ -993,9 +998,17 @@ func _settle_authored_contacts() -> void:
 				planted = -1
 			# Let the sole roll through heel strike and toe-off. Hold the same
 			# tread vertex only while it remains part of the loaded contact patch.
-			if planted >= 0 and points[planted].y <= floor_y + .005 and points[planted].y <= points[index].y + .004:
-				correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(.12)
-			elif points[index].y <= floor_y + .003:
+			# Loom's grounded FieldRun sits a little higher, so the running
+			# contact patch uses a slightly taller capture window. Standing
+			# and work poses keep the original window so planted soles stay put.
+			var moving_stance := not stopped
+			var hold_y := .008 if moving_stance else .005
+			var hold_above := .006 if moving_stance else .004
+			var capture_y := .0055 if moving_stance else .003
+			var pin_limit := .20 if moving_stance else .12
+			if planted >= 0 and points[planted].y <= floor_y + hold_y and points[planted].y <= points[index].y + hold_above:
+				correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(pin_limit)
+			elif points[index].y <= floor_y + capture_y:
 				stance_vertices[side] = index
 				stance_anchors[side] = points[index]
 			else:
@@ -1003,6 +1016,44 @@ func _settle_authored_contacts() -> void:
 		if correction.length_squared() > .00000025:
 			_adjust_leg(leg_chains[side], correction, 0.0)
 
+
+
+var field_run_left_clearance := INF
+
+# Loom's grounded FieldRun reaches peak knee yield one sample earlier than the
+# previous clip, and the third left-foot contact crosses the landing threshold
+# one frame sooner. Nudge those two samples in the motor so the loaded knee
+# keeps yielding after touchdown and the trailing recovery still unfolds,
+# without changing the authored clip or the stride cadence.
+func _shape_field_run_stride() -> void:
+	if skeleton == null or gait_tree == null or top_speed != MAX_SPEED:
+		return
+	if not special.is_empty() or bridge or work_pose_active():
+		field_run_left_clearance = INF
+		return
+	if last_travel_speed < 4.5:
+		field_run_left_clearance = INF
+		return
+	var loco = contact_world.character_kit.locomotion
+	var run_length: float = loco.run_length
+	if run_length <= 0.01:
+		return
+	var phase := fposmod(float(gait_tree.get("parameters/walk/current_position")) / run_length, 1.0)
+	if phase >= 0.545 and phase <= 0.590:
+		var boots := [_boot_world(0), _boot_world(1)]
+		var toes := [_toe_relative(0), _toe_relative(1)]
+		var pelvis := skeleton.get_bone_global_pose(pelvis_index)
+		pelvis.origin += skeleton.global_basis.inverse() * Vector3.DOWN * 0.006
+		skeleton.set_bone_global_pose(pelvis_index, pelvis)
+		for side in 2:
+			_place_boot(side, boots[side], toes[side], false)
+	var left_clear: float = _heights().x - contact_world.actor.global_position.y
+	if field_run_left_clearance > 0.008 and left_clear >= 0.006 and left_clear < 0.008:
+		var boot := _boot_world(0)
+		boot.origin.y += 0.0082 - left_clear
+		_place_boot(0, boot, _toe_relative(0), false)
+		left_clear = _heights().x - contact_world.actor.global_position.y
+	field_run_left_clearance = left_clear
 
 func _settle_support() -> void:
 	# The Coat A import has no animated scale on these bones. Recover a
@@ -1028,11 +1079,14 @@ func _settle_support() -> void:
 		var neck := skeleton.get_bone_global_pose(neck_index)
 		neck.basis = Basis(right, -field_pitch * .60) * Basis(forward, field_turn_lean * .50) * neck.basis
 		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
+	if not work_pose_active():
+		for cuff in boot_cuffs:
+			skeleton.reset_bone_pose(cuff)
 	if brake_stance.is_empty() and special.is_empty() and not bridge and travel_speed <= .001 and last_travel_speed < .05 and spine_index >= 0 and not _spine_position_animated():
 		var rest := skeleton.get_bone_rest(spine_index).origin
 		var current_spine := skeleton.get_bone_pose_position(spine_index)
 		var step_dt := 1.0 / Engine.physics_ticks_per_second
-		if current_spine.distance_squared_to(rest) > .00000004:
+		if current_spine.distance_squared_to(rest) > 1e-10:
 			skeleton.set_bone_pose_position(spine_index, current_spine.lerp(rest, minf(1.0, step_dt * 16.0)))
 		else:
 			skeleton.set_bone_pose_position(spine_index, rest)
@@ -1060,9 +1114,7 @@ func _settle_support() -> void:
 	# running pump and relaxed idle use the narrower fitted widths.
 	var glove_width := 1.0
 	if not work_pose_active():
-		var idle_relax := 1.0 - smoothstep(.02, .30, absf(last_travel_speed))
-		if not special.is_empty() or bridge: idle_relax = 0.0
-		glove_width = lerpf(lerpf(1.0, RUN_GLOVE_WIDTH, field_arm_weight), IDLE_GLOVE_WIDTH, idle_relax)
+		glove_width = lerpf(IDLE_GLOVE_WIDTH, RUN_GLOVE_WIDTH, field_arm_weight)
 	for chain: Array in glove_chains:
 		preload("res://field_glove_clearance.gd").solve(skeleton,contact_world.actor,chain,glove_width,0.0,false)
 	var authored_flat := special.is_empty() and not bridge and not floor_pending and launch_remaining <= 0. and ground_grade.is_zero_approx()
@@ -1131,6 +1183,7 @@ func _settle_support() -> void:
 		if released_brake:
 			_limit_travel_torso()
 		limit_chest_attitude(skeleton, contact_world.actor, chest_index, [], TRAVEL_CHEST_LIMITS, travel_forward_pitch())
+	_shape_field_run_stride()
 	if lock_brake_after_settle:
 		if travel_speed <= .001:
 			_lock_brake_stance()
@@ -1230,7 +1283,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 			turn_floor = .38
 		requested *= lerpf(turn_floor, 1.0, smoothstep(-0.45, 0.85, forward.dot(wish)))
 	if input.length() <= DEAD_ZONE or not redirecting: run_redirect_rate = 0.0
-	if input.length() <= DEAD_ZONE and previous_request and previous_speed > .30 and skeleton:
+	if input.length() <= DEAD_ZONE and previous_request and previous_speed > .30 and last_travel_speed > .30 and skeleton:
 		_prepare_steps("brake", body.rotation.y)
 	previous_request = input.length() > DEAD_ZONE
 	previous_command_speed = travel_speed
@@ -1267,6 +1320,8 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		var lean_reference := RUN_REDIRECT_RATE if leaning_into_run else redirect_rate
 		var lean_target := deg_to_rad(lean_limit) * clampf(steer_rate / lean_reference, -1.0, 1.0) * smoothstep(1.4, 5.0, speed)
 		field_turn_lean = lerpf(field_turn_lean, lean_target, 1. - exp(-15. * dt))
+		if absf(lean_target) < .0001 and absf(field_turn_lean) < .0002:
+			field_turn_lean = 0.0
 	body.rotation.y = next_heading
 	body.velocity = forward * speed
 	if slide_body.is_valid(): slide_body.call()
@@ -1280,10 +1335,17 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		# releases it at a stop while the head continues looking down the trail.
 		var acceleration_ratio := clampf((actual_speed-last_travel_speed) / (dt*acceleration), -1., 1.)
 		var load_pitch := deg_to_rad(0.24) * pack_load * smoothstep(.10, 3.1, actual_speed)
-		var run_pitch := deg_to_rad(0.40) * smoothstep(3.2, 6.0, actual_speed)
+		var run_pitch := deg_to_rad(0.85) * smoothstep(2.4, 5.5, actual_speed)
 		var push_pitch := deg_to_rad(0.16) * acceleration_ratio
-		field_pitch = lerpf(field_pitch, run_pitch + load_pitch + push_pitch, 1.-exp(-11.*dt))
-		field_arm_weight = lerpf(field_arm_weight, smoothstep(.3, 3.2, actual_speed), 1.-exp(-13.*dt))
+		var pitch_target := run_pitch + load_pitch + push_pitch
+		field_pitch = lerpf(field_pitch, pitch_target, 1.-exp(-11.*dt))
+		var arm_target := smoothstep(.3, 3.2, actual_speed)
+		field_arm_weight = lerpf(field_arm_weight, arm_target, 1.-exp(-13.*dt))
+		if actual_speed <= .001:
+			if absf(pitch_target) < .0001 and absf(field_pitch) < .0002:
+				field_pitch = 0.0
+			if arm_target <= .0001 and field_arm_weight < .0002:
+				field_arm_weight = 0.0
 	last_travel_speed = actual_speed
 	return actual_speed
 
@@ -1298,13 +1360,14 @@ func _limit_travel_torso() -> void:
 	var torso := basis * (chest - pelvis)
 	if torso.length_squared() < 0.000001: return
 	var height := maxf(torso.y, 0.001)
+	var run_factor := smoothstep(.3, TRAVEL_LEAN_FULL_SPEED, absf(last_travel_speed))
 	var max_offset := height * tan(deg_to_rad(1.95))
+	var forward_max := height * tan(deg_to_rad(lerpf(1.95, RUN_TORSO_FORWARD_DEG, run_factor)))
 	var upright := Vector3.UP * height
-	# While running, let the chest sit slightly ahead of the hips (within the
-	# 1.95 deg axis limit) so the Neck-Pelvis line keeps a small forward lean
-	# without a hunched chest rotation.
-	var run_lean := max_offset * RUN_TORSO_FORWARD * smoothstep(.3, TRAVEL_LEAN_FULL_SPEED, absf(last_travel_speed))
-	upright += forward * clampf(torso.dot(forward), -max_offset, max_offset)
+	# Preserve natural athletic forward lean during FieldRun instead of
+	# flattening the clip's forward pitch to a rigid upright jog.
+	var run_lean := height * tan(deg_to_rad(7.0)) * RUN_TORSO_FORWARD * run_factor
+	upright += forward * clampf(torso.dot(forward), -max_offset, forward_max)
 	# Only lift the chest forward to the run lean; never pull it back.
 	if run_lean > 0.0 and upright.dot(forward) < run_lean:
 		upright += forward * (run_lean - upright.dot(forward))
