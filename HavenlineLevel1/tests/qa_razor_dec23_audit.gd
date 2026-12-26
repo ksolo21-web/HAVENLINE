@@ -60,6 +60,43 @@ func run() -> void:
 	check(game.is_player_menu_shielded(), "P0-1: WorldMap shields player")
 	game.world_map.close_map()
 
+	# P0-1: motionless tutorial spawn is shielded from wolf damage and wave spawns.
+	game.tutorial.learned_movement = false
+	game.tutorial.active_step = "move"
+	game.actor.global_position = game.tutorial.start_position
+	game.tutorial.refresh()
+	check(game.is_player_menu_shielded(), "P0-1: motionless tutorial spawn is shielded")
+	var spawn_hp: int = game.player_hp
+	game._player_hit(5, null)
+	check(game.player_hp == spawn_hp, "P0-1: motionless tutorial spawn takes 0 wolf damage")
+	var enemies_before: int = game.enemies.size()
+	game.encounters.remaining = 0.0
+	game.encounters.advance(1.0)
+	check(game.enemies.size() == enemies_before, "P0-1: no ambient wolf wave spawned during motionless tutorial spawn")
+
+	# P1-5: no harvest or standalone pine crown overlaps the survivor rescue spot.
+	game.forest.refresh_camp(false)
+	var rescue: Vector3 = game.survivor.RESCUE
+	var crown_hits := 0
+	for row in game.forest.records:
+		var size: Vector2 = game.field_env.pine_shapes[row.variant]
+		var at: Transform3D = row.transform
+		var radius: float = (size.x + 0.18 * size.y) * at.basis.get_scale().abs().x
+		var rescue_clear := maxf(3.8, radius + 2.1)
+		if at.origin.distance_to(rescue) < rescue_clear and not row.get("occupied", false):
+			crown_hits += 1
+	var streamed := {}
+	for row in game.forest.records:
+		if is_instance_valid(row.live): streamed[row.live] = true
+	for tree in game.trees:
+		if tree == game.resource_tree or tree in game.field_env.seasonal_pines or streamed.has(tree): continue
+		if not is_instance_valid(tree) or not tree.visible: continue
+		var crown: Vector2 = tree.visual_dimensions()
+		var rescue_clear := maxf(3.8, crown.x + 2.1)
+		if tree.global_position.distance_to(rescue) < rescue_clear:
+			crown_hits += 1
+	check(crown_hits == 0, "P1-5: zero harvest or standalone pines within crown clearance of survivor.RESCUE")
+
 	# P1-4 & P0-3: DirectionalLight3D shadow bias + SHADOW_ORTHOGONAL + non-self-shadowing snow
 	check(Quality.FIELD_SHADOW_MODE == DirectionalLight3D.SHADOW_ORTHOGONAL, "P0-3/P1-4: field uses SHADOW_ORTHOGONAL")
 	var snow_node: Node3D = game.get_node_or_null("SnowGround_NoPaintedPaths")

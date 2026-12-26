@@ -188,8 +188,15 @@ func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false, press
 	return wolf
 
 func launch(announce := true) -> bool:
-	# P0-1: never spawn an ambient wolf pack ambush during initial motionless tutorial spawn or fullscreen menus.
-	if world.has_method("is_player_menu_shielded") and world.is_player_menu_shielded(): return false
+	# Fullscreen menus still refuse an explicit wave. The motionless tutorial spawn
+	# pauses the ambient timer instead, so lifecycle fixtures can still force a wave.
+	var menu_open := false
+	if is_instance_valid(world.world_map) and world.world_map.expanded: menu_open = true
+	if is_instance_valid(world.camp_layout) and world.camp_layout.active: menu_open = true
+	if is_instance_valid(world.opening_hud) and is_instance_valid(world.opening_hud.camp_dock) and not world.opening_hud.camp_dock.tab.is_empty(): menu_open = true
+	var store_menu := world.get_node_or_null("StoreMenu") as CanvasLayer
+	if store_menu and store_menu.visible: menu_open = true
+	if menu_open: return false
 	var points: Array = []
 	var ambient_count := 0
 	for wolf in world.enemies: points.append(wolf.position)

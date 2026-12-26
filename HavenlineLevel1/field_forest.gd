@@ -226,9 +226,10 @@ func refresh_camp(_animate: bool) -> void :
 		var occupied: bool = world.field_env.occupies_camp_ground(at.origin, radius)
 		if (world.lakeshore and world.lakeshore.reserves(row.transform.origin)) or (world.processors and world.processors.reserves(row.transform.origin)):
 			occupied = true
-		# P1-5: enforce pine tree clearance around unrescued survivor spawn and tundra stag home.
+		# P1-5: clear the full pine crown, not just the trunk, around the survivor rescue spot.
 		if not occupied and world.survivor:
-			if at.origin.distance_to(world.survivor.RESCUE) < 1.15:
+			var rescue_clear := maxf(3.8, radius + 2.1)
+			if at.origin.distance_to(world.survivor.RESCUE) < rescue_clear:
 				occupied = true
 			elif is_instance_valid(world.survivor.wildlife) and at.origin.distance_to(world.survivor.wildlife.HOME) < 1.65:
 				occupied = true
@@ -247,7 +248,11 @@ func refresh_camp(_animate: bool) -> void :
 	for tree in world.trees.duplicate():
 		if tree == world.resource_tree or tree in world.field_env.seasonal_pines or streamed.has(tree): continue
 		var crown: Vector2 = tree.visual_dimensions()
-		if world.field_env.occupies_camp_ground(tree.global_position, crown.x):
+		var near_survivor := false
+		if world.survivor:
+			var rescue_clear := maxf(3.8, crown.x + 2.1)
+			near_survivor = tree.global_position.distance_to(world.survivor.RESCUE) < rescue_clear
+		if world.field_env.occupies_camp_ground(tree.global_position, crown.x) or near_survivor:
 			tree.hide()
 			world.retire_tree(tree, false)
 	last_scan = Vector3.INF

@@ -1082,12 +1082,26 @@ func _wolf_damage_feedback(amount: int, wolf: FieldEnemy) -> void :
 	_combat_number(at, "−%d" % amount, Color("#ffebaf"), wolf, -1.0 if shift < 0.0 else 1.0)
 
 ## P0-1: Shield player from wolf ambushes/damage during early tutorial spawn or while fullscreen menus are open.
+func is_tutorial_spawn_shielded() -> bool:
+	if not is_instance_valid(tutorial) or not tutorial.is_inside_tree() or tutorial.finished() or tutorial.learned_movement:
+		return false
+	var step: String = tutorial.active_step
+	if not step.is_empty() and step != "move":
+		return false
+	return actor.global_position.distance_to(tutorial.start_position) < 0.35
+
 func is_player_menu_shielded() -> bool:
 	if is_instance_valid(world_map) and world_map.expanded: return true
 	if is_instance_valid(camp_layout) and camp_layout.active: return true
 	if is_instance_valid(opening_hud) and is_instance_valid(opening_hud.camp_dock) and not opening_hud.camp_dock.tab.is_empty(): return true
 	var store_menu := get_node_or_null("StoreMenu") as CanvasLayer
 	if store_menu and store_menu.visible: return true
+	# P0-1: motionless opening tutorial spawn stays shielded from wolf damage and wave spawns.
+	if is_instance_valid(tutorial) and tutorial.is_inside_tree() and not tutorial.finished() and not tutorial.learned_movement:
+		var step: String = tutorial.active_step
+		if step.is_empty() or step == "move":
+			if actor.global_position.distance_to(tutorial.start_position) < 0.35:
+				return true
 	return false
 
 func _player_hit(amount: int, attacker: Node3D = null) -> void :
