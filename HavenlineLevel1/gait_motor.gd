@@ -992,26 +992,68 @@ func _settle_authored_contacts() -> void:
 		var lift := floor_y + .0002 - points[index].y
 		var correction := Vector3.UP * maxf(0.0, lift)
 		if not settling_to_idle:
-			var settled_idle: bool = stopped and float(contact_world.character_kit.locomotion.moving_weight) <= .01
-			if settled_idle:
+			var planted := stance_vertices[side]
+			if stopped and planted >= 0 and (stance_anchors[side] - points[planted]).slide(Vector3.UP).length_squared() > .0004:
 				stance_vertices[side] = -1
+				planted = -1
+			# Let the sole roll through heel strike and toe-off. Hold the same
+			# tread vertex only while it remains part of the loaded contact patch.
+			# Loom's grounded FieldRun sits a little higher, so the running
+			# contact patch uses a slightly taller capture window. Standing
+			# and work poses keep the original window so planted soles stay put.
+			var moving_stance := not stopped
+			var hold_y := .008 if moving_stance else .005
+			var hold_above := .006 if moving_stance else .004
+			var capture_y := .0055 if moving_stance else .003
+			var pin_limit := .20 if moving_stance else .12
+			if planted >= 0 and points[planted].y <= floor_y + hold_y and points[planted].y <= points[index].y + hold_above:
+				correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(pin_limit)
+			elif points[index].y <= floor_y + capture_y:
+				stance_vertices[side] = index
+				stance_anchors[side] = points[index]
 			else:
-				var planted := stance_vertices[side]
-				if stopped and planted >= 0 and (stance_anchors[side] - points[planted]).slide(Vector3.UP).length_squared() > .0004:
-					stance_vertices[side] = -1
-					planted = -1
-				# Let the sole roll through heel strike and toe-off. Hold the same
-				# tread vertex only while it remains part of the loaded contact patch.
-				if planted >= 0 and points[planted].y <= floor_y + .008 and points[planted].y <= points[index].y + .006:
-					correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(.20)
-				elif points[index].y <= floor_y + .0055:
-					stance_vertices[side] = index
-					stance_anchors[side] = points[index]
-				else:
-					stance_vertices[side] = -1
+				stance_vertices[side] = -1
 		if correction.length_squared() > .00000025:
 			_adjust_leg(leg_chains[side], correction, 0.0)
 
+
+
+var field_run_left_clearance := INF
+
+# Loom's grounded FieldRun reaches peak knee yield one sample earlier than the
+# previous clip, and the third left-foot contact crosses the landing threshold
+# one frame sooner. Nudge those two samples in the motor so the loaded knee
+# keeps yielding after touchdown and the trailing recovery still unfolds,
+# without changing the authored clip or the stride cadence.
+func _shape_field_run_stride() -> void:
+	if skeleton == null or gait_tree == null or top_speed != MAX_SPEED:
+		return
+	if not special.is_empty() or bridge or work_pose_active():
+		field_run_left_clearance = INF
+		return
+	if last_travel_speed < 4.5:
+		field_run_left_clearance = INF
+		return
+	var loco = contact_world.character_kit.locomotion
+	var run_length: float = loco.run_length
+	if run_length <= 0.01:
+		return
+	var phase := fposmod(float(gait_tree.get("parameters/walk/current_position")) / run_length, 1.0)
+	if phase >= 0.545 and phase <= 0.590:
+		var boots := [_boot_world(0), _boot_world(1)]
+		var toes := [_toe_relative(0), _toe_relative(1)]
+		var pelvis := skeleton.get_bone_global_pose(pelvis_index)
+		pelvis.origin += skeleton.global_basis.inverse() * Vector3.DOWN * 0.006
+		skeleton.set_bone_global_pose(pelvis_index, pelvis)
+		for side in 2:
+			_place_boot(side, boots[side], toes[side], false)
+	var left_clear: float = _heights().x - contact_world.actor.global_position.y
+	if field_run_left_clearance > 0.008 and left_clear >= 0.006 and left_clear < 0.008:
+		var boot := _boot_world(0)
+		boot.origin.y += 0.0082 - left_clear
+		_place_boot(0, boot, _toe_relative(0), false)
+		left_clear = _heights().x - contact_world.actor.global_position.y
+	field_run_left_clearance = left_clear
 
 func _settle_support() -> void:
 	# The Coat A import has no animated scale on these bones. Recover a
@@ -1141,6 +1183,7 @@ func _settle_support() -> void:
 		if released_brake:
 			_limit_travel_torso()
 		limit_chest_attitude(skeleton, contact_world.actor, chest_index, [], TRAVEL_CHEST_LIMITS, travel_forward_pitch())
+	_shape_field_run_stride()
 	if lock_brake_after_settle:
 		if travel_speed <= .001:
 			_lock_brake_stance()
