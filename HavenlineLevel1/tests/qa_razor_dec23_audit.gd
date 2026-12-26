@@ -96,6 +96,28 @@ func run() -> void:
 	check(game.opening_hud.objective_message.begins_with("Level 1 complete"), "P1-1: objective card shows Level 1 complete, not Learn the controls")
 	game.opening_hud.level_continue.hide()
 
+	# Round 3: offline sync toast must not sit under the Settings gear or the minimap.
+	game.opening_hud.present_level_complete("Rewards will sync when the server is connected.", "", "", "Continue to Level 2", true)
+	game.opening_hud.reflow()
+	for i in 4:
+		await process_frame
+	var sync_rect: Rect2 = game.opening_hud.level_complete_panel.get_global_rect()
+	check(game.opening_hud.level_complete_panel.visible, "R3: sync toast panel is visible")
+	check(is_instance_valid(game.opening_hud.quality) and game.opening_hud.quality.visible, "R3: Settings gear is visible")
+	var gear_rect: Rect2 = game.opening_hud.quality.get_global_rect()
+	check(not sync_rect.intersects(gear_rect), "R3: sync toast does not intersect Settings gear")
+	check(sync_rect.position.y >= gear_rect.end.y + 10.0 or sync_rect.end.x <= gear_rect.position.x - 12.0, "R3: sync toast clears Settings gear by >= 10 px below or >= 12 px left")
+	var map_node: Node = game.opening_hud.get_node_or_null("WorldMap")
+	if map_node == null:
+		map_node = game.get_node_or_null("WorldMap")
+	var mini: Control = map_node.get("mini") if map_node else null
+	if is_instance_valid(mini) and mini.visible:
+		check(not sync_rect.intersects(mini.get_global_rect()), "R3: sync toast does not intersect minimap")
+	else:
+		check(true, "R3: minimap not visible")
+	game.opening_hud.present_level_complete("", "", "", "", false)
+	game.opening_hud.level_continue.hide()
+
 	# P2-1: Singular delivery pluralization
 	game.inventory.settlement.rescued = true
 	game.inventory.settlement.worker_deliveries = 1

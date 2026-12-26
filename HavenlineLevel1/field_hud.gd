@@ -759,9 +759,9 @@ func _place_level_complete(safe: Rect2) -> void:
 	var resource_clear := maxf(pane.position.y, counts_area.end.y + 8.0)
 	var panel_top := resource_clear
 	var obstacles := _completion_obstacles()
-	# Keep the normal reward column clear of Settings. The horizontal
-	# fold fallback measures the upper pane separately.
-	if complete_rewards.visible and is_instance_valid(quality): obstacles.append(quality)
+	# Keep the completion card, including the offline sync toast, clear of Settings.
+	# The horizontal fold fallback measures the upper pane separately.
+	if is_instance_valid(quality) and quality.visible: obstacles.append(quality)
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
 			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
