@@ -24,7 +24,9 @@ var shadow_modes := {}
 ## directional shadow atlas. 0.10.9 (Alfred): no field preset may exceed the
 ## one above it, so High (2x) and Low (off) also use the 2048 atlas instead of
 ## 4096. Non-field Ultra remains 4x MSAA / 4096.
-const FIELD_SHADOW_MODE := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+# P0-3 & P1-4: orthographic field camera fits cleanly inside one 2048 orthogonal shadow map
+# (eliminates PSSM split seam / diagonal banding and halves shadow-pass draw calls & primitives).
+const FIELD_SHADOW_MODE := DirectionalLight3D.SHADOW_ORTHOGONAL
 const FIELD_SHADOW_SPLIT_1 := .5
 ## Directional shadow max distance per preset (Ultra, High, Low), field and orbit trial.
 const SHADOW_MAX_DISTANCE := [36., 30., 22.]
@@ -110,6 +112,10 @@ func set_preset(next: Preset) -> void:
 		light.directional_shadow_max_distance = SHADOW_MAX_DISTANCE[preset]
 		# Snow receives scattered light even under the boots and weapon.
 		light.shadow_opacity = .74 if field_presets or ultra else 1.0
+		if field_presets:
+			light.shadow_bias = 0.035
+			light.shadow_normal_bias = 0.85
+			light.shadow_blur = 1.15
 	for material: BaseMaterial3D in originals:
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if ultra else originals[material]
 	quality_button.text = "Graphics · " + preset_name()

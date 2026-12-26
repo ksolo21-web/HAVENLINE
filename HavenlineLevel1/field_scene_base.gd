@@ -59,6 +59,8 @@ func floor_at(parent: Node3D, dims: Vector3, at: Vector3, color: Color, solid :=
 	surface.material_override = Finish.paint(color,.94)
 	surface.position.y = dims.y*.5
 	surface.scale = Vector3(dims.x,1.,dims.z)
+	# P1-4: flat ground planes must not self-shadow in gl_compatibility (prevents diagonal banding).
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(surface)
 	if solid: _add_collision(body,dims)
 	return body
@@ -113,10 +115,17 @@ func _ready() -> void:
 	var world_light := DirectionalLight3D.new()
 	world_light.rotation_degrees = Vector3(-48, -28, 0)
 	world_light.shadow_enabled = true
+	# P1-4: gl_compatibility orthographic shadow bias removes diagonal ground striping & fence stippling.
+	world_light.shadow_bias = 0.035
+	world_light.shadow_normal_bias = 0.85
+	world_light.shadow_blur = 1.15
 	add_child(world_light)
 	var snow_width := float(layout.snow_extent_half) * 2.0
 	var external_snow := floor_at(self, Vector3(snow_width, 0.30, snow_width), Vector3(0, -0.15, 0), Color("#d7e5ed"), true)
 	external_snow.name = "SnowGround_NoPaintedPaths"
+	# P1-9: visual-only outer snow skirt prevents dark grey void strips on wide zoom-out.
+	var snow_skirt := floor_at(self, Vector3(snow_width + 180.0, 0.24, snow_width + 180.0), Vector3(0, -0.16, 0), Color("#d7e5ed"), false)
+	snow_skirt.name = "SnowOuterSkirt"
 	setup_exterior_conifers()
 	camp_built = Node3D.new()
 	camp_built.name = "GrantOnlyCamp"

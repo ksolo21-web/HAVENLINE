@@ -282,13 +282,18 @@ func refresh() -> void :
 			title.text = "Accessibility"
 			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
 			var date := str(ProjectSettings.get_setting("havenline/build/date", ""))
-			description = "build %s · %s" % [commit,date] if commit.length() == 7 and date.length() == 10 else "build dev"
+			# P2-2: never show raw "build dev" subtitle; surface audio controls at top level.
+			description = "Version %s · %s" % [commit, date] if commit.length() == 7 and date.length() == 10 else "Audio, display, and controls"
+			var master_idx := AudioServer.get_bus_index("Master")
+			var muted := master_idx >= 0 and AudioServer.is_bus_mute(master_idx)
+			var vol_pct := 0 if muted else roundi(db_to_linear(AudioServer.get_bus_volume_db(master_idx)) * 100.0) if master_idx >= 0 else 100
+			list.append(_entry("Audio  ·  " + ("Muted" if muted else "%d%%" % vol_pct), "audio:cycle"))
 			list.append(_entry("HUD size  ·  " + ("Large" if world.access.values.large_ui else "Standard"), "access:large_ui"))
 			list.append(_entry("Reduced motion  ·  " + ("On" if world.access.values.reduced_motion else "Off"), "access:reduced_motion"))
+			list.append(_entry("Replay tips", "tutorial_replay"))
 			list.append(_entry("Gameplay captions  ·  " + ("On" if world.access.values.captions else "Off"), "access:captions"))
 			list.append(_entry("Joystick side  ·  " + ("Right" if world.access.values.right_stick else "Left"), "access:right_stick"))
 			list.append(_entry("Appearance  ·  " + world.access.appearance, "appearance"))
-			list.append(_entry("Replay tips", "tutorial_replay"))
 			if Account.shared().config.can_link(): list.append(_entry("Account", "account"))
 		"Account":
 			title.text = "Account"
@@ -320,6 +325,8 @@ func refresh() -> void :
 			title.text = "Snow camp" if world.camp_active else "Found your camp"
 			description = "Level %d  •  %d camp purchases" % [journal.level, book.build_order.size()]
 			list.append(_entry("Guide to camp" if world.camp_active else "Find the hearth plot", "home"))
+			# P2-4: expose Store directly from primary Camp HUD menu.
+			list.append(_entry("Store", "store"))
 			list.append(_entry("Accessibility", "accessibility"))
 			if world.camp_active: list.append(_entry("Move equipment", "move"))
 			if world.shore_catch.working(): list.append(_entry("Fishing dock", "fishing"))
@@ -396,7 +403,7 @@ func refresh() -> void :
 			title.text = "Camp crew"
 			if journal.rescued:
 				var duty: = str(world.survivor.phase).replace("_", " ").capitalize()
-				description = duty + "  •  " + str(journal.worker_deliveries) + " deliveries"
+				description = duty + "  •  " + counted_goods(int(journal.worker_deliveries), "delivery", "deliveries")
 				list.append(_entry("Find survivor", "worker"))
 				if world.player_character() != 1 and world.survivor.can_defend():
 					var selected: bool = world.player_wardrobe.companion_selected
@@ -464,6 +471,9 @@ func refresh() -> void :
 	sheet_key = state
 	if tab in ["Pack", "Storage"]:
 		subtitle.size.x = minf(465.0, safe.size.x - 8.0) - 40.0
+	if list.is_empty() and description.is_empty() and tab not in ["Pack", "Accessibility", "Account", "Delete account", "Tutorial skip", "Tutorial replay", "Camp", "Storage", "Survivors", "Build", "Workshops", "Missions", "Appearance", "Fishing"]:
+		dismiss()
+		return
 	subtitle.text = description
 	subtitle.accessibility_name = description if tab in ["Pack", "Storage", "Tutorial skip", "Tutorial replay"] else ""
 	subtitle.visible = not description.is_empty()
@@ -557,6 +567,18 @@ func _account_reply(reply: Dictionary) -> void:
 	if reply.result == "linked": _sync_progress()
 
 func choose(id: String) -> void :
+	if id == "audio:cycle":
+		var master_idx := AudioServer.get_bus_index("Master")
+		if master_idx >= 0:
+			if AudioServer.is_bus_mute(master_idx):
+				AudioServer.set_bus_mute(master_idx, false)
+				AudioServer.set_bus_volume_db(master_idx, linear_to_db(1.0))
+			else:
+				var cur := db_to_linear(AudioServer.get_bus_volume_db(master_idx))
+				if cur > 0.65: AudioServer.set_bus_volume_db(master_idx, linear_to_db(0.5))
+				else: AudioServer.set_bus_mute(master_idx, true)
+		refresh()
+		return
 	if id == "store":
 		dismiss(false)
 		load("res://store/menu.gd").open_store(world)
@@ -795,7 +817,20 @@ func reflow() -> void :
 	var height: = head_height + desc_height + commands.size() * (row_height + 5.0) + 14.0
 	height = minf(height, hud.dock_pane(safe).size.y - target - 12.0)
 	var left: = nav.position.x if tab != "Build" else build.position.x + build.size.x - panel_w
-	sheet.position = Vector2(clampf(left, pane.position.x, pane.end.x - panel_w), safe.end.y - target - height - 12.0)
+	var sheet_x := clampf(left, pane.position.x, pane.end.x - panel_w)
+	var sheet_y := safe.end.y - target - height - 12.0
+	# P1-3: keep dock sheets (e.g. "Snow camp") from overlapping CAMP OBJECTIVE.
+	if hud.objective.visible:
+		var obj_rect: Rect2 = hud.objective.get_rect().grow(6.0)
+		if Rect2(Vector2(sheet_x, sheet_y), Vector2(panel_w, height)).intersects(obj_rect):
+			if obj_rect.end.x + 8.0 + panel_w <= pane.end.x:
+				sheet_x = obj_rect.end.x + 8.0
+			else:
+				var below_obj := obj_rect.end.y + 4.0
+				var max_below := safe.end.y - target - 12.0 - below_obj
+				if max_below >= height:
+					sheet_y = below_obj
+	sheet.position = Vector2(sheet_x, sheet_y)
 	sheet.size = Vector2(panel_w, height)
 	title.position = Vector2(20, 9)
 	close.position = Vector2(panel_w - target, 0.0)

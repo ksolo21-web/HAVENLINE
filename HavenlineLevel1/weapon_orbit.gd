@@ -155,10 +155,19 @@ func _prime_pickaxe_display() -> void:
 		await tree.process_frame
 	if is_instance_valid(pick): pick.queue_free()
 
+func _idle_tutorial_spawn() -> bool:
+	if not is_instance_valid(tool_parent): return false
+	var tut = tool_parent.get("tutorial")
+	if not is_instance_valid(tut) or tut.world == null or tut.finished(): return false
+	if count > 1 or not is_instance_valid(actor): return false
+	var sim_t: float = float(tool_parent.get("simulation_time")) if "simulation_time" in tool_parent else 0.0
+	return sim_t > 0.35 and tut.active_step == "move" and not tut.learned_movement and actor.global_position.distance_squared_to(tut.start_position) < 0.04
+
 func show_tools() -> void:
 	var visual := display_tool if display_tool == "axe" or display_tool == "pickaxe" else equipped
+	var hide_idle_spawn := _idle_tutorial_spawn()
 	for i in slots.size():
-		var show_slot: bool = active and i<count and slots[i].clear
+		var show_slot: bool = active and not hide_idle_spawn and i<count and slots[i].clear
 		slots[i].axe.visible = show_slot and visual=="axe"
 		slots[i].pickaxe.visible = show_slot and visual=="pickaxe"
 		slots[i].trail.visible = show_slot

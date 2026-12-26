@@ -188,6 +188,15 @@ func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false, press
 	return wolf
 
 func launch(announce := true) -> bool:
+	# Fullscreen menus still refuse an explicit wave. The motionless tutorial spawn
+	# pauses the ambient timer instead, so lifecycle fixtures can still force a wave.
+	var menu_open := false
+	if is_instance_valid(world.world_map) and world.world_map.expanded: menu_open = true
+	if is_instance_valid(world.camp_layout) and world.camp_layout.active: menu_open = true
+	if is_instance_valid(world.opening_hud) and is_instance_valid(world.opening_hud.camp_dock) and not world.opening_hud.camp_dock.tab.is_empty(): menu_open = true
+	var store_menu := world.get_node_or_null("StoreMenu") as CanvasLayer
+	if store_menu and store_menu.visible: menu_open = true
+	if menu_open: return false
 	var points: Array = []
 	var ambient_count := 0
 	for wolf in world.enemies: points.append(wolf.position)
@@ -247,7 +256,8 @@ func prepare_gate_passage() -> void:
 func advance(dt: float) -> bool:
 	var pos: Vector3 = world.actor.position
 	var danger := raids.advance(dt)
-	var hero_safe := _point_inside(pos)
+	var menu_shielded: bool = world.has_method("is_player_menu_shielded") and world.is_player_menu_shielded()
+	var hero_safe := _point_inside(pos) or menu_shielded
 	repath -= dt
 	var scan := repath<=0
 	if scan: repath=.25
@@ -271,10 +281,11 @@ func advance(dt: float) -> bool:
 		# Guard is the one-tick handoff out of stagger/recovery during an ongoing pursuit.
 		var engaged_guard: bool = wolf.state == "guard" and wolf.pursuing and allowed
 		danger = danger or engaged_guard or wolf.state in ["stalk","windup","lunge","recover","stagger"]
-	remaining=maxf(0.0,remaining-dt)
-	if remaining<=0.0:
-		if launch(): world._checkpoint_lifecycle()
-		else: remaining=1.0
+	if not menu_shielded:
+		remaining=maxf(0.0,remaining-dt)
+		if remaining<=0.0:
+			if launch(): world._checkpoint_lifecycle()
+			else: remaining=1.0
 	return danger
 
 func _observe_transition(wolf: Wolf, prev: String) -> void:
@@ -316,7 +327,8 @@ func _enemy_contact(amount: int, wolf: Wolf) -> void:
 			if _worker_exposed(wolf) and world.field_env.travel_clear(wolf.global_position,world.survivor.actor.global_position,.02):
 				world.survivor.apply_enemy_contact(wolf,amount)
 		_:
-			world._player_hit(amount,wolf)
+			if not (world.has_method("is_player_menu_shielded") and world.is_player_menu_shielded()):
+				world._player_hit(amount,wolf)
 
 func snapshot() -> Dictionary:
 	var list := []

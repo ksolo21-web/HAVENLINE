@@ -41,7 +41,7 @@ func run() -> void:
 	check(menu is Menu and paused and not dock.sheet.visible,"HUD opens store and holds simulation")
 	if menu is Menu:
 		check(menu.shop.state.receipts.is_empty(),"empty new profile")
-		await tap(menu,"Next")
+		await tap(menu,"Browse Gems")
 		check(menu.section==1,"Gems section")
 		await tap(menu,menu.price_text(menu.shop.items.gem_pack_pocket))
 		check(not menu.pending.is_empty() and menu.shop.state.gems==0,"confirm first")
